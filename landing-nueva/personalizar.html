@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script type="importmap">
   {
     "imports": {
@@ -40,7 +40,7 @@
 
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="VICUNIA, volver a la tienda">
+      <a class="brand" href="./" aria-label="VICUNIA, volver a la tienda">
         <img class="brand-isotipo" src="assets/generated/vicunia-logo-limpio-256.webp" alt="Isotipo VICUNIA" width="42" height="42" />
         <span class="brand-text">
           <span class="brand-name">VICUNIA</span>
@@ -50,7 +50,7 @@
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
-        <a href="index.html" class="nav-back-link">
+        <a href="./" class="nav-back-link">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
           <span>Volver a la tienda</span>
         </a>
@@ -133,7 +133,7 @@
               <span class="color-name-pill" id="multiPieceNote">Solo nombre + fondo sombra</span>
             </div>
             <div class="name-input-wrap">
-              <input id="multiNameInput" type="text" value="VICUNIA" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EJ. SOFIA" aria-label="Nombre para personalizar en 3D" />
+              <input id="multiNameInput" class="input-preserve-case" type="text" value="VICUNIA" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ej. Sofía" aria-label="Nombre para personalizar en 3D" />
               <span class="char-counter" id="multiNameCount" aria-live="polite">7/16</span>
             </div>
           </div>
@@ -220,6 +220,6 @@
   </footer>
 
   <script src="vendor/jscad-modeling.js"></script>
-  <script type="module" src="personalizar.js?v=1"></script>
+  <script type="module" src="personalizar.js?v=2"></script>
 </body>
 </html>

@@ -5,13 +5,12 @@
 
 export const NAME_STORAGE_KEY = 'vicunia.clientName.v1';
 
-const ALLOWED_RE = /[^A-Z0-9ÁÉÍÓÚÜÑ -]/g;
+const ALLOWED_RE = /[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]/g;
 
-/** Limpia y normaliza el nombre manteniendo caracteres imprimibles legibles. */
+/** Limpia y normaliza el nombre preservando mayúsculas y minúsculas reales. */
 export function sanitizeClientName(raw, maxLen = 18) {
   return String(raw || '')
     .trim()
-    .toLocaleUpperCase('es')
     .normalize('NFC')
     .replace(ALLOWED_RE, '')
     .replace(/\s+/g, ' ')
@@ -32,7 +31,7 @@ export function getSavedName() {
 /** Guarda el nombre en localStorage cuando tiene al menos un carácter alfanumérico. */
 export function saveClientName(raw) {
   const clean = sanitizeClientName(raw);
-  if (!/[A-Z0-9ÁÉÍÓÚÜÑ]/.test(clean)) return clean;
+  if (!/[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]/.test(clean)) return clean;
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(NAME_STORAGE_KEY, clean);

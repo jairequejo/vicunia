@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VICUNIA — Redirigiendo a la página correcta</title>
+  <meta name="theme-color" content="#B9A7FC" />
+  <link rel="icon" href="assets/vicunia-logo-arcoiris.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <script>
+    (function () {
+      var p = window.location.pathname;
+      if (p.indexOf('/landing-nueva/') !== -1 || /\/landing-nueva$/.test(p)) {
+        var clean = p.replace(/\/landing-nueva(?=\/|$)/, '') || '/';
+        window.location.replace(clean + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main class="container" style="padding: 4rem 1rem; text-align: center; max-width: 560px;">
+    <h1>VICUNIA · Estudio 3D</h1>
+    <p>Si venías de un enlace anterior, puedes entrar directo a cualquiera de nuestras rutas:</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.25rem;">
+      <a class="btn btn-primary" href="./">Ir a la tienda</a>
+      <a class="btn btn-outline-dark" href="clicker.html">Estudio Clicker 3D</a>
+      <a class="btn btn-outline-dark" href="personalizar.html">Llavero, Lápiz y Esfera 3D</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -3,6 +3,8 @@
  * Portado del generador «Nombres para lápices en 3D».
  * Requiere window.jscadModeling (vendor/jscad-modeling.js cargado antes).
  */
+import { LOWER_GLYPHS } from './lower-glyphs.js';
+
 const J = window.jscadModeling;
 if (!J) throw new Error('jscadModeling no está disponible. Carga vendor/jscad-modeling.js antes.');
 
@@ -120,29 +122,57 @@ const CORE=(function(J,GLYPHS){
     const bb=measureBoundingBox(g);
     return {vol,ext:[bb[1][0]-bb[0][0],bb[1][1]-bb[0][1],bb[1][2]-bb[0][2]],tri:t.length/3};
   }
-  function sanitizeWord(raw,maxLen=16){
-    const up=String(raw||'').trim().toLocaleUpperCase('es').normalize('NFC');
-    const clean=[...up].filter(c=>OK.includes(c)).join('').replace(/\s+/g,' ').trim().slice(0,maxLen);
-    return /[A-ZÁÉÍÓÚÜÑ]/.test(clean)?clean:'VICUNIA';
+  function sanitizeMixed(raw,maxLen=16){
+    const OK_MIXED='ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÜÑabcdefghijklmnopqrstuvwxyzáéíóúüñ -';
+    const norm=String(raw||'').trim().normalize('NFC');
+    const clean=[...norm].filter(c=>OK_MIXED.includes(c)).join('').replace(/\s+/g,' ').trim().slice(0,maxLen);
+    return /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(clean)?clean:'Vicunia';
+  }
+  const rawCache=new Map();
+  function letterRaw(c,altura){
+    const key=c+'|'+altura;if(rawCache.has(key))return rawCache.get(key);
+    const gl=GLYPHS[c];if(!gl)return null;
+    const [h0,h1]=hRef(),s=altura/(h1-h0),cy=(h0+h1)*s/2;
+    const parts=gl.map(p=>pieceGeom(p,s));
+    let g=parts.length>1?union(...parts):parts[0];
+    const bb=measureBoundingBox(g);
+    g=translate([-bb[0][0],-cy,0],g);
+    const outers=gl.map(p=>translate([-bb[0][0],-cy,0],poly2(p[0].map(q=>[q[0]*s,q[1]*s]))));
+    const r={g,outers,w:bb[1][0]-bb[0][0],miny:bb[0][1]-cy,maxy:bb[1][1]-cy};
+    rawCache.set(key,r);return r;
+  }
+  function layoutMixed(clean,altura=15,maxOverlap=0.85){
+    const items=[];let x=0,prevW=0;
+    for(const c of clean){
+      if(c===' '){x+=altura*0.30;prevW=0;continue;}
+      const L=letterRaw(c,altura);if(!L)continue;
+      const overlap=items.length&&prevW>0?Math.min(maxOverlap,prevW*0.18,L.w*0.18):0;
+      const px=x-overlap;
+      items.push({c,x:px,w:L.w,g:L.g,outers:L.outers});
+      x=px+L.w;prevW=L.w;
+    }
+    return {items,length:items.length?items[items.length-1].x+items[items.length-1].w:0};
   }
   function llaveroSolido(rawName,opts={}){
-    const clean=sanitizeWord(rawName,16);
+    const clean=sanitizeMixed(rawName,16);
     const altura=opts.altura||15;
-    const solape=opts.solape||1.4;
     const baseHeight=opts.baseHeight||2.8;
     const textHeight=opts.textHeight||1.5;
     const margin=opts.margin||3.4;
     try{
-      const lay=layout(Object.assign({},DEF,{nombre:clean,altura,solape}));
-      const baseSolids=lay.items.map(it=>{
-        const L=letter(it.c,altura);
-        const exp=translate([it.x,0,0],expand({delta:margin,corners:'round',segments:6},L.outer));
-        return extrudeLinear({height:baseHeight},exp);
+      const lay=layoutMixed(clean,altura,0.85);
+      if(!lay.items.length)throw new Error('Sin letras imprimibles');
+      const letterBaseSolids=lay.items.map(it=>{
+        const parts=it.outers.map(outerPoly=>{
+          const exp=translate([it.x,0,0],expand({delta:margin,corners:'round',segments:6},outerPoly));
+          return extrudeLinear({height:baseHeight},exp);
+        });
+        return parts.length>1?union(...parts):parts[0];
       });
-      let base3dRaw=baseSolids.length>1?union(...baseSolids):baseSolids[0];
-      const bbBase=measureBoundingBox(base3dRaw);
-      const holeCenterX=bbBase[0][0]-1.6;
-      const holeCenterY=(bbBase[0][1]+bbBase[1][1])/2;
+      let base3dRaw=letterBaseSolids.length>1?union(...letterBaseSolids):letterBaseSolids[0];
+      const bbFirst=measureBoundingBox(letterBaseSolids[0]);
+      const holeCenterX=bbFirst[0][0]-1.5;
+      const holeCenterY=(bbFirst[0][1]+bbFirst[1][1])/2;
       const ear3d=extrudeLinear({height:baseHeight},circle({center:[holeCenterX,holeCenterY],radius:5.0,segments:24}));
       const hole3d=translate([0,0,-0.5],extrudeLinear({height:baseHeight+1.2},circle({center:[holeCenterX,holeCenterY],radius:2.3,segments:24})));
       base3dRaw=subtract(union(base3dRaw,ear3d),hole3d);
@@ -166,17 +196,17 @@ const CORE=(function(J,GLYPHS){
       const holeX=-w/2+4.5;
       const hole2d=circle({center:[holeX,0],radius:2.3,segments:24});
       const base3d=extrudeLinear({height:baseHeight},subtract(plate,hole2d));
-      const lay=layout(Object.assign({},DEF,{nombre:clean,altura:11,solape:1.0}));
-      const lGeoms=lay.items.map(it=>translate([it.x-lay.length/2+3,0,0],it.g));
-      const text3d=translate([0,0,baseHeight],extrudeLinear({height:textHeight},lGeoms.length>1?union(...lGeoms):lGeoms[0]));
+      const lay=layoutMixed(clean,11,0.55);
+      const lSolids=lay.items.map(it=>translate([it.x-lay.length/2+3,0,baseHeight],extrudeLinear({height:textHeight},it.g)));
+      const text3d=lSolids.length>1?union(...lSolids):lSolids[0];
       return {nombre:clean,base3d,text3d,length:w,height:22,holeCenterX:holeX,holeCenterY:0};
     }
   }
   function glyphOutlines(rawName,targetWidth=74,maxHeight=22){
-    const clean=sanitizeWord(rawName,16);
+    const clean=sanitizeMixed(rawName,16);
     const [h0,h1]=hRef();
     const s=20/(h1-h0);
-    const gap=-1.0;
+    const gap=-0.8;
     const pieces=[];
     let x=0;
     for(const ch of clean){
@@ -224,7 +254,9 @@ export const SLIDERS = [
   ['pared', 'Pared del tubo (mm)', .8, 3, .1]
 ];
 
+const ALL_GLYPHS = Object.assign({}, GLYPHS, LOWER_GLYPHS);
+
 /** Instancia del motor (valida, ordena y genera la geometría). */
-export const engine = CORE(J, GLYPHS);
+export const engine = CORE(J, ALL_GLYPHS);
 export const PENCIL_DEF = engine.DEF;
-export { GLYPHS };
+export { ALL_GLYPHS as GLYPHS };

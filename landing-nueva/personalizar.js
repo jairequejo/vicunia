@@ -1,13 +1,13 @@
 import { FILAMENTS, capColor, inkFor } from './js/clicker/palette.js?v=2';
-import { MultiPiecePreview } from './js/studio/studio3d.js';
-import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js';
+import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
+import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
 const VICUNIA_WHATSAPP = '51907677175';
 
 const PIECE_META = {
   lapiz: {
     title: 'Nombre 3D para Lápiz',
-    note: 'Pasador para lápiz · Letras conectadas',
+    note: 'Pasador para lápiz · Letras en mayúscula',
     primaryLabel: 'Cara frontal del nombre',
     secondaryLabel: 'Cuerpo / parte trasera',
     defaultPrimary: 'rosado',
@@ -17,7 +17,7 @@ const PIECE_META = {
   },
   llavero: {
     title: 'Llavero 3D con Sombra',
-    note: 'Solo nombre + fondo sombra + ojal',
+    note: 'Mayúsculas y minúsculas · Fondo sombra + ojal',
     primaryLabel: 'Color del nombre (relieve)',
     secondaryLabel: 'Color del fondo (sombra)',
     defaultPrimary: 'blanco',

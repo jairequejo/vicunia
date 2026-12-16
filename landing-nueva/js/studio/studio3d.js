@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { engine } from './pencil-geo.js';
+import { engine } from './pencil-geo.js?v=2';
 
 const PEN_COLOR = '#f5c542';
 
@@ -322,7 +322,10 @@ export class MultiPiecePreview {
 
   /* ---------------------------------------------------------------- Lápiz */
   _buildPencil() {
-    const safeName = (this.state.name || 'VICUNIA').replace(/[^A-Z0-9ÁÉÍÓÚÜÑ -]/gi, '').slice(0, 16) || 'VICUNIA';
+    const safeName = (this.state.name || 'VICUNIA')
+      .toLocaleUpperCase('es')
+      .replace(/[^A-Z0-9ÁÉÍÓÚÜÑ -]/gi, '')
+      .slice(0, 16) || 'VICUNIA';
     const clean = safeName.replace(/[0-9]/g, '').trim() || 'VICUNIA';
     let p, lay;
     try {

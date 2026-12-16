@@ -262,6 +262,7 @@ button, input, select, textarea { font-family: inherit; }
   border-radius: var(--radius-sm);
 }
 .name-input-wrap input:focus { border-color: var(--purpura); outline: none; }
+.name-input-wrap input.input-preserve-case { text-transform: none; letter-spacing: 0.02em; }
 
 .char-counter {
   position: absolute;

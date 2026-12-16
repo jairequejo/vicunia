@@ -11,7 +11,7 @@ import {
   normalizeWord,
 } from "./js/clicker/palette.js?v=2";
 import { sound } from "./js/clicker/sound.js";
-import { resolveInitialName, saveClientName } from "./js/shared-name.js";
+import { resolveInitialName, saveClientName, getSavedName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
 
@@ -134,9 +134,12 @@ function buildCaps(word, preset = PALETTE_PRESETS[0]) {
 function parseInitialStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const urlWord = normalizeWord(params.get("word") || params.get("name") || "");
+  const existingSaved = getSavedName();
   const fallbackSaved = normalizeWord(resolveInitialName("VICUNIA"));
   const word = urlWord.length >= 2 ? urlWord : (fallbackSaved.length >= 2 ? fallbackSaved : "VICUNIA");
-  saveClientName(word);
+  if (urlWord.length >= 2 || !existingSaved) {
+    saveClientName(word);
+  }
 
   const presetParam = (params.get("preset") || "").toLowerCase();
   const matchedPreset = PALETTE_PRESETS.find((p) => p.id === presetParam) || PALETTE_PRESETS[0];
@@ -274,8 +277,14 @@ function currentLettersName() {
 }
 
 function updateSuggestions() {
-  const name = currentLettersName();
-  saveClientName(name);
+  const rawLetters = currentLettersName();
+  const saved = getSavedName();
+  let name = rawLetters;
+  if (saved && saved.toLocaleUpperCase("es") === rawLetters.toLocaleUpperCase("es")) {
+    name = saved;
+  } else {
+    saveClientName(rawLetters);
+  }
 
   if (suggestNameHeading) suggestNameHeading.textContent = name;
 
