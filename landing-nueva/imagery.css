@@ -1,0 +1,96 @@
+/* Generated brand artwork; kept separate from the interactive 3D studio. */
+.landing-page .brand-hero {
+  background: #f3f0ff url("assets/generated/fondo-logo-relieve.webp") center / cover no-repeat;
+}
+
+.landing-page .brand-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-page .hero-showcase-card {
+  box-shadow: 0 24px 64px rgb(64 43 119 / 16%);
+}
+
+.landing-page .brand-isotipo {
+  object-fit: contain;
+}
+
+.landing-page .clicker-promo-section,
+.landing-page #como-pedir {
+  background: #f3f0ff url("assets/generated/patron-vicunia.webp") center / 1152px auto repeat;
+}
+
+.landing-page .clicker-promo-card {
+  background: rgb(255 255 255 / 96%);
+}
+
+.landing-page .clicker-promo-visual {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  background: #ebe6fc url("assets/generated/fondo-logo-relieve.webp") 68% center / auto 100% no-repeat;
+  border: 1px solid rgb(185 167 252 / 40%);
+  border-radius: 24px;
+  padding: 1rem;
+}
+
+.landing-page .clicker-promo-visual img {
+  position: relative;
+  width: min(260px, 100%);
+  height: auto;
+  object-fit: contain;
+}
+
+.landing-page #catalogo {
+  background-image: linear-gradient(rgb(255 255 255 / 85%), rgb(255 255 255 / 95%)), url("assets/generated/patron-vicunia.webp");
+  background-size: auto, 1152px auto;
+}
+
+.landing-page .model-media:has(> img) {
+  aspect-ratio: 4 / 4.2;
+}
+
+.landing-page .model-media img {
+  object-position: center 44%;
+}
+
+.landing-page .step-card {
+  background: rgb(255 255 255 / 96%);
+}
+
+.landing-page #cotizar {
+  background: #f3f0ff url("assets/generated/fondo-logo-relieve.webp") center / cover no-repeat;
+}
+
+.landing-page .quote-form {
+  box-shadow: 0 20px 50px rgb(64 43 119 / 12%);
+}
+
+@media (max-width: 680px) {
+  .landing-page .brand-hero,
+  .landing-page #cotizar {
+    background-image: url("assets/generated/fondo-logo-relieve-mobile.webp");
+  }
+
+  .landing-page .brand-hero {
+    background-size: auto 640px;
+    background-position: center top;
+    background-repeat: repeat-y;
+  }
+
+  .landing-page .clicker-promo-section,
+  .landing-page #como-pedir {
+    background-image: url("assets/generated/patron-vicunia-mobile.webp");
+    background-size: 760px auto;
+  }
+
+  .landing-page .clicker-promo-visual {
+    min-height: 280px;
+    background-image: url("assets/generated/fondo-logo-relieve-mobile.webp");
+  }
+
+  .landing-page .clicker-promo-visual img {
+    width: 190px;
+  }
+}

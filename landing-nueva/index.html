@@ -6,13 +6,14 @@
   <title>VICUNIA — Regalos Personalizados y Objetos 3D | Cajamarca</title>
   <meta name="description" content="Un detalle tuyo, hecho en Cajamarca. Figuras de mascotas desde tu foto, clickers mecánicos 3D con tu nombre, recuerdos de eventos y lotes para empresas." />
   <meta name="theme-color" content="#B9A7FC" />
-  <link rel="icon" href="assets/vicunia-logo-arcoiris.png" type="image/png" />
+  <link rel="icon" href="assets/generated/vicunia-icon-64.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="imagery.css?v=1" />
 </head>
-<body>
+<body class="landing-page">
   <a class="skip-link" href="#catalogo">Ir al catálogo</a>
 
   <!-- Sprite SVG Lucide uniforme (24x24, stroke-width="1.8") -->
@@ -34,7 +35,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="VICUNIA, inicio">
-        <img class="brand-isotipo" src="assets/vicunia-logo-arcoiris.png" alt="Isotipo VICUNIA" width="42" height="42" fetchpriority="high" />
+        <img class="brand-isotipo" src="assets/generated/vicunia-logo-256.webp" alt="Isotipo VICUNIA" width="42" height="42" fetchpriority="high" />
         <span class="brand-text">
           <span class="brand-name">VICUNIA</span>
           <span class="brand-sub">ESTUDIO CREATIVO</span>
@@ -108,6 +109,7 @@
                 width="1100"
                 height="1467"
                 fetchpriority="high"
+                decoding="async"
               />
               <span class="hero-badge-mango">De foto real a figura 3D</span>
 
@@ -115,8 +117,8 @@
                 <img
                   src="assets/fotos/real-golden.webp"
                   alt="Fotografía real de referencia de la mascota"
-                  width="600"
-                  height="800"
+                  width="1035"
+                  height="1280"
                 />
                 <span>Tu foto real</span>
               </div>
@@ -222,10 +224,12 @@
 
           <div class="clicker-promo-visual">
             <img
-              src="assets/vicunia-saludo.png"
+              src="assets/generated/vicunia-saludo-384.webp"
+              srcset="assets/generated/vicunia-saludo-384.webp 384w, assets/generated/vicunia-saludo-768.webp 768w"
+              sizes="(max-width: 680px) 190px, 260px"
               alt="La Vicuña Creativa invitando al Estudio 3D de Clickers"
-              width="240"
-              height="307"
+              width="384"
+              height="576"
               loading="lazy"
             />
           </div>
@@ -386,7 +390,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="brand">
-        <img class="brand-isotipo" src="assets/vicunia-logo-arcoiris.png" alt="Isotipo VICUNIA" width="38" height="38" loading="lazy" />
+        <img class="brand-isotipo" src="assets/generated/vicunia-logo-256.webp" alt="Isotipo VICUNIA" width="38" height="38" loading="lazy" />
         <span class="brand-text">
           <span class="brand-name footer-name">VICUNIA</span>
           <span class="brand-sub footer-sub">Un detalle tuyo, hecho en Cajamarca</span>
