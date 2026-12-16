@@ -15,7 +15,8 @@ import {
   inkFor,
   normalizeChar,
   normalizeWord,
-  isValidColor
+  isValidColor,
+  loadPalette
 } from '../palette.js';
 import { CONFIG, openWhatsApp } from '../config.js';
 import { $, $$ } from '../dom.js';
@@ -61,7 +62,7 @@ function sanearEstado(raw) {
       char: symbol ? '' : normalizeChar(source.char),
       symbol,
       color,
-      ink: HEX_COLOR.test(source.ink || '') ? source.ink : null
+      ink: isValidColor(source.ink) ? source.ink : null
     };
   });
 
@@ -127,6 +128,8 @@ const els = {
   applyAll: $('#apply-all'),
   shuffle: $('#shuffle'),
   send: $('#send-design'),
+  stage: $('#stage'),
+  stageHint: $('.stage__hint'),
   stageSummary: $('#stage-summary'),
   loading: $('#stage-loading'),
   canvas: $('#clicker-canvas'),
@@ -140,6 +143,8 @@ const els = {
 const state = cargarEstado() || crearEstado();
 let preview = null;
 let saveTimer = 0;
+let isFallback2d = false;
+let fallback2dEl = null;
 
 /* -------------------------------------------------------------- pintado */
 
@@ -225,7 +230,7 @@ function paintSlotStrip() {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
     button.style.setProperty('--slot-bg', color.hex);
-    button.style.setProperty('--slot-ink', inkFor(color.hex));
+    button.style.setProperty('--slot-ink', cap.ink ? capColor(cap.ink).hex : inkFor(color.hex));
     button.setAttribute('aria-label', `Tecla ${index + 1}: ${cap.symbol ? symbolName(cap.symbol) : (cap.char || 'en blanco')}, ${color.name}`);
 
     const glyph = button.querySelector('.slot__glyph');
@@ -291,6 +296,7 @@ function paint() {
     els.stageSummary.textContent = `${state.slots} teclas · ${baseColor(state.baseColor).name}`;
   }
 
+  if (isFallback2d) renderFallback2d();
   preview?.setState(snapshotState());
   queueSave();
 }
@@ -480,10 +486,99 @@ function initStageControls() {
   });
 }
 
+/* ------------------------------------------------------------- fallback 2D */
+
+/** Vista previa 2D interactiva en vivo cuando WebGL o la malla 3D fallan. */
+function renderFallback2d() {
+  if (!els.stage) return;
+  if (!fallback2dEl) {
+    fallback2dEl = document.createElement('div');
+    fallback2dEl.id = 'stage-fallback-2d';
+    fallback2dEl.className = 'stage__fallback2d';
+    fallback2dEl.setAttribute('role', 'region');
+    fallback2dEl.setAttribute('aria-label', 'Vista previa 2D interactiva de tu clicker');
+    els.stage.insertBefore(fallback2dEl, els.stage.querySelector('.stage__hud') || null);
+  }
+
+  const base = baseColor(state.baseColor);
+  const baseInk = inkFor(base.hex);
+  const baseEl = document.createElement('div');
+  baseEl.className = 'fallback-clicker';
+  baseEl.style.setProperty('--base-bg', base.hex);
+  baseEl.style.setProperty('--base-ink', baseInk);
+
+  const ring = document.createElement('span');
+  ring.className = 'fallback-clicker__ring';
+  ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>';
+  baseEl.append(ring);
+
+  const keysWrap = document.createElement('div');
+  keysWrap.className = 'fallback-clicker__keys';
+  keysWrap.style.setProperty('--slot-count', String(state.slots));
+
+  state.caps.slice(0, state.slots).forEach((cap, index) => {
+    const color = capColor(cap.color);
+    const ink = cap.ink ? capColor(cap.ink).hex : inkFor(color.hex);
+    const active = index === state.active;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fallback-key' + (active ? ' is-active' : '');
+    btn.style.setProperty('--key-bg', color.hex);
+    btn.style.setProperty('--key-ink', ink);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute(
+      'aria-label',
+      `Tecla ${index + 1}: ${cap.symbol ? symbolName(cap.symbol) : (cap.char || 'en blanco')}, ${color.name}`
+    );
+
+    if (cap.symbol) {
+      const iconId = cap.symbol === 'moon' ? 'i-moon-sym' : `i-${cap.symbol}`;
+      btn.innerHTML = `<span class="fallback-key__cap"><svg aria-hidden="true"><use href="#${iconId}"></use></svg></span>`;
+    } else {
+      const span = document.createElement('span');
+      span.className = 'fallback-key__cap';
+      span.textContent = cap.char || '·';
+      btn.append(span);
+    }
+
+    btn.addEventListener('click', () => {
+      sound.play(1);
+      selectSlot(index);
+    });
+    keysWrap.append(btn);
+  });
+
+  baseEl.append(keysWrap);
+  fallback2dEl.innerHTML = '';
+  fallback2dEl.append(baseEl);
+}
+
+function activateFallback2d() {
+  isFallback2d = true;
+  if (els.loading) {
+    els.loading.classList.add('is-hidden');
+    els.loading.hidden = true;
+  }
+  if (els.canvas) {
+    els.canvas.style.display = 'none';
+    els.canvas.setAttribute('aria-busy', 'false');
+  }
+  [els.spin, els.reset, els.save].forEach((btn) => {
+    if (btn) btn.hidden = true;
+  });
+  if (els.stageHint) {
+    els.stageHint.textContent = 'Vista 2D en vivo · Toca una tecla para editarla';
+  }
+  renderFallback2d();
+}
+
 /* ------------------------------------------------------------- arranque */
 
 /** Monta el editor del clicker y lo deja listo para usar. */
 export function initClicker() {
+  const canTry3d = typeof window.WebGLRenderingContext !== 'undefined' && typeof DecompressionStream !== 'undefined';
+
   preview = new ClickerPreview(els.canvas, {
     sound,
     onReady: () => {
@@ -491,10 +586,7 @@ export function initClicker() {
       els.canvas?.setAttribute('aria-busy', 'false');
     },
     onError: () => {
-      if (els.loading) {
-        els.loading.innerHTML = '<div style="max-width:280px;text-align:center;padding:1rem"><strong>No pudimos abrir la vista 3D</strong><p class="hint" style="margin-top:.4rem">Tu navegador no tiene WebGL activo. Igual puedes armar el diseño: el resumen se envía por WhatsApp.</p></div>';
-      }
-      els.canvas.style.display = 'none';
+      activateFallback2d();
     },
     onSelect: (index) => {
       state.active = index;
@@ -505,19 +597,28 @@ export function initClicker() {
   preview.select(state.active);
   preview.setState(snapshotState());
 
-  crearSwatches(els.capColors, FILAMENTS, (id) => {
-    const cap = state.caps[state.active];
-    if (!cap) return;
-    cap.color = id;
-    paint();
-  });
+  function renderSwatches() {
+    crearSwatches(els.capColors, FILAMENTS, (id) => {
+      const cap = state.caps[state.active];
+      if (!cap) return;
+      cap.color = id;
+      paint();
+    });
 
-  crearSwatches(els.inkColors, FILAMENTS, (id) => {
-    const cap = state.caps[state.active];
-    if (!cap) return;
-    cap.ink = id;
-    paint();
-  });
+    crearSwatches(els.inkColors, FILAMENTS, (id) => {
+      const cap = state.caps[state.active];
+      if (!cap) return;
+      cap.ink = id;
+      paint();
+    });
+
+    crearSwatches(els.baseColors, BASE_COLORS, (id) => {
+      state.baseColor = id;
+      paint();
+    });
+  }
+
+  renderSwatches();
 
   els.inkAuto?.addEventListener('click', () => {
     const cap = state.caps[state.active];
@@ -526,9 +627,11 @@ export function initClicker() {
     paint();
   });
 
-  crearSwatches(els.baseColors, BASE_COLORS, (id) => {
-    state.baseColor = id;
-    paint();
+  loadPalette().then((updated) => {
+    if (updated) {
+      renderSwatches();
+      paint();
+    }
   });
 
   buildSymbolButtons();
@@ -584,5 +687,9 @@ export function initClicker() {
   initStageControls();
   paint();
   els.wordHint?.setAttribute('data-base', CONFIG.ciudad);
-  preview.init();
+  if (canTry3d) {
+    preview.init();
+  } else {
+    activateFallback2d();
+  }
 }

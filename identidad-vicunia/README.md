@@ -15,19 +15,19 @@ La promesa es **personalización cuidada y entrega clara**, no que todo sea arte
 
 ### Colores
 
-| Uso | Color | Hex |
-|---|---|---|
-| Fondo y lienzo | Lavanda | `#E9EDFC` |
-| Fondo secundario | Rosa nube | `#F6E4F1` |
-| Texto principal | Índigo tinta | `#222446` |
-| Fondo oscuro | Índigo noche | `#1A1C33` |
-| Acción, botones | Violeta | `#5A4FE0` |
-| Acento, badges «Personalizado» | Rosado intenso | `#F0357E` |
-| Acento, reseñas y avisos | Amarillo | `#FFC24D` |
-| Utilidad técnica | Celeste glaciar | `#C0E4FF` |
-| Texto secundario | Índigo apagado | `#5D6086` |
+Armonía de colores análogos con acentos cálidos (**55% Lavanda / 25% Celeste pastel / 15% Rosa intenso / 5% Amarillo mango**):
 
-Proporción 60-25-10-5: lavanda y rosa nube dominan el lienzo; el índigo sostiene la lectura; el violeta cierra la venta; el rosado marca lo personalizado y el amarillo las reseñas; el celeste se reserva para etiquetas técnicas («Hecho en Cajamarca», medidas, formatos). Nunca texto amarillo sobre fondo lavanda, ni rosado como fondo de sección grande.
+| Rol y proporción | Color | Hex | Uso principal |
+|---|---|---|---|
+| Principal (55%) | Lavanda | `#B9A7FC` | Fondos y empaques (tintes claros web `#F3F0FF`, `#E6DFFE`) |
+| Secundario (25%) | Celeste pastel | `#C0E4FF` | Elementos secundarios, etiquetas técnicas (`#1B65A3` texto) |
+| Acento principal (15%) | Rosa intenso | `#F0357E` | Botones CTA (`#FFFFFF` negrita), promociones y badges «Personalizado» |
+| Acento secundario (5%) | Amarillo mango | `#FFC24D` | Estrellitas, destellos, avisos y resaltado sobre oscuro |
+| Texto principal | Morado oscuro | `#222446` | Lectura principal sobre lavanda y celeste |
+| Fondo oscuro / cápsulas | Morado noche | `#1A1C33` | Cierre, footer y subtítulos de alto contraste en video |
+| Texto secundario | Morado apagado | `#4F4B73` | Subtítulos y descripciones |
+
+Regla de uso: el rosa y el amarillo destacan sin competir entre sí. Nunca usar texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directamente sobre lavanda (`#B9A7FC`), ni usar rosado intenso como fondo de sección grande.
 
 ### Tipografía
 

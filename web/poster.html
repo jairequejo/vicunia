@@ -9,33 +9,35 @@
 <link rel="icon" href="img/logo-redes.webp" type="image/webp">
 <style>
   :root {
-    --lavanda: #E9EDFC;
+    --lavanda: #B9A7FC;
+    --lavanda-suave: #F3F0FF;
+    --celeste: #C0E4FF;
     --rosa: #F0357E;
-    --violeta: #5A4FE0;
     --indigo: #222446;
+    --indigo-suave: #4F4B73;
     --amarillo: #FFC24D;
-    --linea: #D6DAF2;
+    --linea: #C9BDFA;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 1.5rem 1rem 3rem;
-    background: #F1F3FB;
+    background: #E6DFFE;
     color: var(--indigo);
     font-family: Inter, "Segoe UI", system-ui, sans-serif;
   }
   .top { max-width: 1000px; margin: 0 auto 1.5rem; display: grid; gap: .8rem; }
   .top h1 { margin: 0; font-size: 1.6rem; }
-  .top p { margin: 0; color: #4A4E70; font-size: .95rem; max-width: 70ch; }
-  .top code { background: #fff; padding: .1rem .35rem; border-radius: 6px; border: 1px solid var(--linea); }
+  .top p { margin: 0; color: var(--indigo-suave); font-size: .95rem; max-width: 70ch; }
+  .top code { background: #FFFFFF; padding: .1rem .35rem; border-radius: 6px; border: 1px solid var(--linea); }
   .acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
   .btn {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
     padding: .6rem 1.1rem; border-radius: 999px; border: 1px solid transparent;
-    background: var(--violeta); color: #fff; font-weight: 700; font-size: .9rem;
+    background: var(--rosa); color: #FFFFFF; font-weight: 700; font-size: .9rem;
     text-decoration: none; cursor: pointer;
   }
-  .btn--ghost { background: #fff; color: var(--indigo); border-color: var(--linea); }
+  .btn--ghost { background: #FFFFFF; color: var(--indigo); border-color: var(--linea); }
 
   .carteles { max-width: 1000px; margin: 0 auto; display: grid; gap: 1.2rem; }
   .cartel {
@@ -44,22 +46,22 @@
     align-items: center;
     gap: 1.2rem;
     padding: 1.4rem;
-    background: #fff;
+    background: #FFFFFF;
     border: 1px solid var(--linea);
     border-radius: 24px;
     box-shadow: 0 18px 40px -28px rgba(34, 36, 70, .5);
   }
   .cartel h2 { margin: 0 0 .4rem; font-size: 1.5rem; line-height: 1.1; }
-  .cartel p { margin: 0 0 .5rem; color: #4A4E70; font-size: .95rem; }
-  .cartel__url { font-size: .8rem; color: #6A6E90; word-break: break-all; }
+  .cartel p { margin: 0 0 .5rem; color: var(--indigo-suave); font-size: .95rem; }
+  .cartel__url { font-size: .8rem; color: var(--indigo-suave); word-break: break-all; }
   .cartel__qr { width: 190px; }
   .cartel__qr img { width: 100%; height: auto; display: block; }
   .cartel__marca { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
   .cartel__marca img { width: 34px; height: 34px; border-radius: 10px; }
   .cartel__marca strong { font-size: .9rem; letter-spacing: .12em; }
-  .cartel--rosa { background: linear-gradient(140deg, #fff 55%, #FDE7F1); }
-  .cartel--violeta { background: linear-gradient(140deg, #fff 55%, #E7E4FB); }
-  .cartel--amarillo { background: linear-gradient(140deg, #fff 55%, #FFF0C9); }
+  .cartel--rosa { background: linear-gradient(140deg, #FFFFFF 55%, #EBF6FF); }
+  .cartel--violeta { background: linear-gradient(140deg, #FFFFFF 55%, #F3F0FF); }
+  .cartel--amarillo { background: linear-gradient(140deg, #FFFFFF 55%, #FFF4D6); }
 
   @media (max-width: 560px) {
     .cartel { grid-template-columns: minmax(0, 1fr); justify-items: start; }

@@ -38,9 +38,9 @@ function handler(req, res) {
     return;
   }
 
-  // Redirigir la raíz a la web pública de Vicunia
+  // Redirigir la raíz a la landing principal de Vicunia
   if (rawPath === '/' || rawPath === '') {
-    res.writeHead(302, { Location: '/web/' });
+    res.writeHead(302, { Location: '/landing-nueva/' });
     res.end();
     return;
   }
@@ -97,8 +97,8 @@ PORTS.forEach(port => {
       console.log('');
       console.log('  🦙  Vicunia — Un detalle tuyo, hecho en Cajamarca');
       console.log('');
-      console.log(`  ✅  Catálogo 3D:             http://localhost:${port}/web/catalogo.html`);
-      console.log(`  ✅  Web pública:             http://localhost:${port}/web/`);
+      console.log(`  ✅  Web principal:           http://localhost:${port}/landing-nueva/`);
+      console.log(`  ✅  Catálogo 3D anterior:    http://localhost:${port}/web/catalogo.html`);
       console.log(`  🎨  Presentación de Marca:   http://localhost:${port}/identidad-vicunia/brand_presentation.html`);
     } else {
       console.log(`  ✅  Disponible también en:   http://localhost:${port}/web/catalogo.html`);

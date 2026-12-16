@@ -10,7 +10,7 @@
 <meta name="author" content="Vicunia 3D Cajamarca">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://vicunia.pe/">
-<meta name="theme-color" content="#E9EDFC">
+<meta name="theme-color" content="#B9A7FC">
 
 <!-- Open Graph / WhatsApp / Facebook / Telegram -->
 <meta property="og:locale" content="es_PE">
@@ -39,6 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
 
 <!-- Structured Data Schema.org (JSON-LD) -->
 <script type="application/ld+json">
@@ -101,7 +102,7 @@
 }
 </script>
 </head>
-<body>
+<body class="home">
 
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
@@ -141,7 +142,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
-<a class="skip-link" href="#disena">Saltar al diseño</a>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <header class="site-header" id="top">
   <div class="wrap header__inner">
@@ -175,43 +176,38 @@
   </div>
 </header>
 
-<main>
+<main id="contenido" tabindex="-1">
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow"><span class="eyebrow__dot"></span> Diseño propio en 3D · Cajamarca</p>
-        <h1>Tu foto, convertida en <em>figura 3D</em>.</h1>
-        <p class="lead">Modelamos tu mascota, pareja o personaje en impresión 3D personalizada y te mostramos la vista previa antes de imprimir. También diseña tu clicker o nombre para lápiz en 17 colores.</p>
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Pequeños detalles. Grandes historias.</p>
+        <h1>Eso tan tuyo,<br>hecho <em>realidad.</em></h1>
+        <p class="lead">Tu mascota, un nombre, un recuerdo. Lo convertimos en un regalo con impresión 3D, hecho para ti en Cajamarca.</p>
         <div class="hero__cta">
           <a class="btn btn-primary btn-lg" href="#sube">
             <svg class="icon"><use href="#i-upload"></use></svg>
             Cotizar con mi foto
           </a>
-          <a class="btn btn-outline btn-lg" href="#disena">
-            Diseñar mi clicker
+          <a class="btn btn-outline btn-lg" href="#colecciones">
+            Explorar regalos
             <svg class="icon"><use href="#i-arrow"></use></svg>
           </a>
         </div>
         <ul class="hero__trust">
-          <li><svg class="icon"><use href="#i-check"></use></svg> Ves la vista previa antes de imprimir</li>
-          <li><svg class="icon"><use href="#i-check"></use></svg> Sin pagos por adelantado</li>
-          <li><svg class="icon"><use href="#i-check"></use></svg> Cajamarca</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg> Diseñamos contigo</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg> Vista previa antes de imprimir</li>
         </ul>
-        <p class="hero__alt">¿Prefieres un nombre? <a href="#lapices">Diseña tu lápiz</a> o <a href="#disena">tu clicker</a>.</p>
+        <p class="hero__alt">Un detalle tuyo, hecho en Cajamarca.</p>
       </div>
 
       <div class="hero__art">
         <figure class="hero__photo">
           <img src="img/mini-orange.webp" alt="Figura impresa en 3D de una mascota color naranja, sostenida en la mano" width="1100" height="1467" fetchpriority="high">
-          <div class="hero__before" aria-label="Comparación de foto real a figura 3D">
-            <img src="img/real-golden.webp" alt="Foto real enviada por cliente" width="120" height="150" decoding="async">
-            <span class="hero__before-label">Tu foto <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
-          </div>
           <figcaption>
             <span class="tag">Foto → Figura 3D</span>
-            <strong>Figura de mascota</strong>
-            <small>Vista previa aprobada antes de imprimir</small>
+            <strong>Su carita. Tu recuerdo favorito.</strong>
+            <small>Figura personalizada a partir de una foto</small>
           </figcaption>
         </figure>
         <div class="hero__palette" aria-hidden="true">
@@ -221,11 +217,32 @@
     </div>
   </section>
 
+  <section class="collections wrap" id="colecciones" aria-labelledby="collections-title">
+    <header class="collections__head">
+      <div><p class="eyebrow">Elige por dónde empezar</p><h2 id="collections-title">¿Qué hacemos para ti?</h2></div>
+      <a class="collections__all" href="#catalogo">Ver todo el catálogo <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="collections__grid">
+      <a class="collection" href="#sube">
+        <div class="collection__image"><img src="img/mini-blackwhite.webp" alt="Figura de mascota en blanco y negro" width="960" height="1280" loading="lazy"></div>
+        <div class="collection__copy"><span class="collection__number">01 / Un recuerdo</span><h3>Tu foto, en 3D</h3><p>Una figura que cuenta tu historia.</p><span class="collection__action">Cotizar mi figura <span aria-hidden="true">↗</span></span></div>
+      </a>
+      <a class="collection" href="#disena">
+        <div class="collection__image"><img src="img/cat-clicker.webp" alt="Clicker con nombre personalizado" width="688" height="384" loading="lazy"></div>
+        <div class="collection__copy"><span class="collection__number">02 / Un clic muy tuyo</span><h3>Clickers con nombre</h3><p>Elige letras, combina colores y prueba el 3D.</p><span class="collection__action">Diseñar mi clicker <span aria-hidden="true">↗</span></span></div>
+      </a>
+      <a class="collection" href="#lapices">
+        <div class="collection__image"><img src="img/cat-lapiz.webp" alt="Nombre en relieve para lápiz" width="688" height="384" loading="lazy"></div>
+        <div class="collection__copy"><span class="collection__number">03 / A tu nombre</span><h3>Lápices con identidad</h3><p>Sus letras favoritas, en sus colores favoritos.</p><span class="collection__action">Personalizar mi nombre <span aria-hidden="true">↗</span></span></div>
+      </a>
+    </div>
+  </section>
+
   <!-- CINTA DE COLORES -->
   <div class="ribbon" aria-hidden="true">
     <div class="ribbon__track">
-      <span>Blanco</span><i style="--c:#F3F0E9"></i><span>Rosa pastel</span><i style="--c:#FFD1E3"></i><span>Rosado</span><i style="--c:#F0357E"></i><span>Lavanda</span><i style="--c:#A98BEE"></i><span>Violeta</span><i style="--c:#5A4FE0"></i><span>Azul hielo</span><i style="--c:#9FD4F1"></i><span>Azul</span><i style="--c:#1F4FD8"></i><span>Turquesa</span><i style="--c:#2EC4A6"></i><span>Verde lima</span><i style="--c:#9BE564"></i><span>Verde</span><i style="--c:#2E9B4F"></i><span>Mango</span><i style="--c:#F7B21C"></i><span>Oro sedoso</span><i style="--c:#EFC453"></i><span>Naranja</span><i style="--c:#F26A21"></i><span>Coral</span><i style="--c:#FF7A59"></i><span>Arena</span><i style="--c:#E7C39B"></i><span>Rojo</span><i style="--c:#D2262B"></i><span>Negro</span><i style="--c:#1B1B1A"></i>
-      <span>Blanco</span><i style="--c:#F3F0E9"></i><span>Rosa pastel</span><i style="--c:#FFD1E3"></i><span>Rosado</span><i style="--c:#F0357E"></i><span>Lavanda</span><i style="--c:#A98BEE"></i><span>Violeta</span><i style="--c:#5A4FE0"></i><span>Azul hielo</span><i style="--c:#9FD4F1"></i><span>Azul</span><i style="--c:#1F4FD8"></i><span>Turquesa</span><i style="--c:#2EC4A6"></i><span>Verde lima</span><i style="--c:#9BE564"></i><span>Verde</span><i style="--c:#2E9B4F"></i><span>Mango</span><i style="--c:#F7B21C"></i><span>Oro sedoso</span><i style="--c:#EFC453"></i><span>Naranja</span><i style="--c:#F26A21"></i><span>Coral</span><i style="--c:#FF7A59"></i><span>Arena</span><i style="--c:#E7C39B"></i><span>Rojo</span><i style="--c:#D2262B"></i><span>Negro</span><i style="--c:#1B1B1A"></i>
+      <span>Blanco</span><i style="--c:#F3F0E9"></i><span>Rosa pastel</span><i style="--c:#F49AC1"></i><span>Rosado</span><i style="--c:#F0357E"></i><span>Lavanda</span><i style="--c:#A98BEE"></i><span>Violeta</span><i style="--c:#5A4FE0"></i><span>Azul hielo</span><i style="--c:#9FD4F1"></i><span>Azul</span><i style="--c:#1F4FD8"></i><span>Turquesa</span><i style="--c:#2EC4A6"></i><span>Verde lima</span><i style="--c:#9BE564"></i><span>Verde</span><i style="--c:#2E9B4F"></i><span>Mango</span><i style="--c:#F7B21C"></i><span>Oro sedoso</span><i style="--c:#EFC453"></i><span>Naranja</span><i style="--c:#F26A21"></i><span>Coral</span><i style="--c:#FF7A59"></i><span>Arena</span><i style="--c:#E7C39B"></i><span>Rojo</span><i style="--c:#D2262B"></i><span>Negro</span><i style="--c:#1B1B1A"></i>
+      <span>Blanco</span><i style="--c:#F3F0E9"></i><span>Rosa pastel</span><i style="--c:#F49AC1"></i><span>Rosado</span><i style="--c:#F0357E"></i><span>Lavanda</span><i style="--c:#A98BEE"></i><span>Violeta</span><i style="--c:#5A4FE0"></i><span>Azul hielo</span><i style="--c:#9FD4F1"></i><span>Azul</span><i style="--c:#1F4FD8"></i><span>Turquesa</span><i style="--c:#2EC4A6"></i><span>Verde lima</span><i style="--c:#9BE564"></i><span>Verde</span><i style="--c:#2E9B4F"></i><span>Mango</span><i style="--c:#F7B21C"></i><span>Oro sedoso</span><i style="--c:#EFC453"></i><span>Naranja</span><i style="--c:#F26A21"></i><span>Coral</span><i style="--c:#FF7A59"></i><span>Arena</span><i style="--c:#E7C39B"></i><span>Rojo</span><i style="--c:#D2262B"></i><span>Negro</span><i style="--c:#1B1B1A"></i>
     </div>
   </div>
 
@@ -816,7 +833,7 @@
 
           <div class="field">
             <div class="field__head">
-              <label for="word">Tu nombre o palabra</label>
+              <label for="word"><span class="step-num">1.</span> Tu nombre o palabra</label>
               <span class="counter" id="word-count">7/10</span>
             </div>
             <input class="input input--word" id="word" type="text" value="VICUNIA" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribe hasta 10 letras">
@@ -825,8 +842,8 @@
 
           <div class="field">
             <div class="field__head">
-              <span class="field__label">Tus teclas</span>
-              <span class="hint hint--inline">Toca una para editarla</span>
+              <span class="field__label">Toca una tecla para editarla</span>
+              <span class="hint hint--inline">Desliza si hay varias</span>
             </div>
             <div class="slot-strip" id="slot-strip" role="tablist" aria-label="Teclas del clicker"></div>
           </div>
@@ -838,7 +855,10 @@
 
           <div class="editor" id="editor">
             <div class="editor__head">
-              <span class="editor__badge" id="editor-badge">Tecla 1</span>
+              <div class="editor__title">
+                <span class="step-num">2.</span>
+                <span class="editor__badge" id="editor-badge">Tecla 1</span>
+              </div>
               <div class="editor__char">
                 <label for="char-input">Letra</label>
                 <input class="input input--char" id="char-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="char-hint">
@@ -859,7 +879,7 @@
           </div>
 
           <div class="field">
-            <span class="field__label">Color de la base</span>
+            <span class="field__label"><span class="step-num">3.</span> Color de la base</span>
             <div class="swatches swatches--base" id="base-colors" role="group" aria-label="Color de la base"></div>
             <p class="hint">Un solo color o dos: base de un color y teclas de otro.</p>
           </div>
@@ -869,7 +889,7 @@
           <div class="designer__actions">
             <button class="btn btn-primary btn-block" id="send-design" type="button">
               <svg class="icon"><use href="#i-whatsapp"></use></svg>
-              Pedir este diseño
+              Pedir este diseño por WhatsApp
             </button>
             <button class="btn btn-outline btn-block" id="shuffle" type="button">
               <svg class="icon"><use href="#i-shuffle"></use></svg>

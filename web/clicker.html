@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clicker con Nombre en 3D · Fidget Mecánico | Vicunia Cajamarca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Crea tu Clicker 3D con Nombre · Fidget Mecánico | Vicunia Cajamarca</title>
   <meta name="description" content="Diseña tu clicker mecánico en 3D con switch real de clic genuino. Teclas personalizadas con tu nombre o palabra favorita en 17 colores y argolla de aro metálico. Envíos en Cajamarca y Perú.">
   <link rel="canonical" href="https://vicunia.pe/clicker.html">
+  <meta name="theme-color" content="#B9A7FC">
+
+  <!-- Open Graph / WhatsApp / Facebook / Telegram -->
   <meta property="og:locale" content="es_PE">
   <meta property="og:type" content="product">
   <meta property="og:site_name" content="Vicunia · Impresión 3D Cajamarca">
-  <meta property="og:title" content="Clicker con Nombre en 3D · Fidget Mecánico | Vicunia Cajamarca">
+  <meta property="og:title" content="Crea tu Clicker 3D con Nombre · Fidget Mecánico | Vicunia Cajamarca">
   <meta property="og:description" content="Personaliza tu clicker mecánico tecla por tecla con letras y símbolos en relieve. Switch mecánico real y argolla metálica estándar. Hecho en Cajamarca.">
   <meta property="og:url" content="https://vicunia.pe/clicker.html">
   <meta property="og:image" content="https://vicunia.pe/img/og-clicker.jpg">
@@ -17,15 +21,224 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
+
+  <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Clicker con Nombre en 3D · Vicunia Cajamarca">
+  <meta name="twitter:title" content="Crea tu Clicker 3D con Nombre · Vicunia Cajamarca">
   <meta name="twitter:description" content="Llavero fidget mecánico con tu nombre en 3D. 17 colores reales.">
   <meta name="twitter:image" content="https://vicunia.pe/img/og-clicker.jpg">
-  <meta http-equiv="refresh" content="0; url=producto.html?tipo=clicker">
-  <script>window.location.replace('producto.html?tipo=clicker');</script>
+
+  <link rel="icon" href="img/logo-redes.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="img/logo-redes.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px;background:#E9EDFC;color:#222446;">
-  <h2>Cargando Clicker 3D…</h2>
-  <p><a href="producto.html?tipo=clicker">Haz clic aquí si no redirige automáticamente.</a></p>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.6a8.6 8.6 0 0 1-12.7 7.6L3 20.9l1.7-5.2A8.6 8.6 0 1 1 21 11.6Z"/><path d="M8.7 9.1c.3-.6.9-.6 1.2-.2l.7 1.1c.2.3.1.6-.1.9l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.3-.2.6-.3.9-.1l1.1.7c.4.3.4.9-.2 1.2-1.2.7-2.7.6-4.1-.4a8.2 8.2 0 0 1-2.3-2.3c-1-1.4-1.1-2.8-.5-3.2Z"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L13 5v14L7.5 14.5H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L13 5v14L7.5 14.5H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7M21 16v5h-5M14 14l7 7M3 3l7 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="7" cy="8.5" r="2.1"/><circle cx="12" cy="6.8" r="2.1"/><circle cx="17" cy="8.5" r="2.1"/><path d="M6.2 15.6c0-2.6 2.6-4.4 5.8-4.4s5.8 1.8 5.8 4.4c0 2.2-2.1 3.4-4.3 3.4-.9 0-1.2.5-1.5.5s-.6-.5-1.5-.5c-2.2 0-4.3-1.2-4.3-3.4Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.6-7.8-10A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.8 2.8c0 5.4-7.8 10-7.8 10Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.3-5.6-3.2-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"/></symbol>
+    <symbol id="i-moon-sym" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-cat" viewBox="0 0 24 24"><path d="M4.5 9 4 3.5l5 2.6h6l5-2.6-.5 5.5"/><circle cx="12" cy="13" r="6"/><path d="M9.5 13h.01M14.5 13h.01M12 15.5v1.2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 10.5a3.75 3.75 0 0 1 .4 7.5Z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2.5s4.8 4.4 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-1.7.7-3.2 1.7-4.3.2 1.4 1 2.4 2.1 2.8C11.5 7.5 11.2 4.6 12 2.5Z"/></symbol>
+    <symbol id="i-lightning" viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6L10.5 22 20 10.5h-6z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l9-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-clover" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><circle cx="15" cy="9" r="3.2"/><circle cx="9" cy="15" r="3.2"/><circle cx="15" cy="15" r="3.2"/><path d="M12 12v9"/></symbol>
+    <symbol id="i-ribbon" viewBox="0 0 24 24"><path d="M12 9.5 5 5v9l7-4.5 7 4.5V5z"/><circle cx="12" cy="12" r="2"/><path d="M10.5 14 8 21l4-2.5 4 2.5-2.5-7"/></symbol>
+    <symbol id="i-duck" viewBox="0 0 24 24"><path d="M13.5 7.5a2.5 2.5 0 1 1-2.2-2.5"/><path d="M11.5 7.5C7 7.5 4 10 4 13.5a5 5 0 0 0 5 5h5a5 5 0 0 0 5-5c0-2-1-3.6-2.5-4.6"/><path d="M16.5 10.5H21l-3.2 2"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5V5M11 3.5V5"/></symbol>
+    <symbol id="i-airplane" viewBox="0 0 24 24"><path d="M12 2c.9 0 1.4.9 1.4 2v4.6l7.6 4.4v2.2l-7.6-2.3v4.3l2.4 1.8v1.9L12 19.6l-3.8 1.3v-1.9l2.4-1.8v-4.3L3 15.2v-2.2l7.6-4.4V4c0-1.1.5-2 1.4-2Z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#disena">Saltar al diseñador</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header__inner">
+      <a class="brand" href="index.html">
+        <img src="img/logo-redes.webp" alt="" width="42" height="42" class="brand__mark">
+        <span class="brand__text"><strong class="brand__word" aria-label="Vicunia"><span>V</span><span>I</span><span>C</span><span>U</span><span>N</span><span>I</span><span>A</span></strong><small>Un detalle tuyo</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navegación principal">
+        <a href="catalogo.html">Catálogo</a>
+        <a href="index.html#sube">Figuras</a>
+        <a href="clicker.html" aria-current="page">Clicker 3D</a>
+        <a href="index.html#lapices">Lápices</a>
+      </nav>
+      <div class="header__actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+          <svg class="icon icon--sun"><use href="#i-sun"></use></svg>
+          <svg class="icon icon--moon"><use href="#i-moon"></use></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header__cta" href="catalogo.html">Ver catálogo</a>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section--design" id="disena">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Diseñador directo · Clicker 3D</p>
+          <h1>Arma tu clicker <em>tecla por tecla</em></h1>
+          <p class="section-lead">1. Escribe tu palabra · 2. Toca cada tecla para elegir letra, símbolo o color · 3. Gira la vista 3D y aprieta las teclas para escucharlas.</p>
+        </header>
+
+        <div class="designer">
+          <!-- Panel de controles -->
+          <div class="designer__panel card">
+
+            <div class="field">
+              <div class="field__head">
+                <label for="word"><span class="step-num">1.</span> Tu nombre o palabra</label>
+                <span class="counter" id="word-count">7/10</span>
+              </div>
+              <input class="input input--word" id="word" type="text" value="VICUNIA" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribe hasta 10 letras">
+              <p class="hint" id="word-hint">Sin tildes ni espacios: así la letra sale nítida en la impresión. Puedes reemplazar cualquier tecla por un símbolo.</p>
+            </div>
+
+            <div class="field">
+              <div class="field__head">
+                <span class="field__label">Toca una tecla para editarla</span>
+                <span class="hint hint--inline">Desliza si hay varias</span>
+              </div>
+              <div class="slot-strip" id="slot-strip" role="tablist" aria-label="Teclas del clicker"></div>
+            </div>
+
+            <div class="field">
+              <span class="field__label" id="slots-label">Número de teclas</span>
+              <div class="segmented" id="slots-control" role="group" aria-labelledby="slots-label"></div>
+            </div>
+
+            <div class="editor" id="editor">
+              <div class="editor__head">
+                <div class="editor__title">
+                  <span class="step-num">2.</span>
+                  <span class="editor__badge" id="editor-badge">Tecla 1</span>
+                </div>
+                <div class="editor__char">
+                  <label for="char-input">Letra</label>
+                  <input class="input input--char" id="char-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="char-hint">
+                </div>
+              </div>
+              <p class="hint" id="char-hint">Una letra o número. O elige un símbolo:</p>
+              <div class="symbol-grid" id="symbol-grid" role="group" aria-label="Símbolos"></div>
+
+              <span class="field__label field__label--sp">Color de esta tecla</span>
+              <div class="swatches" id="cap-colors" role="group" aria-label="Color de la tecla seleccionada"></div>
+              <button class="btn btn-ghost btn-sm btn-block" id="apply-all" type="button">Usar este color en todas las teclas</button>
+
+              <div class="field__head field__head--sp">
+                <span class="field__label">Color de la letra</span>
+                <button class="link-btn" id="ink-auto" type="button" aria-pressed="true">Automático</button>
+              </div>
+              <div class="swatches swatches--ink" id="ink-colors" role="group" aria-label="Color de la letra"></div>
+            </div>
+
+            <div class="field">
+              <span class="field__label"><span class="step-num">3.</span> Color de la base</span>
+              <div class="swatches swatches--base" id="base-colors" role="group" aria-label="Color de la base"></div>
+              <p class="hint">Un solo color o dos: base de un color y teclas de otro.</p>
+            </div>
+
+            <p class="hint hint--ring">Todas las piezas llevan argolla metálica estándar (aro simple) para colgarlas.</p>
+
+            <div class="designer__actions">
+              <button class="btn btn-primary btn-block" id="send-design" type="button">
+                <svg class="icon"><use href="#i-whatsapp"></use></svg>
+                Pedir este diseño por WhatsApp
+              </button>
+              <button class="btn btn-outline btn-block" id="shuffle" type="button">
+                <svg class="icon"><use href="#i-shuffle"></use></svg>
+                Sorpréndeme con colores
+              </button>
+            </div>
+            <p class="fineprint">Sin pagos por adelantado. Te confirmamos precio, colores y plazo por WhatsApp.</p>
+          </div>
+
+          <!-- Escenario 3D -->
+          <div class="designer__stage">
+            <div class="stage" id="stage">
+              <canvas id="clicker-canvas" aria-label="Vista previa 3D de tu clicker personalizado"></canvas>
+
+              <div class="stage__loading" id="stage-loading">
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Cargando la vista 3D…</p>
+              </div>
+
+              <div class="stage__hud">
+                <span class="chip chip--live"><span class="chip__dot"></span> En vivo</span>
+                <span class="chip" id="stage-summary" aria-live="polite">7 teclas · Marfil</span>
+              </div>
+
+              <div class="stage__tools">
+                <button class="tool" id="btn-spin" type="button" aria-pressed="true" aria-label="Girar automáticamente" title="Girar automáticamente">
+                  <svg class="icon"><use href="#i-spin"></use></svg>
+                </button>
+                <button class="tool" id="btn-sound" type="button" aria-pressed="true" aria-label="Sonido de las teclas" title="Sonido de las teclas">
+                  <svg class="icon icon--on"><use href="#i-sound"></use></svg>
+                  <svg class="icon icon--off"><use href="#i-mute"></use></svg>
+                </button>
+                <button class="tool" id="btn-reset" type="button" aria-label="Centrar la vista" title="Centrar la vista">
+                  <svg class="icon"><use href="#i-target"></use></svg>
+                </button>
+                <button class="tool" id="btn-share-design" type="button" aria-label="Compartir enlace de mi diseño" title="Compartir mi diseño">
+                  <svg class="icon"><use href="#i-share"></use></svg>
+                </button>
+                <button class="tool" id="btn-save" type="button" aria-label="Descargar imagen de mi diseño" title="Descargar imagen">
+                  <svg class="icon"><use href="#i-download"></use></svg>
+                </button>
+              </div>
+
+              <p class="stage__hint">Arrastra para girar · Toca una tecla</p>
+            </div>
+
+            <ul class="stage__meta">
+              <li><strong>Switch mecánico</strong> real, con su clic</li>
+              <li><strong>PLA</strong> impreso capa por capa</li>
+              <li><strong>Hecho</strong> en Cajamarca</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer__bottom">
+      <p>© <span id="year">2026</span> Vicunia · Un detalle tuyo, hecho en Cajamarca</p>
+      <a href="catalogo.html">Catálogo completo</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/clicker-page.js"></script>
 </body>
 </html>

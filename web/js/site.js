@@ -22,7 +22,7 @@ export function applyTheme(theme) {
   toggle?.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
 
   const meta = $('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#1C1008' : '#E9EDFC');
+  if (meta) meta.setAttribute('content', dark ? '#1A1630' : '#B9A7FC');
 }
 
 /** Recupera el tema guardado (si el navegador lo permite) y lo aplica. */

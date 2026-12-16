@@ -15,19 +15,52 @@ const GEO_URL = new URL('../vendor/clicker-geo.bin', import.meta.url).href;
 const PITCH = 20.5;
 const CAP_Z = 8.5;
 const GROUND_Y = -8.15;
+const GEO_FETCH_TIMEOUT_MS = 12000;
+const INIT_TIMEOUT_MS = 15000;
 
 let geoPromise = null;
+
+function isMobileDevice() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.matchMedia?.('(pointer: coarse)')?.matches || window.innerWidth < 768);
+}
+
+function withTimeout(promise, ms, message) {
+  let timer = 0;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error(message)), ms);
+    })
+  ]).finally(() => window.clearTimeout(timer));
+}
 
 /** Descarga y decodifica la malla una sola vez. */
 function loadGeometry() {
   if (!geoPromise) {
     geoPromise = (async () => {
       if (typeof DecompressionStream === 'undefined') throw new Error('sin DecompressionStream');
-      const response = await fetch(GEO_URL);
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const fetchTimer = controller
+        ? window.setTimeout(() => controller.abort(), GEO_FETCH_TIMEOUT_MS)
+        : 0;
+
+      let response;
+      try {
+        response = await fetch(GEO_URL, controller ? { signal: controller.signal } : undefined);
+      } finally {
+        window.clearTimeout(fetchTimer);
+      }
+
       if (!response.ok) throw new Error('No se pudo descargar la malla');
       const raw = new Uint8Array(await response.arrayBuffer());
       const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
-      const buffer = await new Response(stream).arrayBuffer();
+      const buffer = await withTimeout(
+        new Response(stream).arrayBuffer(),
+        GEO_FETCH_TIMEOUT_MS,
+        'Tiempo agotado al descomprimir la malla'
+      );
       const view = new DataView(buffer);
       const out = {};
 
@@ -50,7 +83,10 @@ function loadGeometry() {
       });
 
       return out;
-    })();
+    })().catch((error) => {
+      geoPromise = null;
+      throw error;
+    });
   }
   return geoPromise;
 }
@@ -84,85 +120,108 @@ export class ClickerPreview {
   }
 
   async init() {
+    if (this.disposed) return;
+
+    let settled = false;
+    this._initTimer = 0;
+    const fail = (reason, error) => {
+      if (settled || this.disposed) return;
+      settled = true;
+      window.clearTimeout(this._initTimer);
+      if (error) console.warn('No se pudo inicializar la vista 3D:', reason, error);
+      this.dispose();
+      this.onError(reason);
+    };
+
+    this._initTimer = window.setTimeout(() => {
+      fail('timeout', new Error('Tiempo de espera agotado al iniciar WebGL'));
+    }, INIT_TIMEOUT_MS);
+
     try {
+      const isMobile = isMobileDevice();
+
       this.renderer = new THREE.WebGLRenderer({
         canvas: this.canvas,
         antialias: true,
         alpha: true,
         preserveDrawingBuffer: true,
-        powerPreference: 'high-performance'
+        powerPreference: isMobile ? 'default' : 'high-performance'
       });
-    } catch (error) {
-      console.warn('WebGL no disponible', error);
-      this.onError('webgl');
-      return;
-    }
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.02;
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    this.scene = new THREE.Scene();
-    this.scene.environmentIntensity = 0.5;
+      this.scene = new THREE.Scene();
+      this.scene.environmentIntensity = 0.5;
 
-    this.camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
-    this.camera.position.set(0, 180, 150);
+      this.camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+      this.camera.position.set(0, 180, 150);
 
-    this.controls = new OrbitControls(this.camera, this.canvas);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
-    this.controls.enablePan = false;
-    this.controls.enableZoom = false;
-    this.controls.rotateSpeed = 0.6;
-    this.controls.autoRotate = this.autoEnabled;
-    this.controls.autoRotateSpeed = 0.7;
-    this.controls.minPolarAngle = 0.45;
-    this.controls.maxPolarAngle = 1.4;
+      this.controls = new OrbitControls(this.camera, this.canvas);
+      this.controls.enableDamping = true;
+      this.controls.dampingFactor = 0.08;
+      this.controls.enablePan = false;
+      this.controls.enableZoom = false;
+      this.controls.rotateSpeed = 0.6;
+      this.controls.autoRotate = this.autoEnabled;
+      this.controls.autoRotateSpeed = 0.7;
+      this.controls.minPolarAngle = 0.45;
+      this.controls.maxPolarAngle = 1.4;
+      this.canvas.style.touchAction = 'none';
 
-    this.controls.addEventListener('start', () => {
-      this.controls.autoRotate = false;
-      window.clearTimeout(this.autoTimer);
-    });
-    this.controls.addEventListener('end', () => {
-      window.clearTimeout(this.autoTimer);
-      if (!this.autoEnabled) return;
-      this.autoTimer = window.setTimeout(() => {
-        if (!this.disposed) this.controls.autoRotate = true;
-      }, 3200);
-    });
+      this.controls.addEventListener('start', () => {
+        this.controls.autoRotate = false;
+        window.clearTimeout(this.autoTimer);
+      });
+      this.controls.addEventListener('end', () => {
+        window.clearTimeout(this.autoTimer);
+        if (!this.autoEnabled) return;
+        this.autoTimer = window.setTimeout(() => {
+          if (!this.disposed) this.controls.autoRotate = true;
+        }, 3200);
+      });
 
-    this._buildEnvironment();
-    this._buildLights();
-    this._buildGround();
+      try {
+        this._buildEnvironment();
+      } catch (envError) {
+        console.warn('RoomEnvironment no disponible, degradando a solo luces', envError);
+        this.scene.environmentIntensity = 0;
+      }
 
-    this.canvas.tabIndex = 0;
-    this.canvas.addEventListener('pointerdown', this._onPointerDown);
-    this.canvas.addEventListener('pointerup', this._onPointerUp);
-    this.canvas.addEventListener('keydown', this._onKeyDown);
+      this._buildLights(isMobile);
+      this._buildGround();
 
-    this.resizeObserver = new ResizeObserver(this._onResize);
-    this.resizeObserver.observe(this.canvas);
-    this._onResize();
+      this.canvas.tabIndex = 0;
+      this.canvas.addEventListener('pointerdown', this._onPointerDown);
+      this.canvas.addEventListener('pointerup', this._onPointerUp);
+      this.canvas.addEventListener('keydown', this._onKeyDown);
 
-    try {
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(this._onResize);
+        this.resizeObserver.observe(this.canvas);
+      }
+      this._onResize();
+
       this.geo = await loadGeometry();
-    } catch (error) {
-      console.warn('No se pudo cargar la malla del clicker', error);
-      this.onError('geometry');
-      return;
-    }
+      if (this.disposed || settled) return;
 
-    if (this.disposed) return;
-    this.ready = true;
-    if (this.pendingState) {
-      const pending = this.pendingState;
-      this.pendingState = null;
-      this.setState(pending, { force: true });
+      settled = true;
+      window.clearTimeout(initTimer);
+      this.ready = true;
+      if (this.pendingState) {
+        const pending = this.pendingState;
+        this.pendingState = null;
+        this.setState(pending, { force: true });
+      }
+      this._loop();
+      this.onReady();
+    } catch (error) {
+      const reason = !this.renderer ? 'webgl' : (!this.geo ? 'geometry' : 'init');
+      fail(reason, error);
     }
-    this._loop();
-    this.onReady();
   }
 
   /* ---------------------------------------------------------------- escena */
@@ -175,13 +234,14 @@ export class ClickerPreview {
     pmrem.dispose();
   }
 
-  _buildLights() {
+  _buildLights(isMobile = false) {
     this.scene.add(new THREE.HemisphereLight(0xfff9ef, 0x6b7590, 1.0));
 
+    const shadowSize = isMobile ? 1024 : 2048;
     const key = new THREE.DirectionalLight(0xffffff, 2.0);
     key.position.set(70, 170, 120);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(shadowSize, shadowSize);
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 620;
     key.shadow.camera.left = -180;
@@ -302,7 +362,7 @@ export class ClickerPreview {
     const geometry = this.geo[key];
     if (!geometry) return null;
 
-    const ink = cap.ink || inkFor(capHex);
+    const ink = cap.ink ? capColor(cap.ink).hex : inkFor(capHex);
     const material = this._material(ink, { gloss: 0.5 });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
@@ -471,9 +531,10 @@ export class ClickerPreview {
   /* --------------------------------------------------------------- render */
 
   _onResize() {
-    if (!this.renderer || !this.camera) return;
-    const width = Math.max(1, this.canvas.clientWidth);
-    const height = Math.max(1, this.canvas.clientHeight);
+    if (!this.renderer || !this.camera || !this.canvas) return;
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    if (!width || !height) return;
     this._aspect = width / height;
     this.renderer.setSize(width, height, false);
     this.camera.aspect = this._aspect;
@@ -527,6 +588,7 @@ export class ClickerPreview {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this._frame);
+    window.clearTimeout(this._initTimer);
     window.clearTimeout(this.autoTimer);
     this.resizeObserver?.disconnect();
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);

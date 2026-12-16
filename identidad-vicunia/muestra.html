@@ -6,41 +6,42 @@
 <title>Vicunia · identidad de marca</title>
 <style>
   :root {
-    --lavanda: #E9EDFC;
-    --rosa-nube: #F6E4F1;
-    --indigo: #222446;
-    --indigo-noche: #1A1C33;
-    --violeta: #5A4FE0;
-    --rosado: #F0357E;
-    --amarillo: #FFC24D;
+    --lavanda: #B9A7FC;
+    --lavanda-claro: #E6DFFE;
+    --lavanda-suave: #F3F0FF;
     --celeste: #C0E4FF;
-    --indigo-apagado: #5D6086;
+    --rosa: #F0357E;
+    --amarillo: #FFC24D;
+    --morado: #222446;
+    --morado-noche: #1A1C33;
+    --morado-apagado: #4F4B73;
+    --linea: #C9BDFA;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--lavanda); color: var(--indigo); font-family: Inter, Arial, sans-serif; }
+  body { margin: 0; background: var(--lavanda-claro); color: var(--morado); font-family: Inter, Arial, sans-serif; }
   .wrap { max-width: 1200px; margin: auto; padding: 32px; }
   h1, h2 { font-family: Georgia, serif; }
   h1 { font-size: clamp(2rem,5vw,4rem); margin: 0 0 10px; }
-  .lead { font-size: 1.2rem; color: var(--indigo-apagado); max-width: 720px; line-height: 1.55; }
+  .lead { font-size: 1.2rem; color: var(--morado-apagado); max-width: 720px; line-height: 1.55; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .panel { background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px #22244618; }
+  .panel { background: #FFFFFF; border: 1px solid var(--linea); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px #22244618; }
   .panel img { display: block; width: 100%; height: auto; }
   .wide { grid-column: 1 / -1; }
-  .dark { background: var(--indigo-noche); color: var(--lavanda); padding: 30px; border-radius: 20px; }
+  .dark { background: var(--morado-noche); color: var(--lavanda-suave); padding: 30px; border-radius: 20px; }
   .dark h2 { font-size: clamp(2rem,4vw,3.5rem); margin: 0; }
-  .dark p { font-size: 1.2rem; color: #cfd2ee; }
+  .dark p { font-size: 1.2rem; color: var(--celeste); }
   .colors { display: flex; gap: 10px; flex-wrap: wrap; }
-  .swatch { flex: 1; min-width: 120px; padding: 50px 12px 12px; border-radius: 12px; font-weight: bold; }
+  .swatch { flex: 1; min-width: 130px; padding: 50px 12px 12px; border-radius: 12px; font-weight: bold; border: 1px solid var(--linea); }
   .swatch small { display: block; font-weight: normal; margin-top: 4px; }
-  .copy { line-height: 1.55; color: var(--indigo-apagado); }
+  .copy { line-height: 1.55; color: var(--morado-apagado); }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .wrap { padding: 18px; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <p style="letter-spacing:.2em;color:var(--rosado);font-weight:bold">PROPUESTA DE IDENTIDAD</p>
+  <p style="letter-spacing:.2em;color:var(--rosa);font-weight:bold">IDENTIDAD OFICIAL VICUNIA</p>
   <h1>Vicunia</h1>
-  <p class="lead">Un detalle tuyo, hecho en Cajamarca. Una marca cálida y clara para regalos personalizados, creada para verse bien tanto en una etiqueta pequeña como en una publicación.</p>
+  <p class="lead">Un detalle tuyo, hecho en Cajamarca. Una marca juvenil, alegre y moderna para regalos personalizados, creada para verse bien tanto en una etiqueta pequeña como en Reels.</p>
   <div class="grid">
     <section class="panel">
       <h2>Logo</h2>
@@ -55,17 +56,16 @@
       <p>Regalos con nombre, historia y un acabado pensado para quien los recibe.</p>
     </section>
     <section class="panel wide">
-      <h2>Colores</h2>
+      <h2>Colores oficiales (55 / 25 / 15 / 5)</h2>
       <div class="colors">
-        <div class="swatch" style="background:#E9EDFC">Lavanda<small>#E9EDFC</small></div>
-        <div class="swatch" style="background:#F6E4F1">Rosa nube<small>#F6E4F1</small></div>
-        <div class="swatch" style="background:#222446;color:white">Índigo tinta<small>#222446</small></div>
-        <div class="swatch" style="background:#5A4FE0;color:white">Violeta<small>#5A4FE0</small></div>
-        <div class="swatch" style="background:#F0357E;color:white">Rosado intenso<small>#F0357E</small></div>
-        <div class="swatch" style="background:#FFC24D">Amarillo<small>#FFC24D</small></div>
-        <div class="swatch" style="background:#C0E4FF">Celeste glaciar<small>#C0E4FF</small></div>
+        <div class="swatch" style="background:#B9A7FC;color:#222446">Lavanda (55%)<small>#B9A7FC · Principal</small></div>
+        <div class="swatch" style="background:#C0E4FF;color:#222446">Celeste pastel (25%)<small>#C0E4FF · Secundario</small></div>
+        <div class="swatch" style="background:#F0357E;color:#FFFFFF">Rosa intenso (15%)<small>#F0357E · Acento CTA</small></div>
+        <div class="swatch" style="background:#FFC24D;color:#1A1C33">Amarillo mango (5%)<small>#FFC24D · Destellos</small></div>
+        <div class="swatch" style="background:#222446;color:#FFFFFF">Morado oscuro<small>#222446 · Textos</small></div>
+        <div class="swatch" style="background:#1A1C33;color:#F3F0FF">Morado noche<small>#1A1C33 · Cápsulas</small></div>
       </div>
-      <p class="copy">Lavanda y rosa nube como base; índigo para leer; violeta para la acción de pedir; rosado para lo personalizado; amarillo para reseñas y celeste para etiquetas técnicas.</p>
+      <p class="copy">Fondos y empaques en lavanda (#B9A7FC); elementos secundarios en celeste pastel (#C0E4FF); botones y detalles personalizados en rosa intenso (#F0357E); destellos y acentos en amarillo mango (#FFC24D); textos en morado oscuro (#222446) para máxima legibilidad.</p>
     </section>
   </div>
 </main>

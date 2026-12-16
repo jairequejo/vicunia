@@ -18,6 +18,7 @@ function cuandoSeAcerque(id, cargar) {
   if (!el) return;
 
   let cargado = false;
+  let observer = null;
   const disparar = () => {
     if (cargado) return;
     cargado = true;
@@ -33,7 +34,7 @@ function cuandoSeAcerque(id, cargar) {
     return;
   }
 
-  const observer = new IntersectionObserver((entries) => {
+  observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) disparar();
   }, { rootMargin: '400px 0px' });
 

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VICUNIA — Diseña tu Clicker 3D y Objetos Personalizados | Cajamarca</title>
+  <meta name="description" content="Diseña en vivo tu Clicker 3D con tu nombre y colores favoritos, o cotiza figuras de mascotas, recuerdos de primera comunión y lotes en Cajamarca." />
+  <meta name="theme-color" content="#B9A7FC" />
+  <link rel="icon" href="assets/vicunia-logo-arcoiris.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=4" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#studio">Ir al diseñador 3D</a>
+
+  <!-- Sprite SVG Lucide uniforme (24x24, stroke-width="1.8") -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-volume-on" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="VICUNIA, inicio">
+        <img class="brand-isotipo" src="assets/vicunia-logo-arcoiris.png" alt="Isotipo arcoíris de VICUNIA" width="42" height="42" fetchpriority="high" />
+        <span class="brand-text">
+          <span class="brand-name">VICUNIA</span>
+          <span class="brand-sub">ESTUDIO CREATIVO</span>
+          <span class="rainbow-line" aria-hidden="true"></span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#studio">Diseñar</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#como-pedir">Cómo pedir</a>
+        <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm nav-cta">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+          <span>WhatsApp 907 677 175</span>
+        </a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú">
+        <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- BANDA 1: HERO PRODUCT-FIRST = ESTUDIO 3D INTERACTIVO DE CLICKER EN VIVO -->
+    <section class="studio-hero" id="studio" aria-label="Estudio interactivo de Clicker 3D">
+      <div class="container studio-grid">
+        <!-- Columna Controles -->
+        <div class="studio-controls">
+          <p class="studio-kicker">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+            <span>CAJAMARCA · ESTUDIO 3D EN VIVO</span>
+          </p>
+
+          <h1>Diseña tu Clicker 3D.</h1>
+          <p class="studio-lead">
+            Escribe tu nombre, prueba paletas en un clic y escúchalo sonar.
+          </p>
+
+          <!-- Nombre + Largo -->
+          <div class="name-bar">
+            <div class="name-input-wrap">
+              <label class="sr-only" for="clickerWordInput">Escribe tu nombre o palabra (2 a 10 letras)</label>
+              <input id="clickerWordInput" type="text" maxlength="10" value="VICUNIA" autocomplete="off" placeholder="Escribe tu nombre..." />
+              <span class="char-counter" id="clickerWordCount" aria-live="polite">7/10</span>
+            </div>
+
+            <div class="stepper" role="group" aria-label="Cantidad de teclas">
+              <button type="button" class="stepper-btn" id="slotsDecBtn" aria-label="Quitar una tecla">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-minus"/></svg>
+              </button>
+              <span class="stepper-val" id="slotsReadout" aria-live="polite">7</span>
+              <button type="button" class="stepper-btn" id="slotsIncBtn" aria-label="Agregar una tecla">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Paletas rápidas + Botón Aleatoria -->
+          <div class="palettes-section">
+            <div class="palettes-head">
+              <span class="micro-label">Paleta rápida</span>
+              <button type="button" class="btn-random" id="randomPaletteBtn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shuffle"/></svg>
+                <span>Paleta aleatoria</span>
+              </button>
+            </div>
+            <div class="palette-presets" id="palettePresets" role="group" aria-label="Paletas curadas"></div>
+          </div>
+
+          <!-- Tira de teclas + Toggle editor progresivo -->
+          <div class="keys-section">
+            <div class="keys-head">
+              <span class="micro-label">Toca una tecla para editar color o símbolo</span>
+              <button type="button" class="drawer-toggle-btn" id="drawerToggleBtn" aria-expanded="false" aria-controls="keyDrawer">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg>
+                <span id="drawerToggleLabel">Personalizar</span>
+                <svg class="icon icon-xs chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+              </button>
+            </div>
+
+            <div class="keycap-strip" id="clickerSlotStrip" role="tablist" aria-label="Teclas de tu clicker"></div>
+
+            <!-- Cajón desplegable (colapsado por defecto = cero saturación) -->
+            <div class="key-drawer" id="keyDrawer" hidden>
+              <div class="drawer-top">
+                <div class="drawer-tabs" role="tablist" aria-label="Opciones de tecla">
+                  <button type="button" class="drawer-tab active" data-drawer-tab="color" role="tab" aria-selected="true">Color</button>
+                  <button type="button" class="drawer-tab" data-drawer-tab="symbol" role="tab" aria-selected="false">Símbolo</button>
+                  <button type="button" class="drawer-tab" data-drawer-tab="base" role="tab" aria-selected="false">Base</button>
+                </div>
+                <span class="drawer-slot-badge" id="clickerEditorBadge">Tecla 1</span>
+              </div>
+
+              <div class="drawer-panel" data-drawer-panel="color">
+                <div class="drawer-color-head">
+                  <div class="single-char-box">
+                    <label for="clickerCharInput">Letra</label>
+                    <input id="clickerCharInput" type="text" maxlength="1" value="V" autocomplete="off" />
+                  </div>
+                  <button type="button" class="btn-apply-all" id="clickerApplyAllBtn">Usar este color en todas</button>
+                </div>
+                <div class="swatch-grid" id="clickerCapColors" role="group" aria-label="Colores de filamento"></div>
+              </div>
+
+              <div class="drawer-panel" data-drawer-panel="symbol" hidden>
+                <div class="symbol-grid" id="clickerSymbolGrid" role="group" aria-label="Símbolos 3D"></div>
+              </div>
+
+              <div class="drawer-panel" data-drawer-panel="base" hidden>
+                <p class="drawer-hint">Elige el color del cuerpo base:</p>
+                <div class="swatch-grid" id="clickerBaseColors" role="group" aria-label="Colores de base"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cantidad + CTA WhatsApp -->
+          <div class="order-bar">
+            <div class="qty-pills" id="clickerQtyPills" role="group" aria-label="Cantidad de clickers">
+              <button type="button" class="qty-pill active" data-qty="1 – 11 unidades">1 u</button>
+              <button type="button" class="qty-pill" data-qty="12 – 24 unidades">12+ u</button>
+              <button type="button" class="qty-pill" data-qty="25 – 49 unidades">25+ u</button>
+              <button type="button" class="qty-pill" data-qty="50 – 99 unidades">50+ u</button>
+              <button type="button" class="qty-pill" data-qty="100+ unidades">100+ u</button>
+            </div>
+
+            <div class="cta-row">
+              <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-order" id="sendClickerWaBtn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+                <span>Pedir este Clicker por WhatsApp</span>
+              </a>
+              <button type="button" class="btn-icon-only" id="copyClickerBtn" aria-label="Copiar detalle de este Clicker" title="Copiar resumen">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg>
+              </button>
+            </div>
+            <p class="studio-feedback" id="studioFeedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- Columna Escenario 3D Protagonista -->
+        <div class="studio-stage-col">
+          <div class="stage-card">
+            <div class="rainbow-strip" aria-hidden="true"></div>
+            <div class="stage-top">
+              <span class="stage-pill" id="stage3dSummary">7 teclas · Base Marfil</span>
+              <span class="stage-live-badge">
+                <span class="live-dot" aria-hidden="true"></span>
+                3D en vivo
+              </span>
+            </div>
+
+            <div class="stage-canvas-box" id="stage3dBox">
+              <canvas id="clicker3dCanvas" aria-label="Modelo 3D interactivo de tu Clicker Vicunia"></canvas>
+
+              <div class="stage-loading" id="stage3dLoading">
+                <span class="loader-ring" aria-hidden="true"></span>
+                <span>Cargando modelo 3D...</span>
+              </div>
+
+              <!-- Fallback visual si el dispositivo no soporta WebGL -->
+              <div class="stage-fallback" id="stage3dFallback" hidden>
+                <div class="fallback-keys" id="fallbackKeys"></div>
+                <span>Vista previa táctil activa</span>
+              </div>
+
+              <img class="stage-mascot" src="assets/vicunia-saludo.png" alt="La Vicuña Creativa saludando" width="75" height="96" />
+            </div>
+
+            <!-- Barra flotante inferior de control 3D -->
+            <div class="stage-dock" role="toolbar" aria-label="Controles del visor 3D">
+              <button type="button" class="dock-btn dock-btn-primary" id="btn3dClick">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
+                <span>Probar clic</span>
+              </button>
+              <button type="button" class="dock-btn" id="btn3dRandom" aria-label="Probar paleta aleatoria en 3D">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shuffle"/></svg>
+                <span>Aleatoria</span>
+              </button>
+              <button type="button" class="dock-btn active" id="btn3dSpin" aria-pressed="true" aria-label="Activar o pausar rotación">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-rotate"/></svg>
+                <span>Girar</span>
+              </button>
+              <button type="button" class="dock-btn active" id="btn3dSound" aria-pressed="true" aria-label="Activar o silenciar sonido de clic">
+                <svg class="icon icon-sm" id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-volume-on"/></svg>
+                <svg class="icon icon-sm" id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><use href="#i-volume-off"/></svg>
+              </button>
+              <button type="button" class="dock-btn" id="btn3dReset" aria-label="Centrar cámara 3D">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-target"/></svg>
+              </button>
+            </div>
+
+            <p class="stage-tip">
+              Arrastra para girar · Toca cualquier tecla en 3D para escuchar su switch mecánico
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDA 2: CATÁLOGO CURADO (FOTOS REALES + EVENTOS + EMPRESAS) -->
+    <section class="section section-white" id="catalogo">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-kicker">CATÁLOGO CAJAMARCA</span>
+            <h2>También creamos esto a pedido</h2>
+          </div>
+          <div class="filter-bar" id="galleryFilters" role="tablist" aria-label="Filtrar catálogo">
+            <button type="button" class="filter-btn active" data-cat="all" role="tab" aria-selected="true">Todo</button>
+            <button type="button" class="filter-btn" data-cat="Mascotas y Regalos" role="tab" aria-selected="false">Mascotas 3D</button>
+            <button type="button" class="filter-btn" data-cat="Eventos y Primera Comunión" role="tab" aria-selected="false">Eventos y Comunión</button>
+            <button type="button" class="filter-btn" data-cat="Llaveros y Clickers" role="tab" aria-selected="false">Llaveros y Clickers</button>
+            <button type="button" class="filter-btn" data-cat="Empresas" role="tab" aria-selected="false">Empresas</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- BANDA 3: CÓMO PEDIR (4 POSES RGBA TRANSPARENTES + ESCALAS COMPACTAS) -->
+    <section class="section section-cream" id="como-pedir">
+      <div class="container">
+        <div class="section-head-compact">
+          <span class="section-kicker">PROCESO CLARO</span>
+          <h2>De tu idea al objeto en cuatro pasos</h2>
+        </div>
+
+        <div class="steps-row" id="stepsRow">
+          <article class="step-card">
+            <div class="step-visual">
+              <img src="assets/vicunia-disenando.png" alt="La Vicuña Creativa diseñando" width="96" height="92" loading="lazy" />
+            </div>
+            <span class="step-num">01</span>
+            <h3>Eliges o envías tu idea</h3>
+            <p>Armas tu Clicker 3D arriba o nos mandas foto o logo.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-visual">
+              <img src="assets/vicunia-personalizando.png" alt="La Vicuña Creativa personalizando" width="87" height="96" loading="lazy" />
+            </div>
+            <span class="step-num">02</span>
+            <h3>Validamos fecha y detalle</h3>
+            <p>Confirmamos colores, texto y reserva con 50% de adelanto.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-visual">
+              <img src="assets/vicunia-empacando.png" alt="La Vicuña Creativa empacando" width="74" height="100" loading="lazy" />
+            </div>
+            <span class="step-num">03</span>
+            <h3>Fabricamos y empacamos</h3>
+            <p>Control de relieve, encaje limpio y empaque cuidado.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-visual">
+              <img src="assets/vicunia-entregando.png" alt="La Vicuña Creativa entregando" width="91" height="103" loading="lazy" />
+            </div>
+            <span class="step-num">04</span>
+            <h3>Entregamos en Cajamarca</h3>
+            <p>Recibes tu pedido listo y cancelas el 50% restante.</p>
+          </article>
+        </div>
+
+        <div class="scales-strip" aria-label="Escalas de volumen disponibles">
+          <span class="scales-title">Escalas por lote:</span>
+          <div class="scales-chips">
+            <span>1–11 u · Unidad</span>
+            <span>12–24 u · Micro-lote</span>
+            <span class="chip-featured">25–49 u · Eventos</span>
+            <span>50–99 u · Campañas</span>
+            <span>100+ u · Corporativo</span>
+          </div>
+          <span class="scales-note">50% adelanto / 50% entrega</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDA 4: COTIZADOR PARA OTROS PEDIDOS (MASCOTAS, COMUNIÓN, EMPRESAS) -->
+    <section class="section section-lavender" id="cotizar">
+      <div class="container quote-layout">
+        <div class="quote-copy">
+          <span class="section-kicker">MASCOTAS · PRIMERA COMUNIÓN · EMPRESAS</span>
+          <h2>¿Buscas recuerdos, figuras o lotes corporativos?</h2>
+          <p>
+            Escríbenos qué necesitas y te respondemos directo por WhatsApp con tiempos y cotización real según cantidad.
+          </p>
+          <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="wa-direct-pill">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+            <span>WhatsApp directo: <strong>907 677 175</strong></span>
+          </a>
+        </div>
+
+        <form class="quote-form" id="quoteForm">
+          <div class="rainbow-strip" aria-hidden="true"></div>
+          <div class="quote-fields">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="lineSelect">Línea</label>
+                <select id="lineSelect" name="lineSelect">
+                  <option value="Vicunia Personas (B2C)">Vicunia Personas (B2C)</option>
+                  <option value="Vicunia Empresas (Lotes B2B)">Vicunia Empresas (Lotes B2B)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="familySelect">Tipo de pedido</label>
+                <select id="familySelect" name="familySelect">
+                  <option value="Mascotas 3D desde foto">Mascotas 3D desde foto</option>
+                  <option value="Recuerdos Primera Comunión / Bautizo">Recuerdos Primera Comunión / Bautizo</option>
+                  <option value="Llaveros personalizados por lote">Llaveros personalizados por lote</option>
+                  <option value="Señalética y displays para negocios">Señalética y displays para negocios</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="qtySelect">Cantidad aproximada</label>
+                <select id="qtySelect" name="qtySelect">
+                  <option value="1 – 11 unidades">1 – 11 unidades</option>
+                  <option value="12 – 24 unidades">12 – 24 unidades</option>
+                  <option value="25 – 49 unidades">25 – 49 unidades</option>
+                  <option value="50 – 99 unidades">50 – 99 unidades</option>
+                  <option value="100+ unidades">100+ unidades</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="eventDate">Fecha estimada (opcional)</label>
+                <input id="eventDate" name="eventDate" type="date" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="detailsInput">Cuéntanos qué quieres personalizar</label>
+              <textarea id="detailsInput" name="detailsInput" rows="2" required placeholder="Ej. 30 recuerdos de Primera Comunión con nombre y fecha, o figura de mi perrito desde foto."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+              <span>Cotizar por WhatsApp (907 677 175)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img class="brand-isotipo" src="assets/vicunia-logo-arcoiris.png" alt="Isotipo VICUNIA" width="38" height="38" loading="lazy" />
+        <span class="brand-text">
+          <span class="brand-name footer-name">VICUNIA</span>
+          <span class="brand-sub footer-sub">Un detalle tuyo, hecho en Cajamarca</span>
+        </span>
+      </div>
+      <div class="footer-right">
+        <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer">WhatsApp: 907 677 175</a>
+        <span>Cajamarca, Perú · Vicunia Personas &amp; Vicunia Empresas</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barra móvil rápida (aparece al bajar del estudio 3D) -->
+  <div class="mobile-wa-bar" id="mobileWaBar" aria-label="Acceso rápido a WhatsApp">
+    <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" id="mobileWaBtn">
+      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+      <span>Pedir este Clicker · 907 677 175</span>
+    </a>
+  </div>
+
+  <script type="module" src="main.js?v=3"></script>
+</body>
+</html>
