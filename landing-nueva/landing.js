@@ -214,4 +214,27 @@ window.addEventListener(
   { passive: true }
 );
 
+/* ---------------- Scroll Reveal Fallback (solo si no hay animation-timeline) ---------------- */
+function initRevealFallback() {
+  if (typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()")) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const items = document.querySelectorAll(".reveal-item");
+  if (!items.length || typeof IntersectionObserver === "undefined") return;
+
+  items.forEach((el) => el.classList.add("reveal-js"));
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  items.forEach((el) => io.observe(el));
+}
+
+initRevealFallback();
 loadGallery();
