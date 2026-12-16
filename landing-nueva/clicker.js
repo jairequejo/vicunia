@@ -180,8 +180,10 @@ const state = {
   caps: initial.caps,
   selectedSlot: 0,
   activePreset: initial.activePreset,
+  activeStep: 1,
+  paintAll: false,
+  camView: "iso",
   qty: "1 – 11 unidades",
-  drawerOpen: false,
   autoRotate: true,
   soundEnabled: true,
 };
@@ -193,28 +195,38 @@ const decBtn = document.getElementById("slotsDecBtn");
 const incBtn = document.getElementById("slotsIncBtn");
 const slotsReadout = document.getElementById("slotsReadout");
 
+const stepTabs = document.querySelectorAll("[data-step]");
+const stepPanels = document.querySelectorAll("[data-step-panel]");
+const gotoStepBtns = document.querySelectorAll("[data-goto-step]");
+
+const slotStripEl = document.getElementById("clickerSlotStrip");
+const colorSlotStripEl = document.getElementById("colorSlotStrip");
+const step1SlotBadge = document.getElementById("step1SlotBadge");
+const charInput = document.getElementById("clickerCharInput");
+const addSymbolEndBtn = document.getElementById("addSymbolEndBtn");
+const symbolGridEl = document.getElementById("clickerSymbolGrid");
+
 const palettePresetsEl = document.getElementById("palettePresets");
 const randomPaletteBtn = document.getElementById("randomPaletteBtn");
 const btn3dRandom = document.getElementById("btn3dRandom");
-
-const slotStripEl = document.getElementById("clickerSlotStrip");
-const drawerToggleBtn = document.getElementById("drawerToggleBtn");
-const drawerToggleLabel = document.getElementById("drawerToggleLabel");
-const keyDrawer = document.getElementById("keyDrawer");
-const editorBadge = document.getElementById("clickerEditorBadge");
-const charInput = document.getElementById("clickerCharInput");
-const applyAllBtn = document.getElementById("clickerApplyAllBtn");
+const paintModeSingle = document.getElementById("paintModeSingle");
+const paintModeAll = document.getElementById("paintModeAll");
+const activeCapColorName = document.getElementById("activeCapColorName");
+const activeBaseColorName = document.getElementById("activeBaseColorName");
 const capColorsEl = document.getElementById("clickerCapColors");
-const symbolGridEl = document.getElementById("clickerSymbolGrid");
 const baseColorsEl = document.getElementById("clickerBaseColors");
 
+const orderSummaryCard = document.getElementById("orderSummaryCard");
 const qtyPills = document.querySelectorAll(".qty-pill");
 const sendClickerWaBtn = document.getElementById("sendClickerWaBtn");
 const shareClickerBtn = document.getElementById("shareClickerBtn");
+const downloadPngBtn = document.getElementById("downloadPngBtn");
 const copyClickerBtn = document.getElementById("copyClickerBtn");
 const studioFeedback = document.getElementById("studioFeedback");
 
 const stageSummary = document.getElementById("stage3dSummary");
+const stageActiveKey = document.getElementById("stageActiveKey");
+const camPills = document.querySelectorAll("[data-cam-view]");
 const stageLoading = document.getElementById("stage3dLoading");
 const stageFallback = document.getElementById("stage3dFallback");
 const fallbackKeysEl = document.getElementById("fallbackKeys");
@@ -222,7 +234,7 @@ const canvas3d = document.getElementById("clicker3dCanvas");
 const btn3dClick = document.getElementById("btn3dClick");
 const btn3dSpin = document.getElementById("btn3dSpin");
 const btn3dSound = document.getElementById("btn3dSound");
-const btn3dReset = document.getElementById("btn3dReset");
+const btn3dSnapshot = document.getElementById("btn3dSnapshot");
 const soundIconOn = document.getElementById("soundIconOn");
 const soundIconOff = document.getElementById("soundIconOff");
 const mobileWaBar = document.getElementById("mobileWaBar");
@@ -232,6 +244,14 @@ if (wordInput) wordInput.value = initial.word;
 
 let preview3d = null;
 let fallbackMode = false;
+let prevWordChars = Array.from(initial.word);
+
+function currentDisplayWord() {
+  return state.caps
+    .slice(0, state.slots)
+    .map((c) => (c.symbol ? `[${symbolName(c.symbol)}]` : c.char || "·"))
+    .join("");
+}
 
 function buildShareUrl() {
   const url = new URL(window.location.href);
@@ -264,10 +284,7 @@ function buildShareUrl() {
 }
 
 function buildWhatsAppMessage() {
-  const palabra = state.caps
-    .slice(0, state.slots)
-    .map((c) => (c.symbol ? `[${symbolName(c.symbol)}]` : c.char || "·"))
-    .join("");
+  const palabra = currentDisplayWord();
   const detalleTeclas = state.caps
     .slice(0, state.slots)
     .map((c, idx) => {
@@ -304,21 +321,85 @@ function renderFallbackKeys() {
   });
 }
 
-function setDrawerOpen(open) {
-  state.drawerOpen = open;
-  if (keyDrawer) keyDrawer.hidden = !open;
-  if (drawerToggleBtn) drawerToggleBtn.setAttribute("aria-expanded", String(open));
-  if (drawerToggleLabel) drawerToggleLabel.textContent = open ? "Ocultar" : "Personalizar";
+function renderSlotStrip(containerEl) {
+  if (!containerEl) return;
+  containerEl.innerHTML = "";
+  state.caps.slice(0, state.slots).forEach((cap, idx) => {
+    const col = capColor(cap.color);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `keycap-btn${idx === state.selectedSlot ? " active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(idx === state.selectedSlot));
+    btn.setAttribute("aria-label", `Tecla ${idx + 1}: ${cap.symbol ? symbolName(cap.symbol) : cap.char}`);
+    btn.style.background = col.hex;
+    btn.style.color = inkFor(col.hex);
+    if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
+      btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 18));
+    } else {
+      btn.textContent = cap.char || "·";
+    }
+    btn.addEventListener("click", () => {
+      state.selectedSlot = idx;
+      syncStudioUI();
+      preview3d?.press(idx);
+    });
+    containerEl.appendChild(btn);
+  });
+}
+
+function renderOrderSummary() {
+  if (!orderSummaryCard) return;
+  const base = baseColor(state.baseColor);
+  const texto = currentDisplayWord();
+  const chipsHtml = state.caps
+    .slice(0, state.slots)
+    .map((cap, idx) => {
+      const c = capColor(cap.color);
+      const label = cap.symbol ? symbolName(cap.symbol) : cap.char || "·";
+      return `<span class="summary-chip"><i style="background:${c.hex}"></i>${idx + 1}: ${label} (${c.name})</span>`;
+    })
+    .join("");
+
+  orderSummaryCard.innerHTML = `
+    <div class="summary-head">
+      <div>
+        <span class="micro-label">Tu diseño listo</span>
+        <h2 class="summary-title">${texto}</h2>
+      </div>
+      <span class="stage-pill">${state.slots} teclas · Base ${base.name}</span>
+    </div>
+    <div class="summary-chips">${chipsHtml}</div>
+  `;
+}
+
+function setActiveStep(step) {
+  const targetStep = clamp(Number(step) || 1, 1, 3);
+  state.activeStep = targetStep;
+  stepTabs.forEach((tab) => {
+    const on = Number(tab.dataset.step) === targetStep;
+    tab.classList.toggle("active", on);
+    tab.setAttribute("aria-selected", String(on));
+  });
+  stepPanels.forEach((panel) => {
+    panel.hidden = Number(panel.dataset.stepPanel) !== targetStep;
+  });
 }
 
 function syncStudioUI() {
   const activeCap = state.caps[state.selectedSlot] || state.caps[0];
+  const activeCapCol = capColor(activeCap.color);
   const base = baseColor(state.baseColor);
+  const activeVal = activeCap.symbol ? symbolName(activeCap.symbol) : activeCap.char || "·";
 
   if (slotsReadout) slotsReadout.textContent = String(state.slots);
   if (wordCount) wordCount.textContent = `${state.slots}/10`;
   if (stageSummary) stageSummary.textContent = `${state.slots} teclas · Base ${base.name}`;
-  if (editorBadge) editorBadge.textContent = `Tecla ${state.selectedSlot + 1}`;
+  if (stageActiveKey) stageActiveKey.textContent = `Tecla ${state.selectedSlot + 1}: ${activeVal} · ${activeCapCol.name}`;
+  if (step1SlotBadge) step1SlotBadge.textContent = `Tecla ${state.selectedSlot + 1} · ${activeVal}`;
+  if (activeCapColorName) activeCapColorName.textContent = state.paintAll ? `Todas (${activeCapCol.name})` : activeCapCol.name;
+  if (activeBaseColorName) activeBaseColorName.textContent = base.name;
+
   if (charInput && document.activeElement !== charInput) {
     charInput.value = activeCap.symbol ? "" : activeCap.char;
   }
@@ -327,32 +408,8 @@ function syncStudioUI() {
     btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
   });
 
-  if (slotStripEl) {
-    slotStripEl.innerHTML = "";
-    state.caps.slice(0, state.slots).forEach((cap, idx) => {
-      const col = capColor(cap.color);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `keycap-btn${idx === state.selectedSlot ? " active" : ""}`;
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(idx === state.selectedSlot));
-      btn.setAttribute("aria-label", `Editar tecla ${idx + 1}: ${cap.symbol ? symbolName(cap.symbol) : cap.char}`);
-      btn.style.background = col.hex;
-      btn.style.color = inkFor(col.hex);
-      if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
-        btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 18));
-      } else {
-        btn.textContent = cap.char || "·";
-      }
-      btn.addEventListener("click", () => {
-        state.selectedSlot = idx;
-        setDrawerOpen(true);
-        syncStudioUI();
-        preview3d?.press(idx);
-      });
-      slotStripEl.appendChild(btn);
-    });
-  }
+  renderSlotStrip(slotStripEl);
+  renderSlotStrip(colorSlotStripEl);
 
   capColorsEl?.querySelectorAll(".swatch-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.color === activeCap.color);
@@ -364,11 +421,14 @@ function syncStudioUI() {
     b.classList.toggle("active", b.dataset.sym === (activeCap.symbol || ""));
   });
 
+  renderOrderSummary();
+
   const waUrl = `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
   if (sendClickerWaBtn) sendClickerWaBtn.href = waUrl;
   if (mobileWaBtn) mobileWaBtn.href = waUrl;
 
   if (preview3d) {
+    preview3d.select(state.selectedSlot);
     preview3d.setState({
       slots: state.slots,
       baseColor: state.baseColor,
@@ -376,6 +436,16 @@ function syncStudioUI() {
     });
   }
   if (fallbackMode) renderFallbackKeys();
+}
+
+function triggerWaveClick() {
+  if (preview3d) {
+    for (let i = 0; i < state.slots; i += 1) {
+      window.setTimeout(() => preview3d?.press(i), i * 75);
+    }
+  } else if (state.soundEnabled) {
+    sound.play(1);
+  }
 }
 
 function buildStaticPalettes() {
@@ -415,9 +485,19 @@ function buildStaticPalettes() {
       btn.appendChild(dot);
       btn.addEventListener("click", () => {
         state.activePreset = "";
-        state.caps[state.selectedSlot].color = f.id;
-        syncStudioUI();
-        preview3d?.press(state.selectedSlot);
+        if (state.paintAll) {
+          state.caps.forEach((cap) => {
+            cap.color = f.id;
+          });
+          syncStudioUI();
+          triggerWaveClick();
+          if (studioFeedback) studioFeedback.textContent = `Todas las teclas pintadas en ${f.name}.`;
+        } else {
+          state.caps[state.selectedSlot].color = f.id;
+          syncStudioUI();
+          preview3d?.press(state.selectedSlot);
+          if (studioFeedback) studioFeedback.textContent = `Tecla ${state.selectedSlot + 1} → ${f.name}.`;
+        }
       });
       capColorsEl.appendChild(btn);
     });
@@ -439,6 +519,7 @@ function buildStaticPalettes() {
         state.activePreset = "";
         state.baseColor = b.id;
         syncStudioUI();
+        if (studioFeedback) studioFeedback.textContent = `Base cambiada a ${b.name}.`;
       });
       baseColorsEl.appendChild(btn);
     });
@@ -472,6 +553,7 @@ function buildStaticPalettes() {
         state.caps[state.selectedSlot].symbol = s.id;
         syncStudioUI();
         preview3d?.press(state.selectedSlot);
+        if (studioFeedback) studioFeedback.textContent = `Tecla ${state.selectedSlot + 1} → ${s.name}.`;
       });
       symbolGridEl.appendChild(btn);
     });
@@ -485,7 +567,7 @@ function applyPreset(preset) {
     cap.color = preset.caps[idx % preset.caps.length];
   });
   syncStudioUI();
-  preview3d?.press(0);
+  triggerWaveClick();
   if (studioFeedback) studioFeedback.textContent = `Paleta aplicada: ${preset.name}`;
 }
 
@@ -515,13 +597,9 @@ function applyRandomPalette() {
   }
 
   syncStudioUI();
-  if (preview3d) {
-    preview3d.press(0);
-  } else if (state.soundEnabled) {
-    sound.play(1);
-  }
+  triggerWaveClick();
   if (studioFeedback) {
-    studioFeedback.textContent = `Combinación aleatoria generada (Base ${pickBase.name}).`;
+    studioFeedback.textContent = `Combinación aleatoria (Base ${pickBase.name}).`;
   }
 }
 
@@ -543,9 +621,24 @@ function resizeSlots(newSlots) {
       .slice(0, clamped)
       .map((c) => c.char || "A")
       .join("");
+    prevWordChars = Array.from(wordInput.value);
   }
   syncStudioUI();
+  preview3d?.press(state.selectedSlot);
 }
+
+/* ---------------- Eventos ---------------- */
+stepTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setActiveStep(tab.dataset.step));
+});
+gotoStepBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setActiveStep(btn.dataset.gotoStep);
+    if (window.innerWidth <= 860) {
+      document.querySelector(".studio-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
 
 wordInput?.addEventListener("input", () => {
   const clean = normalizeWord(wordInput.value);
@@ -561,38 +654,25 @@ wordInput?.addEventListener("input", () => {
       color: preset.caps[idx % preset.caps.length],
     });
   }
+
+  let changedIdx = Math.max(0, chars.length - 1);
   for (let i = 0; i < newSlots; i += 1) {
     if (chars[i]) {
+      if (chars[i] !== prevWordChars[i]) changedIdx = i;
       state.caps[i].char = chars[i];
       state.caps[i].symbol = "";
     }
   }
+  prevWordChars = chars;
+
   state.slots = newSlots;
-  if (state.selectedSlot >= newSlots) state.selectedSlot = newSlots - 1;
+  state.selectedSlot = clamp(changedIdx, 0, newSlots - 1);
   syncStudioUI();
+  preview3d?.press(state.selectedSlot);
 });
 
 decBtn?.addEventListener("click", () => resizeSlots(state.slots - 1));
 incBtn?.addEventListener("click", () => resizeSlots(state.slots + 1));
-
-randomPaletteBtn?.addEventListener("click", applyRandomPalette);
-btn3dRandom?.addEventListener("click", applyRandomPalette);
-
-drawerToggleBtn?.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
-
-document.querySelectorAll(".drawer-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    const target = tab.dataset.drawerTab;
-    document.querySelectorAll(".drawer-tab").forEach((t) => {
-      const on = t === tab;
-      t.classList.toggle("active", on);
-      t.setAttribute("aria-selected", String(on));
-    });
-    document.querySelectorAll("[data-drawer-panel]").forEach((p) => {
-      p.hidden = p.dataset.drawerPanel !== target;
-    });
-  });
-});
 
 charInput?.addEventListener("input", () => {
   const ch = normalizeChar(charInput.value);
@@ -604,21 +684,50 @@ charInput?.addEventListener("input", () => {
         .slice(0, state.slots)
         .map((c) => c.char || "A")
         .join("");
+      prevWordChars = Array.from(wordInput.value);
     }
     syncStudioUI();
     preview3d?.press(state.selectedSlot);
   }
 });
 
-applyAllBtn?.addEventListener("click", () => {
-  const color = state.caps[state.selectedSlot].color;
-  state.activePreset = "";
-  state.caps.forEach((cap) => {
-    cap.color = color;
-  });
+addSymbolEndBtn?.addEventListener("click", () => {
+  const currentPreset = PALETTE_PRESETS.find((p) => p.id === state.activePreset) || PALETTE_PRESETS[0];
+  if (state.slots < 10) {
+    const idx = state.slots;
+    if (!state.caps[idx]) {
+      state.caps.push({
+        char: "A",
+        symbol: "heart",
+        color: currentPreset.caps[idx % currentPreset.caps.length],
+      });
+    } else {
+      state.caps[idx].symbol = "heart";
+    }
+    state.slots += 1;
+    state.selectedSlot = idx;
+  } else {
+    state.selectedSlot = 9;
+    state.caps[9].symbol = "heart";
+  }
   syncStudioUI();
   preview3d?.press(state.selectedSlot);
+  if (studioFeedback) studioFeedback.textContent = "Símbolo añadido al final. Toca otro icono si quieres cambiarlo.";
 });
+
+randomPaletteBtn?.addEventListener("click", applyRandomPalette);
+btn3dRandom?.addEventListener("click", applyRandomPalette);
+
+function setPaintMode(all) {
+  state.paintAll = Boolean(all);
+  paintModeSingle?.classList.toggle("active", !state.paintAll);
+  paintModeSingle?.setAttribute("aria-pressed", String(!state.paintAll));
+  paintModeAll?.classList.toggle("active", state.paintAll);
+  paintModeAll?.setAttribute("aria-pressed", String(state.paintAll));
+  syncStudioUI();
+}
+paintModeSingle?.addEventListener("click", () => setPaintMode(false));
+paintModeAll?.addEventListener("click", () => setPaintMode(true));
 
 qtyPills.forEach((pill) => {
   pill.addEventListener("click", () => {
@@ -661,15 +770,59 @@ copyClickerBtn?.addEventListener("click", async () => {
   if (studioFeedback) studioFeedback.textContent = text;
 });
 
-btn3dClick?.addEventListener("click", () => {
-  if (preview3d) {
-    for (let i = 0; i < state.slots; i += 1) {
-      window.setTimeout(() => preview3d?.press(i), i * 85);
-    }
-  } else if (state.soundEnabled) {
-    sound.play(1);
+async function downloadSnapshot() {
+  if (!preview3d) {
+    if (studioFeedback) studioFeedback.textContent = "La vista 3D está cargando.";
+    return;
   }
+  const blob = await preview3d.snapshot({ background: "#F3F0FF" });
+  if (!blob) {
+    if (studioFeedback) studioFeedback.textContent = "No se pudo capturar la imagen.";
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = state.caps
+    .slice(0, state.slots)
+    .map((c) => c.char || "x")
+    .join("")
+    .toLowerCase();
+  a.href = url;
+  a.download = `vicunia-clicker-${slug || "diseno"}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (studioFeedback) studioFeedback.textContent = "Foto PNG descargada.";
+}
+
+btn3dSnapshot?.addEventListener("click", downloadSnapshot);
+downloadPngBtn?.addEventListener("click", downloadSnapshot);
+
+/* Cámara rápida y dock 3D */
+camPills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    const mode = pill.dataset.camView || "iso";
+    state.camView = mode;
+    camPills.forEach((p) => {
+      const on = p === pill;
+      p.classList.toggle("active", on);
+      p.setAttribute("aria-pressed", String(on));
+    });
+    if (mode === "top" || mode === "front") {
+      state.autoRotate = false;
+      preview3d?.setAutoRotate(false);
+    } else {
+      state.autoRotate = true;
+      preview3d?.setAutoRotate(true);
+    }
+    btn3dSpin?.classList.toggle("active", state.autoRotate);
+    btn3dSpin?.setAttribute("aria-pressed", String(state.autoRotate));
+    preview3d?.setView(mode);
+  });
 });
+
+btn3dClick?.addEventListener("click", triggerWaveClick);
 
 btn3dSpin?.addEventListener("click", () => {
   state.autoRotate = !state.autoRotate;
@@ -688,8 +841,6 @@ btn3dSound?.addEventListener("click", () => {
   if (state.soundEnabled) sound.play(1);
 });
 
-btn3dReset?.addEventListener("click", () => preview3d?.resetView());
-
 function init3D() {
   if (!canvas3d) return;
   preview3d = new ClickerPreview(canvas3d, {
@@ -698,11 +849,11 @@ function init3D() {
       if (stageLoading) stageLoading.hidden = true;
       fallbackMode = false;
       if (stageFallback) stageFallback.hidden = true;
+      preview3d?.select(state.selectedSlot);
     },
     onSelect: (slot) => {
       if (typeof slot === "number" && slot >= 0 && slot < state.slots) {
         state.selectedSlot = slot;
-        setDrawerOpen(true);
         syncStudioUI();
       }
     },
@@ -730,5 +881,6 @@ window.addEventListener(
 );
 
 buildStaticPalettes();
+setActiveStep(1);
 syncStudioUI();
 init3D();

@@ -112,10 +112,13 @@ export class ClickerPreview {
     this.desiredDistance = 220;
 
     this.clock = new THREE.Clock();
+    this.finePointer = Boolean(window.matchMedia?.('(pointer: fine)')?.matches);
+    this._lastHoverCheck = 0;
     this._onResize = this._onResize.bind(this);
     this._loop = this._loop.bind(this);
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onPointerUp = this._onPointerUp.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
   }
 
@@ -197,6 +200,7 @@ export class ClickerPreview {
       this.canvas.tabIndex = 0;
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
       this.canvas.addEventListener('pointerup', this._onPointerUp);
+      if (this.finePointer) this.canvas.addEventListener('pointermove', this._onPointerMove);
       this.canvas.addEventListener('keydown', this._onKeyDown);
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -442,10 +446,20 @@ export class ClickerPreview {
   }
 
   resetView() {
+    this.setView('iso');
+  }
+
+  setView(mode = 'iso') {
     if (!this.camera || !this.controls) return;
     this._fitCamera();
     const d = this.desiredDistance;
-    this.camera.position.set(0, d * 0.8, d * 0.6);
+    if (mode === 'top') {
+      this.camera.position.set(0, d * 1.02, d * 0.08);
+    } else if (mode === 'front') {
+      this.camera.position.set(0, d * 0.28, d * 0.96);
+    } else {
+      this.camera.position.set(0, d * 0.78, d * 0.62);
+    }
     this.camera.lookAt(this.controls.target);
     this.controls.update();
   }
@@ -483,6 +497,17 @@ export class ClickerPreview {
       node = node.parent;
     }
     return -1;
+  }
+
+  _onPointerMove(event) {
+    if (!this.ready || !this.root || this.pointerStart) return;
+    const now = performance.now();
+    if (now - this._lastHoverCheck < 60) return;
+    this._lastHoverCheck = now;
+    const ray = this._pointerToRay(event);
+    const hits = ray.intersectObjects([this.root], true);
+    const hit = hits.find((entry) => this._slotFromObject(entry.object) >= 0);
+    this.canvas.style.cursor = hit ? 'pointer' : 'grab';
   }
 
   _onPointerDown(event) {
@@ -593,6 +618,7 @@ export class ClickerPreview {
     this.resizeObserver?.disconnect();
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     this.canvas.removeEventListener('pointerup', this._onPointerUp);
+    this.canvas.removeEventListener('pointermove', this._onPointerMove);
     this.canvas.removeEventListener('keydown', this._onKeyDown);
     this.controls?.dispose();
     this._disposeGroup();
