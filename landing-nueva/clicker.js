@@ -6,14 +6,13 @@ import {
   baseColor,
   capColor,
   inkFor,
+  isValidColor,
   normalizeChar,
   normalizeWord,
 } from "./js/clicker/palette.js";
 import { sound } from "./js/clicker/sound.js";
 
 const VICUNIA_WHATSAPP = "51907677175";
-const MODELS_DATA_URL = "data/modelos.json";
-const STORAGE_BASE = "";
 
 const PALETTE_PRESETS = [
   {
@@ -72,15 +71,9 @@ const SYMBOL_SVG_PATHS = {
   airplane: '<path d="M12 2c.9 0 1.4.9 1.4 2v4.6l7.6 4.4v2.2l-7.6-2.3v4.3l2.4 1.8v1.9L12 19.6l-3.8 1.3v-1.9l2.4-1.8v-4.3L3 15.2v-2.2l7.6-4.4V4c0-1.1.5-2 1.4-2Z"/>',
 };
 
-const GALLERY_ICONS = {
-  sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
-  layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
-  "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
-  store: '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
-};
-
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const symbolName = (id) => SYMBOLS.find((s) => s.id === id)?.name || "Símbolo";
+const validSymbol = (id) => SYMBOLS.some((s) => s.id === id);
 
 function makeSvg(paths, size = 16) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -122,10 +115,10 @@ if (navToggle && mainNav) {
   });
 }
 
-/* ---------------- Estado del Estudio 3D de Clicker ---------------- */
+/* ---------------- Estado inicial desde URLSearchParams ---------------- */
 function buildCaps(word, preset = PALETTE_PRESETS[0]) {
   const letters = normalizeWord(word || "VICUNIA");
-  const slots = clamp(letters.length, 2, 10);
+  const slots = clamp(letters.length || 7, 2, 10);
   return {
     slots,
     baseColor: preset.base,
@@ -137,13 +130,56 @@ function buildCaps(word, preset = PALETTE_PRESETS[0]) {
   };
 }
 
-const initial = buildCaps("VICUNIA", PALETTE_PRESETS[0]);
+function parseInitialStateFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const rawWord = normalizeWord(params.get("word") || "");
+  const word = rawWord.length >= 2 ? rawWord : "VICUNIA";
+
+  const presetParam = (params.get("preset") || "").toLowerCase();
+  const matchedPreset = PALETTE_PRESETS.find((p) => p.id === presetParam) || PALETTE_PRESETS[0];
+  const built = buildCaps(word, matchedPreset);
+
+  let activePreset = matchedPreset.id;
+  const baseParam = (params.get("base") || "").trim().toLowerCase();
+  if (baseParam && isValidColor(baseParam)) {
+    built.baseColor = baseParam;
+    if (!params.get("preset")) activePreset = "";
+  }
+
+  const capsParam = (params.get("caps") || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (capsParam.length) {
+    built.caps.forEach((cap, idx) => {
+      const candidate = capsParam[idx % capsParam.length];
+      if (isValidColor(candidate)) cap.color = candidate;
+    });
+    if (!params.get("preset")) activePreset = "";
+  }
+
+  const symsParam = (params.get("syms") || "").split(",").filter(Boolean);
+  symsParam.forEach((pair) => {
+    const [idxRaw, symId] = pair.split(":");
+    const idx = Number.parseInt(idxRaw, 10);
+    if (!Number.isNaN(idx) && idx >= 0 && idx < built.slots && validSymbol(symId)) {
+      built.caps[idx].symbol = symId;
+    }
+  });
+
+  return {
+    word,
+    slots: built.slots,
+    baseColor: built.baseColor,
+    caps: built.caps,
+    activePreset,
+  };
+}
+
+const initial = parseInitialStateFromUrl();
 const state = {
   slots: initial.slots,
   baseColor: initial.baseColor,
   caps: initial.caps,
   selectedSlot: 0,
-  activePreset: "arcoiris",
+  activePreset: initial.activePreset,
   qty: "1 – 11 unidades",
   drawerOpen: false,
   autoRotate: true,
@@ -174,6 +210,7 @@ const baseColorsEl = document.getElementById("clickerBaseColors");
 
 const qtyPills = document.querySelectorAll(".qty-pill");
 const sendClickerWaBtn = document.getElementById("sendClickerWaBtn");
+const shareClickerBtn = document.getElementById("shareClickerBtn");
 const copyClickerBtn = document.getElementById("copyClickerBtn");
 const studioFeedback = document.getElementById("studioFeedback");
 
@@ -191,8 +228,40 @@ const soundIconOff = document.getElementById("soundIconOff");
 const mobileWaBar = document.getElementById("mobileWaBar");
 const mobileWaBtn = document.getElementById("mobileWaBtn");
 
+if (wordInput) wordInput.value = initial.word;
+
 let preview3d = null;
 let fallbackMode = false;
+
+function buildShareUrl() {
+  const url = new URL(window.location.href);
+  const params = new URLSearchParams();
+  const word = state.caps
+    .slice(0, state.slots)
+    .map((c) => c.char || "A")
+    .join("");
+  params.set("word", word);
+  if (state.activePreset && state.activePreset !== "random") {
+    params.set("preset", state.activePreset);
+  } else {
+    params.set("base", state.baseColor);
+    params.set(
+      "caps",
+      state.caps
+        .slice(0, state.slots)
+        .map((c) => c.color)
+        .join(",")
+    );
+  }
+  const syms = state.caps
+    .slice(0, state.slots)
+    .map((c, idx) => (c.symbol ? `${idx}:${c.symbol}` : ""))
+    .filter(Boolean);
+  if (syms.length) params.set("syms", syms.join(","));
+  url.search = params.toString();
+  url.hash = "";
+  return url.toString();
+}
 
 function buildWhatsAppMessage() {
   const palabra = state.caps
@@ -213,6 +282,7 @@ function buildWhatsAppMessage() {
     `- Base: ${baseColor(state.baseColor).name}`,
     `- Colores por tecla: ${detalleTeclas}`,
     `- Cantidad: ${state.qty}`,
+    `- Enlace del diseño: ${buildShareUrl()}`,
   ].join("\n");
 }
 
@@ -253,12 +323,10 @@ function syncStudioUI() {
     charInput.value = activeCap.symbol ? "" : activeCap.char;
   }
 
-  // Presets activos
   palettePresetsEl?.querySelectorAll(".preset-pill").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
   });
 
-  // Tira de teclas
   if (slotStripEl) {
     slotStripEl.innerHTML = "";
     state.caps.slice(0, state.slots).forEach((cap, idx) => {
@@ -286,7 +354,6 @@ function syncStudioUI() {
     });
   }
 
-  // Swatches activos en cajón
   capColorsEl?.querySelectorAll(".swatch-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.color === activeCap.color);
   });
@@ -297,7 +364,6 @@ function syncStudioUI() {
     b.classList.toggle("active", b.dataset.sym === (activeCap.symbol || ""));
   });
 
-  // WhatsApp links actualizados en vivo
   const waUrl = `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
   if (sendClickerWaBtn) sendClickerWaBtn.href = waUrl;
   if (mobileWaBtn) mobileWaBtn.href = waUrl;
@@ -426,7 +492,7 @@ function applyPreset(preset) {
 function applyRandomPalette() {
   const pool = [...FILAMENTS].sort(() => Math.random() - 0.5);
   const pickBase = BASE_COLORS[Math.floor(Math.random() * BASE_COLORS.length)];
-  const mode = Math.floor(Math.random() * 3); // 0: multicolor, 1: dúo alternado, 2: monocromo contraste
+  const mode = Math.floor(Math.random() * 3);
 
   state.activePreset = "random";
   state.baseColor = pickBase.id;
@@ -481,7 +547,6 @@ function resizeSlots(newSlots) {
   syncStudioUI();
 }
 
-/* Eventos Controles Estudio */
 wordInput?.addEventListener("input", () => {
   const clean = normalizeWord(wordInput.value);
   const chars = Array.from(clean).slice(0, 10);
@@ -563,6 +628,25 @@ qtyPills.forEach((pill) => {
   });
 });
 
+shareClickerBtn?.addEventListener("click", async () => {
+  const shareUrl = buildShareUrl();
+  try {
+    window.history.replaceState(null, "", shareUrl);
+  } catch (_) {
+    // sin historial mutable
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      if (studioFeedback) studioFeedback.textContent = "Enlace del diseño copiado. Compártelo por WhatsApp.";
+      return;
+    } catch (_) {
+      // fallback debajo
+    }
+  }
+  if (studioFeedback) studioFeedback.textContent = `Comparte este enlace: ${shareUrl}`;
+});
+
 copyClickerBtn?.addEventListener("click", async () => {
   const text = buildWhatsAppMessage();
   if (navigator.clipboard?.writeText) {
@@ -577,7 +661,6 @@ copyClickerBtn?.addEventListener("click", async () => {
   if (studioFeedback) studioFeedback.textContent = text;
 });
 
-/* Dock 3D */
 btn3dClick?.addEventListener("click", () => {
   if (preview3d) {
     for (let i = 0; i < state.slots; i += 1) {
@@ -607,7 +690,6 @@ btn3dSound?.addEventListener("click", () => {
 
 btn3dReset?.addEventListener("click", () => preview3d?.resetView());
 
-/* Inicializar Three.js */
 function init3D() {
   if (!canvas3d) return;
   preview3d = new ClickerPreview(canvas3d, {
@@ -639,136 +721,6 @@ function init3D() {
   preview3d.init();
 }
 
-/* ---------------- Catálogo Curado (modelos.json) ---------------- */
-const galleryGrid = document.getElementById("galleryGrid");
-const galleryFilters = document.getElementById("galleryFilters");
-const lineSelect = document.getElementById("lineSelect");
-const familySelect = document.getElementById("familySelect");
-const detailsInput = document.getElementById("detailsInput");
-let loadedModels = [];
-
-function mapCategoryToQuote(item) {
-  if (item.categoria === "Empresas") return "Señalética y displays para negocios";
-  if (item.categoria === "Eventos y Primera Comunión") return "Recuerdos Primera Comunión / Bautizo";
-  if (item.categoria === "Llaveros y Clickers") return "Llaveros personalizados por lote";
-  return "Mascotas 3D desde foto";
-}
-
-function renderGallery(category = "all") {
-  if (!galleryGrid) return;
-  const items = category === "all" ? loadedModels : loadedModels.filter((m) => m.categoria === category);
-  galleryGrid.innerHTML = "";
-
-  items.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "model-card";
-
-    const media = document.createElement("div");
-    media.className = "model-media";
-    if (item.imagen) {
-      const img = document.createElement("img");
-      img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
-      img.alt = item.nombre;
-      img.loading = "lazy";
-      if (item.width && item.height) {
-        img.width = item.width;
-        img.height = item.height;
-      }
-      media.appendChild(img);
-    } else {
-      const ph = document.createElement("div");
-      ph.className = "model-placeholder";
-      const iconBox = document.createElement("span");
-      iconBox.className = "placeholder-icon";
-      iconBox.appendChild(makeSvg(GALLERY_ICONS[item.icono] || GALLERY_ICONS.sparkles, 24));
-      const lbl = document.createElement("span");
-      lbl.textContent = item.categoria;
-      ph.append(iconBox, lbl);
-      media.appendChild(ph);
-    }
-
-    const tag = document.createElement("span");
-    tag.className = "model-tag";
-    tag.textContent = item.categoria;
-    media.appendChild(tag);
-
-    const body = document.createElement("div");
-    body.className = "model-body";
-
-    const h3 = document.createElement("h3");
-    h3.textContent = item.nombre;
-
-    const p = document.createElement("p");
-    p.textContent = item.personalizable || item.descripcion;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "model-btn";
-    btn.innerHTML = `<span>${item.piece === "clicker" ? "Diseñar en 3D" : "Cotizar"}</span>`;
-    btn.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
-    btn.addEventListener("click", () => {
-      if (item.piece === "clicker") {
-        document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
-        window.setTimeout(() => wordInput?.focus(), 350);
-        return;
-      }
-      if (lineSelect) {
-        lineSelect.value = item.linea?.includes("Empresas") ? "Vicunia Empresas (Lotes B2B)" : "Vicunia Personas (B2C)";
-      }
-      if (familySelect) familySelect.value = mapCategoryToQuote(item);
-      if (detailsInput) detailsInput.value = `Me interesa: ${item.nombre}. `;
-      document.getElementById("cotizar")?.scrollIntoView({ behavior: "smooth" });
-      window.setTimeout(() => detailsInput?.focus(), 350);
-    });
-
-    body.append(h3, p, btn);
-    card.append(media, body);
-    galleryGrid.appendChild(card);
-  });
-}
-
-galleryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const cat = btn.dataset.cat || "all";
-    galleryFilters.querySelectorAll(".filter-btn").forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", String(active));
-    });
-    renderGallery(cat);
-  });
-});
-
-async function loadGallery() {
-  try {
-    const res = await fetch(MODELS_DATA_URL);
-    if (!res.ok) throw new Error("No se pudo cargar modelos.json");
-    const json = await res.json();
-    loadedModels = Array.isArray(json.modelos) ? json.modelos : [];
-    renderGallery("all");
-  } catch (err) {
-    console.warn(err);
-  }
-}
-
-/* ---------------- Cotizador secundario ---------------- */
-const quoteForm = document.getElementById("quoteForm");
-quoteForm?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const lines = [
-    "Hola VICUNIA, quiero cotizar:",
-    `- Línea: ${lineSelect?.value || "Vicunia Personas (B2C)"}`,
-    `- Tipo: ${familySelect?.value || "Personalizado"}`,
-    `- Cantidad: ${document.getElementById("qtySelect")?.value || "1 – 11 unidades"}`,
-  ];
-  const dateVal = document.getElementById("eventDate")?.value;
-  if (dateVal) lines.push(`- Fecha estimada: ${dateVal}`);
-  const desc = detailsInput?.value.trim();
-  if (desc) lines.push(`- Detalle: ${desc}`);
-  window.open(`https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
-});
-
-/* ---------------- Barra móvil al scrollear ---------------- */
 window.addEventListener(
   "scroll",
   () => {
@@ -777,8 +729,6 @@ window.addEventListener(
   { passive: true }
 );
 
-/* ---------------- Arranque ---------------- */
 buildStaticPalettes();
 syncStudioUI();
 init3D();
-loadGallery();

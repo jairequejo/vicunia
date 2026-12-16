@@ -167,7 +167,7 @@ export const PRODUCTOS = {
     resumen: 'Llavero con teclas que suenan, de 2 a 10 teclas.',
     descripcion: 'Switch mecánico real, teclas con tu nombre en relieve y 17 colores de filamento. Lleva un aro metálico estándar para colgarlo.',
     ogImage: 'img/og-clicker.jpg',
-    imagen: 'img/cat-clicker.webp',
+    imagen: null,
     texto: T('Nombre o palabra', 'Ej. TUYO', 10),
     textoExtra: T('Símbolo junto al nombre', 'Ej. corazón', 12, false),
     disenos: [

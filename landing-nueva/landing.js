@@ -1,0 +1,217 @@
+const VICUNIA_WHATSAPP = "51907677175";
+const MODELS_DATA_URL = "data/modelos.json";
+const STORAGE_BASE = "";
+
+const GALLERY_ICONS = {
+  sparkles:
+    '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  layers:
+    '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  "key-round":
+    '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  store:
+    '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+};
+
+function makeSvg(paths, size = 16) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = paths;
+  return svg;
+}
+
+/* ---------------- Menú móvil ---------------- */
+const navToggle = document.getElementById("navToggle");
+const mainNav = document.getElementById("mainNav");
+function closeNav(focusToggle = false) {
+  if (!navToggle || !mainNav) return;
+  mainNav.classList.remove("open");
+  navToggle.setAttribute("aria-expanded", "false");
+  if (focusToggle) navToggle.focus();
+}
+if (navToggle && mainNav) {
+  navToggle.addEventListener("click", () => {
+    const open = mainNav.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(open));
+  });
+  mainNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => closeNav(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mainNav.classList.contains("open")) closeNav(true);
+  });
+  document.addEventListener("click", (e) => {
+    if (mainNav.classList.contains("open") && !mainNav.contains(e.target) && !navToggle.contains(e.target)) {
+      closeNav(false);
+    }
+  });
+}
+
+/* ---------------- Teclas táctiles de prueba (CSS sin WebGL) ---------------- */
+document.querySelectorAll("#demoKeycaps .demo-key").forEach((key) => {
+  key.addEventListener("click", () => {
+    key.classList.remove("is-pressed");
+    void key.offsetWidth;
+    key.classList.add("is-pressed");
+    window.setTimeout(() => key.classList.remove("is-pressed"), 180);
+  });
+});
+
+/* ---------------- Catálogo Curado (modelos.json) ---------------- */
+const galleryGrid = document.getElementById("galleryGrid");
+const galleryFilters = document.getElementById("galleryFilters");
+const lineSelect = document.getElementById("lineSelect");
+const familySelect = document.getElementById("familySelect");
+const detailsInput = document.getElementById("detailsInput");
+let loadedModels = [];
+
+function mapCategoryToQuote(item) {
+  if (item.categoria === "Empresas") return "Señalética y displays para negocios";
+  if (item.categoria === "Eventos y Primera Comunión") return "Recuerdos Primera Comunión / Bautizo";
+  if (item.categoria === "Llaveros y Clickers") return "Llaveros personalizados por lote";
+  return "Mascotas 3D desde foto";
+}
+
+function setActiveCategoryFilter(cat) {
+  galleryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
+    const active = (btn.dataset.cat || "all") === cat;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  renderGallery(cat);
+}
+
+function renderGallery(category = "all") {
+  if (!galleryGrid) return;
+  const items = category === "all" ? loadedModels : loadedModels.filter((m) => m.categoria === category);
+  galleryGrid.innerHTML = "";
+
+  items.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "model-card";
+
+    const media = document.createElement("div");
+    media.className = "model-media";
+    if (item.imagen) {
+      const img = document.createElement("img");
+      img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
+      img.alt = item.nombre;
+      img.loading = "lazy";
+      if (item.width && item.height) {
+        img.width = item.width;
+        img.height = item.height;
+      }
+      media.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "model-placeholder";
+      const iconBox = document.createElement("span");
+      iconBox.className = "placeholder-icon";
+      iconBox.appendChild(makeSvg(GALLERY_ICONS[item.icono] || GALLERY_ICONS.sparkles, 24));
+      const lbl = document.createElement("span");
+      lbl.textContent = item.categoria;
+      ph.append(iconBox, lbl);
+      media.appendChild(ph);
+    }
+
+    const tag = document.createElement("span");
+    tag.className = "model-tag";
+    tag.textContent = item.categoria;
+    media.appendChild(tag);
+
+    const body = document.createElement("div");
+    body.className = "model-body";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = item.nombre;
+
+    const p = document.createElement("p");
+    p.textContent = item.personalizable || item.descripcion;
+
+    const bodyFooter = item.piece === "clicker" ? document.createElement("a") : document.createElement("button");
+    bodyFooter.className = "model-btn";
+    if (item.piece === "clicker") {
+      bodyFooter.href = "clicker.html";
+      bodyFooter.innerHTML = "<span>Abrir en Estudio 3D</span>";
+      bodyFooter.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
+    } else {
+      bodyFooter.type = "button";
+      bodyFooter.innerHTML = "<span>Cotizar</span>";
+      bodyFooter.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
+      bodyFooter.addEventListener("click", () => {
+        if (lineSelect) {
+          lineSelect.value = item.linea?.includes("Empresas") ? "Vicunia Empresas (Lotes B2B)" : "Vicunia Personas (B2C)";
+        }
+        if (familySelect) familySelect.value = mapCategoryToQuote(item);
+        if (detailsInput) detailsInput.value = `Me interesa: ${item.nombre}. `;
+        document.getElementById("cotizar")?.scrollIntoView({ behavior: "smooth" });
+        window.setTimeout(() => detailsInput?.focus(), 350);
+      });
+    }
+
+    body.append(h3, p, bodyFooter);
+    card.append(media, body);
+    galleryGrid.appendChild(card);
+  });
+}
+
+galleryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setActiveCategoryFilter(btn.dataset.cat || "all");
+  });
+});
+
+document.querySelectorAll("[data-occasion-cat]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const cat = btn.dataset.occasionCat || "all";
+    setActiveCategoryFilter(cat);
+    document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+async function loadGallery() {
+  try {
+    const res = await fetch(MODELS_DATA_URL);
+    if (!res.ok) throw new Error("No se pudo cargar modelos.json");
+    const json = await res.json();
+    loadedModels = Array.isArray(json.modelos) ? json.modelos : [];
+    renderGallery("all");
+  } catch (err) {
+    console.warn(err);
+  }
+}
+
+/* ---------------- Cotizador rápido WhatsApp ---------------- */
+const quoteForm = document.getElementById("quoteForm");
+quoteForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const lines = [
+    "Hola VICUNIA, quiero cotizar:",
+    `- Línea: ${lineSelect?.value || "Vicunia Personas (B2C)"}`,
+    `- Tipo: ${familySelect?.value || "Personalizado"}`,
+    `- Cantidad: ${document.getElementById("qtySelect")?.value || "1 – 11 unidades"}`,
+  ];
+  const dateVal = document.getElementById("eventDate")?.value;
+  if (dateVal) lines.push(`- Fecha estimada: ${dateVal}`);
+  const desc = detailsInput?.value.trim();
+  if (desc) lines.push(`- Detalle: ${desc}`);
+  window.open(`https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+});
+
+/* ---------------- Barra móvil al scrollear ---------------- */
+const mobileWaBar = document.getElementById("mobileWaBar");
+window.addEventListener(
+  "scroll",
+  () => {
+    if (mobileWaBar) mobileWaBar.classList.toggle("is-visible", window.scrollY > 420);
+  },
+  { passive: true }
+);
+
+loadGallery();
