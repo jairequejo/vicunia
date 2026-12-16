@@ -11,6 +11,7 @@ import {
   normalizeWord,
 } from "./js/clicker/palette.js?v=2";
 import { sound } from "./js/clicker/sound.js";
+import { resolveInitialName, saveClientName } from "./js/shared-name.js";
 
 const VICUNIA_WHATSAPP = "51907677175";
 
@@ -132,8 +133,10 @@ function buildCaps(word, preset = PALETTE_PRESETS[0]) {
 
 function parseInitialStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const rawWord = normalizeWord(params.get("word") || "");
-  const word = rawWord.length >= 2 ? rawWord : "VICUNIA";
+  const urlWord = normalizeWord(params.get("word") || params.get("name") || "");
+  const fallbackSaved = normalizeWord(resolveInitialName("VICUNIA"));
+  const word = urlWord.length >= 2 ? urlWord : (fallbackSaved.length >= 2 ? fallbackSaved : "VICUNIA");
+  saveClientName(word);
 
   const presetParam = (params.get("preset") || "").toLowerCase();
   const matchedPreset = PALETTE_PRESETS.find((p) => p.id === presetParam) || PALETTE_PRESETS[0];
@@ -240,11 +243,82 @@ const soundIconOff = document.getElementById("soundIconOff");
 const mobileWaBar = document.getElementById("mobileWaBar");
 const mobileWaBtn = document.getElementById("mobileWaBtn");
 
+const suggestNameHeading = document.getElementById("suggestNameHeading");
+const suggestLapizCard = document.getElementById("suggestLapizCard");
+const suggestLlaveroCard = document.getElementById("suggestLlaveroCard");
+const suggestEsferaCard = document.getElementById("suggestEsferaCard");
+const suggestLapizCta = document.getElementById("suggestLapizCta");
+const suggestLlaveroCta = document.getElementById("suggestLlaveroCta");
+const suggestEsferaCta = document.getElementById("suggestEsferaCta");
+const svgPencilText = document.getElementById("svgPencilText");
+const svgKeychainRing = document.getElementById("svgKeychainRing");
+const svgKeychainTab = document.getElementById("svgKeychainTab");
+const svgKeychainHole = document.getElementById("svgKeychainHole");
+const svgKeychainShadow = document.getElementById("svgKeychainShadow");
+const svgKeychainText = document.getElementById("svgKeychainText");
+const svgGlobeText = document.getElementById("svgGlobeText");
+
 if (wordInput) wordInput.value = initial.word;
 
 let preview3d = null;
 let fallbackMode = false;
 let prevWordChars = Array.from(initial.word);
+
+function currentLettersName() {
+  const raw = state.caps
+    .slice(0, state.slots)
+    .map((c) => c.char || "")
+    .join("")
+    .trim();
+  return raw || "VICUNIA";
+}
+
+function updateSuggestions() {
+  const name = currentLettersName();
+  saveClientName(name);
+
+  if (suggestNameHeading) suggestNameHeading.textContent = name;
+
+  const q = encodeURIComponent(name);
+  if (suggestLapizCard) suggestLapizCard.href = `personalizar.html?tipo=lapiz&name=${q}`;
+  if (suggestLlaveroCard) suggestLlaveroCard.href = `personalizar.html?tipo=llavero&name=${q}`;
+  if (suggestEsferaCard) suggestEsferaCard.href = `personalizar.html?tipo=esfera&name=${q}`;
+
+  if (suggestLapizCta) suggestLapizCta.textContent = `Diseñar «${name}» en lápiz →`;
+  if (suggestLlaveroCta) suggestLlaveroCta.textContent = `Diseñar «${name}» en llavero →`;
+  if (suggestEsferaCta) suggestEsferaCta.textContent = `Diseñar «${name}» en bola de nieve →`;
+
+  const len = name.length;
+  const pencilFontSize = len > 8 ? 20 : len > 6 ? 24 : 28;
+  const keyFontSize = len > 8 ? 21 : len > 6 ? 25 : 29;
+  const globeFontSize = len > 8 ? 13 : len > 6 ? 15.5 : 18.5;
+
+  if (svgPencilText) {
+    svgPencilText.textContent = name;
+    svgPencilText.style.fontSize = `${pencilFontSize}px`;
+  }
+  if (svgKeychainShadow && svgKeychainText) {
+    svgKeychainShadow.textContent = name;
+    svgKeychainText.textContent = name;
+    svgKeychainShadow.style.fontSize = `${keyFontSize}px`;
+    svgKeychainText.style.fontSize = `${keyFontSize}px`;
+    const estWidth = Math.min(185, len * keyFontSize * 0.62);
+    const tabX = Math.max(28, Math.round(150 - estWidth / 2 - 12));
+    if (svgKeychainTab) svgKeychainTab.setAttribute("cx", String(tabX));
+    if (svgKeychainHole) svgKeychainHole.setAttribute("cx", String(tabX));
+    if (svgKeychainRing) svgKeychainRing.setAttribute("cx", String(Math.max(14, tabX - 16)));
+    const firstCap = capColor(state.caps[0]?.color || "rosado");
+    const ink = inkFor(firstCap.hex);
+    svgKeychainShadow.style.fill = firstCap.hex;
+    svgKeychainShadow.style.stroke = firstCap.hex;
+    if (svgKeychainTab) svgKeychainTab.style.fill = firstCap.hex;
+    svgKeychainText.style.fill = ink;
+  }
+  if (svgGlobeText) {
+    svgGlobeText.textContent = name;
+    svgGlobeText.style.fontSize = `${globeFontSize}px`;
+  }
+}
 
 function currentDisplayWord() {
   return state.caps
@@ -426,6 +500,7 @@ function syncStudioUI() {
   });
 
   renderOrderSummary();
+  updateSuggestions();
 
   const waUrl = `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
   if (sendClickerWaBtn) sendClickerWaBtn.href = waUrl;

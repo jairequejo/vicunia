@@ -1,0 +1,374 @@
+import { FILAMENTS, capColor, inkFor } from './js/clicker/palette.js?v=2';
+import { MultiPiecePreview } from './js/studio/studio3d.js';
+import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js';
+
+const VICUNIA_WHATSAPP = '51907677175';
+
+const PIECE_META = {
+  lapiz: {
+    title: 'Nombre 3D para Lápiz',
+    note: 'Pasador para lápiz · Letras conectadas',
+    primaryLabel: 'Cara frontal del nombre',
+    secondaryLabel: 'Cuerpo / parte trasera',
+    defaultPrimary: 'rosado',
+    defaultSecondary: 'blanco',
+    twoToneDefault: true,
+    allowSingleTone: true,
+  },
+  llavero: {
+    title: 'Llavero 3D con Sombra',
+    note: 'Solo nombre + fondo sombra + ojal',
+    primaryLabel: 'Color del nombre (relieve)',
+    secondaryLabel: 'Color del fondo (sombra)',
+    defaultPrimary: 'blanco',
+    defaultSecondary: 'rosado',
+    twoToneDefault: true,
+    allowSingleTone: false,
+  },
+  esfera: {
+    title: 'Bola de Nieve 3D con Nombre',
+    note: 'Aro 80 mm + 4 copos + ojal colgante',
+    primaryLabel: 'Color del aro y copos',
+    secondaryLabel: 'Realce del nombre y borde',
+    defaultPrimary: 'rojo',
+    defaultSecondary: 'blanco',
+    twoToneDefault: true,
+    allowSingleTone: true,
+  },
+};
+
+function resolveInitialPiece() {
+  const tipo = new URLSearchParams(window.location.search).get('tipo') || 'llavero';
+  return PIECE_META[tipo] ? tipo : 'llavero';
+}
+
+const initialPiece = resolveInitialPiece();
+const initialMeta = PIECE_META[initialPiece];
+const initialName = resolveInitialName('VICUNIA');
+
+const state = {
+  piece: initialPiece,
+  name: initialName,
+  primaryId: initialMeta.defaultPrimary,
+  secondaryId: initialMeta.defaultSecondary,
+  twoTone: initialMeta.twoToneDefault,
+  showPen: true,
+  tube: false,
+  autoRotate: false,
+  camView: 'iso',
+  customTextInk: false,
+};
+
+const navToggle = document.getElementById('navToggle');
+const mainNav = document.getElementById('mainNav');
+if (navToggle && mainNav) {
+  navToggle.addEventListener('click', () => {
+    const open = mainNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  mainNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mainNav.classList.remove('open')));
+}
+
+const canvas = document.getElementById('multiCanvas3d');
+const loadingEl = document.getElementById('multiLoading');
+const stageSummary = document.getElementById('multiStageSummary');
+const headingEl = document.getElementById('multiHeading');
+const noteEl = document.getElementById('multiPieceNote');
+const nameInput = document.getElementById('multiNameInput');
+const nameCount = document.getElementById('multiNameCount');
+const pieceTabs = document.querySelectorAll('[data-piece]');
+const camPills = document.querySelectorAll('[data-cam-view]');
+const modeOptionsEl = document.getElementById('multiModeOptions');
+const toneSwitchEl = document.getElementById('multiToneSwitch');
+const oneColorBtn = document.getElementById('multiOneColorBtn');
+const twoColorBtn = document.getElementById('multiTwoColorBtn');
+const pencilChecksEl = document.getElementById('multiPencilChecks');
+const showPenCheck = document.getElementById('multiShowPenCheck');
+const tubeCheck = document.getElementById('multiTubeCheck');
+const primaryLabelEl = document.getElementById('multiPrimaryLabel');
+const primaryNameEl = document.getElementById('multiPrimaryName');
+const primarySwatchesEl = document.getElementById('multiPrimarySwatches');
+const secondaryBlockEl = document.getElementById('multiSecondaryBlock');
+const secondaryLabelEl = document.getElementById('multiSecondaryLabel');
+const secondaryNameEl = document.getElementById('multiSecondaryName');
+const secondarySwatchesEl = document.getElementById('multiSecondarySwatches');
+const randomBtn = document.getElementById('multiRandomBtn');
+const spinBtn = document.getElementById('multiSpinBtn');
+const shotBtn = document.getElementById('multiShotBtn');
+const waBtn = document.getElementById('multiWaBtn');
+const shareBtn = document.getElementById('multiShareBtn');
+const backClickerLink = document.getElementById('multiBackClickerLink');
+const navBackClicker = document.getElementById('navBackClicker');
+const feedbackEl = document.getElementById('multiFeedback');
+
+let preview = null;
+
+function buildShareUrl() {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.searchParams.set('tipo', state.piece);
+  url.searchParams.set('name', state.name || 'VICUNIA');
+  url.searchParams.set('c1', state.primaryId);
+  if (state.twoTone || state.piece === 'llavero') {
+    url.searchParams.set('c2', state.secondaryId);
+  }
+  return url.toString();
+}
+
+function buildWhatsAppHref() {
+  const meta = PIECE_META[state.piece];
+  const c1 = capColor(state.primaryId).name;
+  const c2 = capColor(state.secondaryId).name;
+  const lines = [
+    `Hola VICUNIA, diseñé esta pieza en el Estudio 3D:`,
+    `- Producto: ${meta.title}`,
+    `- Nombre: ${state.name || 'VICUNIA'}`,
+    `- ${meta.primaryLabel}: ${c1}`,
+    state.twoTone || state.piece === 'llavero' ? `- ${meta.secondaryLabel}: ${c2}` : '- Acabado: 1 solo color',
+    state.piece === 'lapiz' && state.tube ? '- Extra: Con tubo de refuerzo' : null,
+    `- Enlace del diseño: ${buildShareUrl()}`,
+  ].filter(Boolean);
+  return `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+function renderSwatches() {
+  const buildGroup = (container, onPick) => {
+    if (!container) return;
+    container.innerHTML = '';
+    FILAMENTS.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-btn';
+      btn.dataset.color = f.id;
+      btn.setAttribute('aria-label', `Color ${f.name}`);
+      btn.title = f.name;
+      const dot = document.createElement('span');
+      dot.style.background = f.hex;
+      btn.appendChild(dot);
+      btn.addEventListener('click', () => onPick(f));
+      container.appendChild(btn);
+    });
+  };
+
+  buildGroup(primarySwatchesEl, (f) => {
+    state.primaryId = f.id;
+    if (state.piece === 'llavero') state.customTextInk = true;
+    syncUI();
+  });
+
+  buildGroup(secondarySwatchesEl, (f) => {
+    state.secondaryId = f.id;
+    if (state.piece === 'llavero' && !state.customTextInk) {
+      const autoInk = inkFor(f.hex);
+      state.primaryId = autoInk === '#1B1B1A' ? 'negro' : 'blanco';
+    }
+    syncUI();
+  });
+}
+
+function syncUI() {
+  const meta = PIECE_META[state.piece];
+  const displayName = state.name || 'VICUNIA';
+  const c1 = capColor(state.primaryId);
+  const c2 = capColor(state.secondaryId);
+
+  if (headingEl) headingEl.textContent = meta.title;
+  if (noteEl) noteEl.textContent = meta.note;
+  if (nameInput && nameInput.value !== state.name) nameInput.value = state.name;
+  if (nameCount) nameCount.textContent = `${state.name.length}/16`;
+
+  pieceTabs.forEach((tab) => {
+    const on = tab.dataset.piece === state.piece;
+    tab.classList.toggle('active', on);
+    tab.setAttribute('aria-selected', String(on));
+  });
+
+  if (toneSwitchEl) toneSwitchEl.hidden = !meta.allowSingleTone;
+  if (pencilChecksEl) pencilChecksEl.hidden = state.piece !== 'lapiz';
+  if (modeOptionsEl) modeOptionsEl.hidden = !meta.allowSingleTone && state.piece !== 'lapiz';
+
+  oneColorBtn?.classList.toggle('active', !state.twoTone);
+  oneColorBtn?.setAttribute('aria-pressed', String(!state.twoTone));
+  twoColorBtn?.classList.toggle('active', state.twoTone);
+  twoColorBtn?.setAttribute('aria-pressed', String(state.twoTone));
+
+  if (primaryLabelEl) primaryLabelEl.textContent = meta.primaryLabel;
+  if (primaryNameEl) primaryNameEl.textContent = c1.name;
+  if (secondaryLabelEl) secondaryLabelEl.textContent = meta.secondaryLabel;
+  if (secondaryNameEl) secondaryNameEl.textContent = c2.name;
+
+  if (secondaryBlockEl) {
+    secondaryBlockEl.hidden = meta.allowSingleTone && !state.twoTone;
+  }
+
+  primarySwatchesEl?.querySelectorAll('.swatch-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.color === state.primaryId);
+  });
+  secondarySwatchesEl?.querySelectorAll('.swatch-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.color === state.secondaryId);
+  });
+
+  const clickerHref = `clicker.html?word=${encodeURIComponent(displayName.replace(/\s+/g, '').slice(0, 10) || 'VICUNIA')}`;
+  if (backClickerLink) backClickerLink.href = clickerHref;
+  if (navBackClicker) navBackClicker.href = clickerHref;
+  if (waBtn) waBtn.href = buildWhatsAppHref();
+
+  if (preview) {
+    preview.setState({
+      piece: state.piece,
+      name: displayName,
+      primaryColor: c1.hex,
+      secondaryColor: c2.hex,
+      twoTone: state.twoTone,
+      showPen: state.showPen,
+      tube: state.tube,
+    });
+  }
+}
+
+function selectPiece(piece) {
+  if (!PIECE_META[piece] || state.piece === piece) return;
+  const meta = PIECE_META[piece];
+  state.piece = piece;
+  state.primaryId = meta.defaultPrimary;
+  state.secondaryId = meta.defaultSecondary;
+  state.twoTone = meta.twoToneDefault;
+  state.customTextInk = false;
+  syncUI();
+  if (feedbackEl) feedbackEl.textContent = `Cambiado a: ${meta.title}.`;
+}
+
+pieceTabs.forEach((tab) => {
+  tab.addEventListener('click', () => selectPiece(tab.dataset.piece));
+});
+
+nameInput?.addEventListener('input', () => {
+  const clean = sanitizeClientName(nameInput.value, 16);
+  state.name = clean;
+  if (nameInput.value !== clean) nameInput.value = clean;
+  saveClientName(clean);
+  syncUI();
+});
+
+oneColorBtn?.addEventListener('click', () => {
+  state.twoTone = false;
+  syncUI();
+});
+
+twoColorBtn?.addEventListener('click', () => {
+  state.twoTone = true;
+  syncUI();
+});
+
+showPenCheck?.addEventListener('change', () => {
+  state.showPen = showPenCheck.checked;
+  syncUI();
+});
+
+tubeCheck?.addEventListener('change', () => {
+  state.tube = tubeCheck.checked;
+  syncUI();
+});
+
+camPills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const mode = pill.dataset.camView || 'iso';
+    state.camView = mode;
+    camPills.forEach((p) => {
+      const on = p === pill;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', String(on));
+    });
+    preview?.setView(mode);
+  });
+});
+
+spinBtn?.addEventListener('click', () => {
+  state.autoRotate = !state.autoRotate;
+  spinBtn.classList.toggle('active', state.autoRotate);
+  spinBtn.setAttribute('aria-pressed', String(state.autoRotate));
+  preview?.setAutoRotate(state.autoRotate);
+});
+
+randomBtn?.addEventListener('click', () => {
+  const pool = [...FILAMENTS].sort(() => Math.random() - 0.5);
+  if (state.piece === 'llavero') {
+    const bg = pool.find((f) => f.id !== 'blanco') || pool[0];
+    state.secondaryId = bg.id;
+    state.primaryId = inkFor(bg.hex) === '#1B1B1A' ? 'negro' : 'blanco';
+    state.customTextInk = false;
+  } else {
+    state.primaryId = pool[0].id;
+    state.secondaryId = pool[1].id;
+  }
+  syncUI();
+  if (feedbackEl) feedbackEl.textContent = 'Combinación aleatoria aplicada.';
+});
+
+shotBtn?.addEventListener('click', async () => {
+  if (!preview) return;
+  const blob = await preview.snapshot('#F3F0FF');
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = (state.name || 'vicunia').toLowerCase().replace(/\s+/g, '-');
+  a.href = url;
+  a.download = `vicunia-${state.piece}-${slug}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (feedbackEl) feedbackEl.textContent = 'Foto PNG descargada.';
+});
+
+shareBtn?.addEventListener('click', async () => {
+  const url = buildShareUrl();
+  try {
+    window.history.replaceState(null, '', url);
+  } catch {
+    /* historial estático */
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      if (feedbackEl) feedbackEl.textContent = 'Enlace del diseño copiado.';
+      return;
+    } catch {
+      /* fallback debajo */
+    }
+  }
+  if (feedbackEl) feedbackEl.textContent = url;
+});
+
+/* Lee colores iniciales de URL si vienen */
+(function initColorsFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const c1 = params.get('c1');
+  const c2 = params.get('c2');
+  if (c1 && FILAMENTS.some((f) => f.id === c1)) {
+    state.primaryId = c1;
+    state.customTextInk = true;
+  }
+  if (c2 && FILAMENTS.some((f) => f.id === c2)) {
+    state.secondaryId = c2;
+  }
+})();
+
+renderSwatches();
+syncUI();
+
+if (canvas) {
+  preview = new MultiPiecePreview(canvas, {
+    onReady: () => {
+      if (loadingEl) loadingEl.hidden = true;
+      syncUI();
+    },
+    onStats: (info) => {
+      if (stageSummary && info) stageSummary.textContent = info;
+    },
+    onError: () => {
+      if (loadingEl) loadingEl.textContent = 'No se pudo iniciar la vista 3D en este dispositivo.';
+    },
+  });
+  preview.init();
+}
