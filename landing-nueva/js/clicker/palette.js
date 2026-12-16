@@ -203,11 +203,16 @@ export function isValidColor(id) {
   return (typeof id === 'string' && HEX.test(id)) || CAP_BY_ID.has(id) || BASE_BY_ID.has(id);
 }
 
-/** Tinta legible sobre un color de filamento (para la letra impresa). */
+/**
+ * Tinta de la letra/símbolo impreso sobre una tecla.
+ * Regla física VICUNIA: todas las teclas de color llevan letra blanca (#FFFDF8);
+ * solo las teclas blancas/marfil llevan letra negra (#1B1B1A) para que contraste.
+ */
 export function inkFor(hex) {
   const [r, g, b] = hexToRgb(hex);
   const lum = luminance(r, g, b);
-  if (lum > 0.5) return '#2B2D42';
+  const spread = Math.max(r, g, b) - Math.min(r, g, b);
+  if (lum >= 0.80 && spread <= 40) return '#1B1B1A';
   return '#FFFDF8';
 }
 

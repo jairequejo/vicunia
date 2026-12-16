@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=2";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -9,7 +9,7 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js";
+} from "./js/clicker/palette.js?v=2";
 import { sound } from "./js/clicker/sound.js";
 
 const VICUNIA_WHATSAPP = "51907677175";
@@ -310,8 +310,10 @@ function renderFallbackKeys() {
     const col = capColor(cap.color);
     const chip = document.createElement("span");
     chip.className = "fallback-key";
+    const ink = inkFor(col.hex);
     chip.style.background = col.hex;
-    chip.style.color = inkFor(col.hex);
+    chip.style.color = ink;
+    chip.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
     if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
       chip.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 16));
     } else {
@@ -332,8 +334,10 @@ function renderSlotStrip(containerEl) {
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", String(idx === state.selectedSlot));
     btn.setAttribute("aria-label", `Tecla ${idx + 1}: ${cap.symbol ? symbolName(cap.symbol) : cap.char}`);
+    const ink = inkFor(col.hex);
     btn.style.background = col.hex;
-    btn.style.color = inkFor(col.hex);
+    btn.style.color = ink;
+    btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
     if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
       btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 18));
     } else {

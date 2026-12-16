@@ -1352,6 +1352,7 @@ button, input, select, textarea { font-family: inherit; }
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.15rem;
+  text-shadow: 0 1px 2px rgba(34, 36, 70, 0.35);
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: 0 5px 0 rgba(34, 36, 70, 0.20);
@@ -1363,9 +1364,9 @@ button, input, select, textarea { font-family: inherit; }
   box-shadow: 0 1px 0 rgba(34, 36, 70, 0.20);
 }
 .demo-key-rosa { background: var(--purpura); color: var(--blanco); }
-.demo-key-lavanda { background: var(--lavanda); color: var(--texto); }
-.demo-key-celeste { background: var(--celeste); color: var(--texto); }
-.demo-key-mango { background: var(--amarillo); color: var(--texto-noche); }
+.demo-key-lavanda { background: var(--texto-suave); color: var(--blanco); }
+.demo-key-celeste { background: var(--celeste-tinta); color: var(--blanco); }
+.demo-key-blanco { background: var(--blanco); color: var(--texto-noche); text-shadow: none; }
 
 .promo-actions {
   display: flex;
