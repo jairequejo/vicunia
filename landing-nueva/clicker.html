@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
   <script type="importmap">
   {
     "imports": {
@@ -293,17 +293,6 @@
                 <span class="drawer-slot-badge" id="step1SlotBadge">Tecla 1</span>
               </div>
               <div class="keycap-strip" id="clickerSlotStrip" role="tablist" aria-label="Teclas de tu clicker"></div>
-
-              <div class="char-quick-row">
-                <div class="single-char-box">
-                  <label for="clickerCharInput">Letra</label>
-                  <input id="clickerCharInput" type="text" maxlength="1" value="V" autocomplete="off" />
-                </div>
-                <button type="button" class="btn-add-symbol" id="addSymbolEndBtn">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
-                  <span>Añadir símbolo al final</span>
-                </button>
-              </div>
             </div>
 
             <div class="studio-block">
@@ -311,7 +300,7 @@
                 <summary class="symbol-accordion-summary">
                   <span class="symbol-accordion-left">
                     <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-                    <span>Símbolo 3D en la tecla</span>
+                    <span>Símbolos y letra</span>
                   </span>
                   <span class="symbol-accordion-right">
                     <span class="symbol-accordion-badge" id="symbolAccordionState">15 íconos</span>
@@ -319,6 +308,16 @@
                   </span>
                 </summary>
                 <div class="symbol-accordion-body">
+                  <div class="char-quick-row">
+                    <div class="single-char-box">
+                      <label for="clickerCharInput">Letra</label>
+                      <input id="clickerCharInput" type="text" maxlength="1" value="V" autocomplete="off" />
+                    </div>
+                    <button type="button" class="btn-add-symbol" id="addSymbolEndBtn">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+                      <span>Añadir símbolo al final</span>
+                    </button>
+                  </div>
                   <p class="symbol-accordion-hint">Toca un símbolo 3D para la tecla seleccionada (o ABC para letra):</p>
                   <div class="symbol-grid symbol-grid-inline" id="clickerSymbolGrid" role="group" aria-label="Símbolos 3D"></div>
                 </div>

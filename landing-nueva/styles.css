@@ -1817,6 +1817,11 @@ button, input, select, textarea { font-family: inherit; }
   padding: 0.7rem 0.72rem 0.78rem;
 }
 
+.symbol-accordion-body .char-quick-row {
+  margin-top: 0;
+  margin-bottom: 0.7rem;
+}
+
 .symbol-accordion-hint {
   margin: 0 0 0.52rem;
   font-size: 0.76rem;
