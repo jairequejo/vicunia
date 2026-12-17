@@ -11,7 +11,7 @@ import {
   normalizeChar,
   normalizeWord,
 } from "./js/clicker/palette.js?v=4";
-import { sound } from "./js/clicker/sound.js";
+import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
