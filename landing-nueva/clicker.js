@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=5";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=6";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -10,7 +10,7 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=4";
+} from "./js/clicker/palette.js?v=5";
 import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
@@ -20,24 +20,24 @@ const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
 const STYLE_PROFILES = {
   femenino: {
     label: "Femenino",
-    caps: ["rosa-pastel", "fucsia", "violeta", "blanco", "marmol-blanco", "oro", "mango", "arena", "granate", "plata"],
+    caps: ["rosa-pastel", "fucsia", "lila", "violeta", "celeste", "turquesa", "crema", "blanco", "amarillo-girasol", "amarillo-limon"],
     bases: ["blanco", "negro"],
     combos: [
-      { base: "blanco", caps: ["rosa-pastel", "fucsia", "blanco", "violeta"] },
-      { base: "blanco", caps: ["violeta", "rosa-pastel", "blanco", "fucsia"] },
-      { base: "negro", caps: ["fucsia", "rosa-pastel", "oro", "blanco"] },
-      { base: "negro", caps: ["granate", "rosa-pastel", "oro", "blanco"] },
+      { base: "blanco", caps: ["rosa-pastel", "fucsia", "lila", "celeste"] },
+      { base: "blanco", caps: ["violeta", "rosa-pastel", "crema", "fucsia"] },
+      { base: "negro", caps: ["fucsia", "rosa-pastel", "lila", "blanco"] },
+      { base: "negro", caps: ["turquesa", "rosa-pastel", "amarillo-girasol", "blanco"] },
     ],
   },
   masculino: {
     label: "Masculino",
-    caps: ["azul", "negro", "plata", "verde", "rojo", "granate", "blanco", "marmol-blanco", "marron", "oro", "mango"],
+    caps: ["azul", "negro", "verde", "verde-lima", "turquesa", "rojo", "naranja", "terracota", "celeste", "blanco", "crema", "amarillo-girasol"],
     bases: ["negro", "blanco"],
     combos: [
-      { base: "negro", caps: ["azul", "plata", "negro", "blanco"] },
-      { base: "blanco", caps: ["azul", "negro", "plata", "mango"] },
-      { base: "negro", caps: ["rojo", "granate", "plata", "blanco"] },
-      { base: "blanco", caps: ["verde", "marron", "blanco", "oro"] },
+      { base: "negro", caps: ["azul", "celeste", "blanco", "turquesa"] },
+      { base: "blanco", caps: ["azul", "negro", "naranja", "verde"] },
+      { base: "negro", caps: ["rojo", "naranja", "amarillo-girasol", "blanco"] },
+      { base: "blanco", caps: ["verde", "verde-lima", "terracota", "crema"] },
     ],
   },
   neutro: {
@@ -82,37 +82,37 @@ const PALETTE_PRESETS = [
     id: "arcoiris",
     name: "Arcoíris",
     base: "blanco",
-    caps: ["fucsia", "violeta", "azul", "verde", "mango", "rojo", "rosa-pastel"],
+    caps: ["fucsia", "violeta", "azul", "verde", "amarillo-girasol", "rojo", "rosa-pastel"],
   },
   {
     id: "pastel",
     name: "Dulce",
     base: "blanco",
-    caps: ["rosa-pastel", "blanco", "arena", "plata", "fucsia"],
+    caps: ["rosa-pastel", "celeste", "crema", "lila", "fucsia"],
   },
   {
     id: "lavanda",
-    name: "Fucsia & Violeta",
-    base: "marmol-blanco",
-    caps: ["violeta", "fucsia", "rosa-pastel", "blanco"],
+    name: "Fucsia & Lila",
+    base: "blanco",
+    caps: ["violeta", "fucsia", "lila", "rosa-pastel", "blanco"],
   },
   {
     id: "atardecer",
-    name: "Vino & Oro",
+    name: "Cálidos",
     base: "negro",
-    caps: ["granate", "rojo", "oro", "mango", "arena"],
+    caps: ["rojo", "naranja", "amarillo-girasol", "crema"],
   },
   {
     id: "bosque",
     name: "Tierra & Verde",
-    base: "arena",
-    caps: ["verde", "marron", "oro", "marmol-blanco", "blanco"],
+    base: "blanco",
+    caps: ["verde", "terracota", "verde-lima", "crema", "blanco"],
   },
   {
     id: "oscuro",
-    name: "Carbón & Plata",
+    name: "Carbón & Rojo",
     base: "negro",
-    caps: ["negro", "plata", "blanco", "rojo", "granate"],
+    caps: ["negro", "blanco", "rojo", "azul", "turquesa"],
   },
 ];
 

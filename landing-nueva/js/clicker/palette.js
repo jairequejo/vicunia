@@ -6,34 +6,30 @@
 
 export const SHEET_ID = '18SaIP026gPdkxcBpeUq4QAwRZFLW80b3hhPBGzC5Nfg';
 export const SHEET_TAB = 'Colores';
-const SHEET_CACHE_KEY = 'vicunia.palette.v2';
+const SHEET_CACHE_KEY = 'vicunia.palette.v3';
 
 export const FILAMENTS = [
   { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
-  { id: 'marmol-blanco', name: 'Mármol blanco', hex: '#E6E2DA', finish: 'mate', emoji: '🪨' },
-  { id: 'plata', name: 'Plata', hex: '#B9C0CC', finish: 'seda', emoji: '🩶' },
-  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate', emoji: '🩷' },
-  { id: 'fucsia', name: 'Fucsia', hex: '#E61E7A', finish: 'mate', emoji: '🌺' },
-  { id: 'rojo', name: 'Rojo', hex: '#D2262B', finish: 'mate', emoji: '🔴' },
-  { id: 'granate', name: 'Granate', hex: '#7A1C2E', finish: 'mate', emoji: '🍷' },
-  { id: 'violeta', name: 'Violeta', hex: '#5A4FE0', finish: 'mate', emoji: '🟣' },
-  { id: 'azul', name: 'Azul', hex: '#1F4FD8', finish: 'mate', emoji: '🔵' },
-  { id: 'verde', name: 'Verde', hex: '#2E9B4F', finish: 'mate', emoji: '🟢' },
-  { id: 'mango', name: 'Amarillo mango', hex: '#F7B21C', finish: 'mate', emoji: '🟡' },
-  { id: 'oro', name: 'Dorado (Oro)', hex: '#D9A93E', finish: 'seda', emoji: '✨' },
-  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate', emoji: '🏜️' },
-  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate', emoji: '🟤' },
+  { id: 'crema', name: 'Crema / Marfil', hex: '#EFE6CC', finish: 'mate', emoji: '🤍' },
+  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#EEB5C4', finish: 'mate', emoji: '🩷' },
+  { id: 'fucsia', name: 'Fucsia', hex: '#F04692', finish: 'mate', emoji: '🌺' },
+  { id: 'rojo', name: 'Rojo vibrante', hex: '#EC4138', finish: 'mate', emoji: '🔴' },
+  { id: 'naranja', name: 'Naranja brillante', hex: '#F88E2B', finish: 'mate', emoji: '🟠' },
+  { id: 'amarillo-girasol', name: 'Amarillo girasol', hex: '#F2C91D', finish: 'mate', emoji: '🟡' },
+  { id: 'amarillo-limon', name: 'Amarillo limón', hex: '#F7E308', finish: 'mate', emoji: '🍋' },
+  { id: 'verde-lima', name: 'Verde lima', hex: '#38B63E', finish: 'mate', emoji: '🍏' },
+  { id: 'verde', name: 'Verde esmeralda', hex: '#0EB55B', finish: 'mate', emoji: '🟢' },
+  { id: 'turquesa', name: 'Verde turquesa', hex: '#00C19A', finish: 'mate', emoji: '💎' },
+  { id: 'celeste', name: 'Celeste pastel', hex: '#7CB7EC', finish: 'mate', emoji: '🩵' },
+  { id: 'azul', name: 'Azul vibrante', hex: '#0E77E8', finish: 'mate', emoji: '🔵' },
+  { id: 'lila', name: 'Lila / Lavanda', hex: '#BC7BE2', finish: 'mate', emoji: '💜' },
+  { id: 'violeta', name: 'Violeta vibrante', hex: '#6C3ED6', finish: 'mate', emoji: '🟣' },
+  { id: 'terracota', name: 'Terracota', hex: '#A6562E', finish: 'mate', emoji: '🤎' },
   { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate', emoji: '⚫' }
 ];
 
 export const BASE_COLORS = [
   { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
-  { id: 'marmol-blanco', name: 'Mármol blanco', hex: '#E6E2DA', finish: 'mate', emoji: '🪨' },
-  { id: 'plata', name: 'Plata', hex: '#B9C0CC', finish: 'seda', emoji: '🩶' },
-  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate', emoji: '🏜️' },
-  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate', emoji: '🩷' },
-  { id: 'oro', name: 'Dorado (Oro)', hex: '#D9A93E', finish: 'seda', emoji: '✨' },
-  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate', emoji: '🟤' },
   { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate', emoji: '⚫' }
 ];
 
@@ -188,15 +184,20 @@ const custom = (hex) => ({
 
 const LEGACY_ALIASES = {
   rosado: 'fucsia',
-  seda: 'oro',
-  marfil: 'blanco',
-  lavanda: 'violeta',
-  'azul-hielo': 'azul',
-  turquesa: 'verde',
-  lima: 'verde',
-  naranja: 'mango',
-  coral: 'rosa-pastel',
-  'verde-sierra': 'verde'
+  lavanda: 'lila',
+  'azul-hielo': 'celeste',
+  lima: 'verde-lima',
+  'verde-sierra': 'verde',
+  coral: 'rojo',
+  marfil: 'crema',
+  arena: 'crema',
+  'marmol-blanco': 'blanco',
+  plata: 'blanco',
+  granate: 'rojo',
+  oro: 'amarillo-girasol',
+  seda: 'amarillo-girasol',
+  mango: 'amarillo-girasol',
+  marron: 'terracota'
 };
 
 export function capColor(id) {

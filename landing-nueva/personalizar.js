@@ -1,4 +1,4 @@
-import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=3';
+import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=5';
 import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
@@ -302,7 +302,7 @@ spinBtn?.addEventListener('click', () => {
 randomBtn?.addEventListener('click', () => {
   const pool = [...FILAMENTS].sort(() => Math.random() - 0.5);
   if (state.piece === 'llavero') {
-    const bg = pool.find((f) => f.id !== 'blanco' && f.id !== 'marmol-blanco') || pool[0];
+    const bg = pool.find((f) => f.id !== 'blanco' && f.id !== 'crema') || pool[0];
     state.secondaryId = bg.id;
     state.primaryId = inkFor(bg.hex) === '#1B1B1A' ? 'negro' : 'blanco';
     state.customTextInk = false;
