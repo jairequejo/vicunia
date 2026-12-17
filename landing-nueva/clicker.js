@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=7";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=8";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -10,7 +10,7 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=6";
+} from "./js/clicker/palette.js?v=7";
 import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 

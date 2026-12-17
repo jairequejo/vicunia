@@ -6,7 +6,7 @@
 
 export const SHEET_ID = '18SaIP026gPdkxcBpeUq4QAwRZFLW80b3hhPBGzC5Nfg';
 export const SHEET_TAB = 'Colores';
-const SHEET_CACHE_KEY = 'vicunia.palette.v4';
+const SHEET_CACHE_KEY = 'vicunia.palette.v5';
 
 export const FILAMENTS = [
   { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
@@ -20,7 +20,7 @@ export const FILAMENTS = [
   { id: 'verde-bosque', name: 'Verde bosque', hex: '#1E6B3A', finish: 'mate', emoji: '🌲' },
   { id: 'verde', name: 'Verde esmeralda', hex: '#0EB55B', finish: 'mate', emoji: '🟢' },
   { id: 'turquesa', name: 'Verde turquesa', hex: '#00C19A', finish: 'mate', emoji: '💎' },
-  { id: 'celeste', name: 'Celeste pastel', hex: '#BEE1EB', finish: 'mate', emoji: '🩵' },
+  { id: 'celeste', name: 'Celeste pastel', hex: '#80C2F7', finish: 'mate', emoji: '🩵' },
   { id: 'azul', name: 'Azul vibrante', hex: '#0E77E8', finish: 'mate', emoji: '🔵' },
   { id: 'lila', name: 'Lila / Lavanda', hex: '#BC7BE2', finish: 'mate', emoji: '💜' },
   { id: 'violeta', name: 'Violeta vibrante', hex: '#6C3ED6', finish: 'mate', emoji: '🟣' },
