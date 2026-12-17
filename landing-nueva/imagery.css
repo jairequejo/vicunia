@@ -118,3 +118,23 @@
     width: 190px;
   }
 }
+
+/* Playback control stays available when automatic motion is disabled. */
+.landing-page .clicker-promo-visual {
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.landing-page .mascot-toggle {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #b9a7fc;
+  border-radius: 999px;
+  background: #fff;
+  color: #222446;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.landing-page .mascot-toggle:hover { background: #f3f0ff; }

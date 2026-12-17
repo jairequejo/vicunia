@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=11" />
-  <link rel="stylesheet" href="imagery.css?v=3" />
+  <link rel="stylesheet" href="imagery.css?v=4" />
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#catalogo">Ir al catálogo</a>
@@ -230,10 +230,18 @@
               poster="assets/mascota-oficial/saludo-512.webp"
               width="512"
               height="768"
-              muted loop playsinline preload="none"
+              autoplay muted loop playsinline preload="none"
               aria-label="Mascota oficial de VICUNIA, ilustrada con lentes en V, saludando"
               hidden
             ></video>
+            <img
+              data-mascot-animation
+              data-src="assets/mascota-oficial/saludo-continuo.webp"
+              alt="Mascota oficial de VICUNIA saludando"
+              width="320" height="480"
+              decoding="async"
+              hidden
+            />
             <img
               data-mascot-still
               src="assets/mascota-oficial/saludo-512.webp"
@@ -242,6 +250,7 @@
               height="768"
               loading="lazy"
             />
+            <button class="mascot-toggle" data-mascot-toggle type="button" aria-pressed="false" hidden>Reproducir saludo</button>
           </div>
         </div>
       </div>
@@ -425,6 +434,6 @@
   </div>
 
   <script type="module" src="landing.js?v=2"></script>
-  <script type="module" src="mascot-motion.js?v=1"></script>
+  <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>
