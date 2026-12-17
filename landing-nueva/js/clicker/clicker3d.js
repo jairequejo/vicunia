@@ -553,6 +553,10 @@ export class ClickerPreview {
     this.selected = index;
   }
 
+  resize() {
+    this._onResize();
+  }
+
   /* --------------------------------------------------------------- render */
 
   _onResize() {
@@ -601,12 +605,25 @@ export class ClickerPreview {
 
   async snapshot({ background = '#F1EFFC' } = {}) {
     if (!this.renderer) return null;
+    const prevWidth = this.canvas.clientWidth;
+    const prevHeight = this.canvas.clientHeight;
+    const offscreenResize = !prevWidth || !prevHeight;
+    if (offscreenResize) {
+      this.renderer.setSize(800, 600, false);
+      this.camera.aspect = 800 / 600;
+      this.camera.updateProjectionMatrix();
+      this._fitCamera();
+    }
     const previous = this.scene.background;
     this.scene.background = new THREE.Color(background);
     this.renderer.render(this.scene, this.camera);
     const blob = await new Promise((resolve) => this.canvas.toBlob(resolve, 'image/png'));
     this.scene.background = previous;
-    this.renderer.render(this.scene, this.camera);
+    if (offscreenResize) {
+      this._onResize();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
     return blob;
   }
 

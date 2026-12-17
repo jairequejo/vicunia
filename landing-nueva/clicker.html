@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
   <script type="importmap">
   {
     "imports": {
@@ -42,6 +42,10 @@
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-gender-female" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></symbol>
+      <symbol id="i-gender-male" viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" x2="14" y1="6" y2="6"/><line x1="18" x2="20" y1="6" y2="6"/><circle cx="16" cy="6" r="2"/><line x1="4" x2="8" y1="12" y2="12"/><line x1="12" x2="20" y1="12" y2="12"/><circle cx="10" cy="12" r="2"/><line x1="4" x2="16" y1="18" y2="18"/><circle cx="18" cy="18" r="2"/></symbol>
     </defs>
   </svg>
 
@@ -76,9 +80,97 @@
   </header>
 
   <main id="main">
-    <!-- ESTUDIO 3D INTERACTIVO: VISOR PROTAGONISTA + FLUJO GUIADO EN 3 PASOS -->
+    <!-- ESTUDIO 3D INTERACTIVO: ONBOARDING MÓVIL + VISOR PROTAGONISTA + FLUJO GUIADO EN 3 PASOS -->
     <section class="studio-hero studio-page-hero" id="studio" aria-label="Estudio interactivo de Clicker 3D">
-      <div class="container studio-workspace">
+      <!-- ONBOARDING MÓVIL DIDÁCTICO (<= 860px) -->
+      <div class="container mobile-intro-wrap" id="mobileIntroCard" hidden>
+        <div class="mobile-intro-card">
+          <div class="rainbow-strip" aria-hidden="true"></div>
+          <div class="mobile-intro-body">
+            <p class="studio-kicker">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+              <span>GUÍA RÁPIDA · 2 PASOS</span>
+            </p>
+            <h2 class="mobile-intro-title">¡Armemos tu Clicker 3D!</h2>
+            <p class="mobile-intro-lead">Dinos el nombre y un estilo para preparar tu primera combinación al instante.</p>
+
+            <div class="intro-field">
+              <label class="intro-label" for="introNameInput">1. ¿Qué nombre o palabra llevará?</label>
+              <div class="name-input-wrap">
+                <input id="introNameInput" class="input-preserve-case" type="text" maxlength="10" autocomplete="off" placeholder="Ej. Sofía, Mateo..." />
+                <span class="char-counter" id="introNameCount" aria-live="polite">0/10</span>
+              </div>
+              <p class="intro-error" id="introError" role="alert" hidden>Escribe al menos 2 letras o números para armar tu clicker.</p>
+            </div>
+
+            <div class="intro-field">
+              <span class="intro-label">2. Elige un estilo para colores aleatorios</span>
+              <div class="intro-gender-grid" role="group" aria-label="Estilo de colores aleatorios">
+                <button type="button" class="gender-card" data-style-profile="femenino" aria-pressed="false">
+                  <span class="gender-icon-wrap gender-icon-fem">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
+                  </span>
+                  <strong>Femenino</strong>
+                  <span>Rosa, fucsia, violeta</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-rosa"></i><i class="gdot gdot-fucsia"></i><i class="gdot gdot-violeta"></i></span>
+                </button>
+                <button type="button" class="gender-card" data-style-profile="masculino" aria-pressed="false">
+                  <span class="gender-icon-wrap gender-icon-masc">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
+                  </span>
+                  <strong>Masculino</strong>
+                  <span>Azul, negro, plata</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-azul"></i><i class="gdot gdot-negro"></i><i class="gdot gdot-plata"></i></span>
+                </button>
+                <button type="button" class="gender-card active" data-style-profile="neutro" aria-pressed="true">
+                  <span class="gender-icon-wrap gender-icon-neutro">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                  </span>
+                  <strong>Sin marcar</strong>
+                  <span>Todos los colores</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-mango"></i><i class="gdot gdot-verde"></i><i class="gdot gdot-blanco"></i></span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="introStartBtn">
+              <span>Crear mi Clicker</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+            <button type="button" class="intro-skip-btn" id="introSkipBtn">Saltar e ir directo al editor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container studio-workspace clicker-workspace" id="clickerWorkspace" data-mobile-view="edit">
+
+        <!-- BARRA STICKY MÓVIL: CAMBIO EDITAR / VISTA 3D + MINIATURA INTERACTIVA -->
+        <div class="mobile-studio-top" id="mobileStudioTop">
+          <div class="mobile-view-switch" id="mobileViewBar" role="tablist" aria-label="Cambiar entre editar y vista 3D">
+            <button type="button" class="mobile-view-tab active" data-view-tab="edit" role="tab" aria-selected="true">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg>
+              <span>Editar</span>
+            </button>
+            <button type="button" class="mobile-view-tab" data-view-tab="3d" role="tab" aria-selected="false">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cube"/></svg>
+              <span>Vista 3D</span>
+            </button>
+          </div>
+
+          <div class="mobile-mini-preview" id="mobileMiniPreview">
+            <div class="mobile-mini-head">
+              <span class="mobile-mini-meta" id="mobileMiniMeta">7 teclas · Base Blanco</span>
+              <button type="button" class="mobile-mini-3d-btn" id="mobileOpen3dBtn">
+                <span>Desliza o toca</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                <strong>3D</strong>
+              </button>
+            </div>
+            <div class="mobile-mini-tray" id="mobileMiniTray">
+              <div class="mobile-mini-keys" id="mobileMiniKeys" role="group" aria-label="Miniatura de teclas"></div>
+            </div>
+          </div>
+        </div>
 
         <!-- COLUMNA IZQUIERDA (ARRIBA EN MÓVIL): VISOR 3D PROTAGONISTA -->
         <div class="studio-stage-col">
@@ -136,6 +228,12 @@
             <p class="stage-tip">
               Toca cualquier tecla directo en el 3D para probarla y editarla · Arrastra para girar
             </p>
+            <div class="mobile-back-bar" id="mobileBackToEditBar">
+              <button type="button" class="mobile-back-edit-btn" id="mobileBackEditBtn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                <span>Desliza aquí o toca para volver a editar</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -228,6 +326,23 @@
                   <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shuffle"/></svg>
                   <span>Sorpréndeme</span>
                 </button>
+              </div>
+              <div class="style-profile-row">
+                <span class="micro-label">Estilo para «Sorpréndeme»</span>
+                <div class="style-profile-bar" id="styleProfileBar" role="group" aria-label="Estilo de colores aleatorios">
+                  <button type="button" class="style-pill" data-style-choice="femenino" aria-pressed="false">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
+                    <span>Femenino</span>
+                  </button>
+                  <button type="button" class="style-pill" data-style-choice="masculino" aria-pressed="false">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
+                    <span>Masculino</span>
+                  </button>
+                  <button type="button" class="style-pill active" data-style-choice="neutro" aria-pressed="true">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                    <span>Sin marcar</span>
+                  </button>
+                </div>
               </div>
               <div class="palette-presets" id="palettePresets" role="group" aria-label="Paletas curadas"></div>
             </div>
@@ -417,6 +532,6 @@
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=8"></script>
+  <script type="module" src="clicker.js?v=9"></script>
 </body>
 </html>

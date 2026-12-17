@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=3";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=4";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -15,6 +15,48 @@ import { sound } from "./js/clicker/sound.js";
 import { resolveInitialName, saveClientName, getSavedName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
+const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
+const INTRO_SESSION_KEY = "vicunia.mobileIntroDone.v1";
+
+const STYLE_PROFILES = {
+  femenino: {
+    label: "Femenino",
+    caps: ["rosa-pastel", "fucsia", "violeta", "blanco", "marmol-blanco", "oro", "mango", "arena", "granate", "plata"],
+    bases: ["blanco", "rosa-pastel", "marmol-blanco", "arena", "oro"],
+    combos: [
+      { base: "blanco", caps: ["rosa-pastel", "fucsia", "blanco", "violeta"] },
+      { base: "marmol-blanco", caps: ["violeta", "rosa-pastel", "blanco", "fucsia"] },
+      { base: "rosa-pastel", caps: ["blanco", "fucsia", "oro", "rosa-pastel"] },
+      { base: "arena", caps: ["granate", "rosa-pastel", "oro", "blanco"] },
+    ],
+  },
+  masculino: {
+    label: "Masculino",
+    caps: ["azul", "negro", "plata", "verde", "rojo", "granate", "blanco", "marmol-blanco", "marron", "oro", "mango"],
+    bases: ["negro", "plata", "blanco", "marron", "marmol-blanco"],
+    combos: [
+      { base: "negro", caps: ["azul", "plata", "negro", "blanco"] },
+      { base: "plata", caps: ["azul", "negro", "blanco", "mango"] },
+      { base: "negro", caps: ["rojo", "granate", "plata", "negro"] },
+      { base: "marron", caps: ["verde", "arena", "blanco", "oro"] },
+    ],
+  },
+  neutro: {
+    label: "Sin marcar",
+    caps: null,
+    bases: null,
+    combos: [],
+  },
+};
+
+function loadSavedStyleProfile() {
+  try {
+    const val = localStorage.getItem(STYLE_STORAGE_KEY);
+    return val && STYLE_PROFILES[val] ? val : "neutro";
+  } catch {
+    return "neutro";
+  }
+}
 
 const SYMBOL_EMOJI = {
   heart: "❤️",
@@ -191,12 +233,17 @@ function parseInitialStateFromUrl() {
     }
   });
 
+  const hasExplicitDesign = Boolean(
+    params.get("caps") || params.get("preset") || params.get("skipIntro") === "1"
+  );
+
   return {
     word,
     slots: built.slots,
     baseColor: built.baseColor,
     caps: built.caps,
     activePreset,
+    hasExplicitDesign,
   };
 }
 
@@ -213,6 +260,8 @@ const state = {
   qty: "1 – 11 unidades",
   autoRotate: true,
   soundEnabled: true,
+  styleProfile: loadSavedStyleProfile(),
+  mobileView: "edit",
 };
 
 /* ---------------- Referencias DOM Estudio ---------------- */
@@ -266,6 +315,30 @@ const soundIconOn = document.getElementById("soundIconOn");
 const soundIconOff = document.getElementById("soundIconOff");
 const mobileWaBar = document.getElementById("mobileWaBar");
 const mobileWaBtn = document.getElementById("mobileWaBtn");
+
+const studioSection = document.getElementById("studio");
+const mobileIntroCard = document.getElementById("mobileIntroCard");
+const introNameInput = document.getElementById("introNameInput");
+const introNameCount = document.getElementById("introNameCount");
+const introError = document.getElementById("introError");
+const introGenderCards = document.querySelectorAll("[data-style-profile]");
+const introStartBtn = document.getElementById("introStartBtn");
+const introSkipBtn = document.getElementById("introSkipBtn");
+const styleChoicePills = document.querySelectorAll("[data-style-choice]");
+
+const clickerWorkspace = document.getElementById("clickerWorkspace");
+const studioPanelEl = document.querySelector(".studio-panel");
+const studioStageColEl = document.querySelector(".studio-stage-col");
+const stageTopEl = document.querySelector(".stage-top");
+const mobileViewBar = document.getElementById("mobileViewBar");
+const mobileViewTabs = document.querySelectorAll(".mobile-view-tab");
+const mobileMiniPreview = document.getElementById("mobileMiniPreview");
+const mobileMiniMeta = document.getElementById("mobileMiniMeta");
+const mobileOpen3dBtn = document.getElementById("mobileOpen3dBtn");
+const mobileMiniTray = document.getElementById("mobileMiniTray");
+const mobileMiniKeys = document.getElementById("mobileMiniKeys");
+const mobileBackToEditBar = document.getElementById("mobileBackToEditBar");
+const mobileBackEditBtn = document.getElementById("mobileBackEditBtn");
 
 const suggestNameHeading = document.getElementById("suggestNameHeading");
 const suggestLapizCard = document.getElementById("suggestLapizCard");
@@ -528,6 +601,7 @@ function syncStudioUI() {
 
   renderSlotStrip(slotStripEl);
   renderSlotStrip(colorSlotStripEl);
+  renderMobileMiniPreview();
 
   capColorsEl?.querySelectorAll(".swatch-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.color === activeCap.color);
@@ -690,35 +764,163 @@ function applyPreset(preset) {
   if (studioFeedback) studioFeedback.textContent = `Paleta aplicada: ${preset.name}`;
 }
 
-function applyRandomPalette() {
-  const pool = [...FILAMENTS].sort(() => Math.random() - 0.5);
-  const pickBase = BASE_COLORS[Math.floor(Math.random() * BASE_COLORS.length)];
-  const mode = Math.floor(Math.random() * 3);
+function renderMobileMiniPreview() {
+  if (!mobileMiniKeys || !mobileMiniTray) return;
+  const base = baseColor(state.baseColor);
+  const baseHex = base.hex;
+  if (mobileMiniMeta) {
+    mobileMiniMeta.textContent = `${state.slots} teclas · Base ${base.name}`;
+  }
+  mobileMiniTray.style.background = baseHex;
+  mobileMiniTray.style.borderColor = inkFor(baseHex) === "#1B1B1A" ? "rgba(34, 36, 70, 0.2)" : "rgba(255, 255, 255, 0.28)";
 
-  state.activePreset = "random";
-  state.baseColor = pickBase.id;
+  mobileMiniKeys.innerHTML = "";
+  state.caps.slice(0, state.slots).forEach((cap, idx) => {
+    const col = capColor(cap.color);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `mobile-mini-cap${idx === state.selectedSlot ? " active" : ""}`;
+    btn.setAttribute("aria-label", `Tecla ${idx + 1}: ${cap.symbol ? symbolName(cap.symbol) : cap.char} (${col.name})`);
+    const ink = inkFor(col.hex);
+    btn.style.background = col.hex;
+    btn.style.color = ink;
+    btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
+    if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
+      btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 14));
+    } else {
+      btn.textContent = cap.char || "·";
+    }
+    btn.addEventListener("click", () => {
+      state.selectedSlot = idx;
+      syncStudioUI();
+      if (preview3d?.ready) {
+        preview3d.press(idx);
+      } else if (state.soundEnabled) {
+        sound.play(1);
+      }
+    });
+    mobileMiniKeys.appendChild(btn);
+  });
+}
 
-  if (mode === 0) {
-    state.caps.forEach((cap, idx) => {
-      cap.color = pool[idx % pool.length].id;
-    });
-  } else if (mode === 1) {
-    const a = pool[0].id;
-    const b = pool[1].id;
-    state.caps.forEach((cap, idx) => {
-      cap.color = idx % 2 === 0 ? a : b;
-    });
-  } else {
-    const solid = pool.find((f) => f.id !== pickBase.id) || pool[0];
-    state.caps.forEach((cap) => {
-      cap.color = solid.id;
+function setStyleProfile(profileKey, { randomize = false } = {}) {
+  const safeKey = STYLE_PROFILES[profileKey] ? profileKey : "neutro";
+  state.styleProfile = safeKey;
+  try {
+    localStorage.setItem(STYLE_STORAGE_KEY, safeKey);
+  } catch {
+    /* almacenamiento no disponible */
+  }
+  introGenderCards.forEach((card) => {
+    const on = card.dataset.styleProfile === safeKey;
+    card.classList.toggle("active", on);
+    card.setAttribute("aria-pressed", String(on));
+  });
+  styleChoicePills.forEach((pill) => {
+    const on = pill.dataset.styleChoice === safeKey;
+    pill.classList.toggle("active", on);
+    pill.setAttribute("aria-pressed", String(on));
+  });
+  if (randomize) applyRandomPalette();
+}
+
+let mobileViewAnimTimer = 0;
+function setMobileView(view, { animate = true } = {}) {
+  const nextView = view === "3d" ? "3d" : "edit";
+  state.mobileView = nextView;
+  if (clickerWorkspace) clickerWorkspace.dataset.mobileView = nextView;
+  if (mobileMiniPreview) mobileMiniPreview.hidden = nextView === "3d";
+
+  mobileViewTabs.forEach((tab) => {
+    const on = tab.dataset.viewTab === nextView;
+    tab.classList.toggle("active", on);
+    tab.setAttribute("aria-selected", String(on));
+  });
+
+  if (animate) {
+    const targetEl = nextView === "3d" ? studioStageColEl : studioPanelEl;
+    if (targetEl) {
+      targetEl.classList.remove("pane-enter-right", "pane-enter-left");
+      void targetEl.offsetWidth;
+      targetEl.classList.add(nextView === "3d" ? "pane-enter-right" : "pane-enter-left");
+      window.clearTimeout(mobileViewAnimTimer);
+      mobileViewAnimTimer = window.setTimeout(() => {
+        targetEl.classList.remove("pane-enter-right", "pane-enter-left");
+      }, 260);
+    }
+  }
+
+  if (window.innerWidth <= 860 && studioSection) {
+    const top = studioSection.getBoundingClientRect().top + window.scrollY - 68;
+    if (window.scrollY > top + 20) {
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+  }
+
+  if (nextView === "3d") {
+    window.requestAnimationFrame(() => {
+      preview3d?.resize();
     });
   }
+}
+
+let lastRandomSignature = "";
+
+function applyRandomPalette() {
+  const profile = STYLE_PROFILES[state.styleProfile] || STYLE_PROFILES.neutro;
+  const capPoolRaw = profile.caps?.length
+    ? FILAMENTS.filter((f) => profile.caps.includes(f.id))
+    : FILAMENTS;
+  const basePoolRaw = profile.bases?.length
+    ? BASE_COLORS.filter((b) => profile.bases.includes(b.id))
+    : BASE_COLORS;
+
+  const capPool = capPoolRaw.length ? capPoolRaw : FILAMENTS;
+  const basePool = basePoolRaw.length ? basePoolRaw : BASE_COLORS;
+
+  let chosenBase = basePool[0];
+  let chosenCaps = [];
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const useCuratedCombo = profile.combos.length > 0 && Math.random() < 0.45;
+    if (useCuratedCombo) {
+      const combo = profile.combos[Math.floor(Math.random() * profile.combos.length)];
+      chosenBase = baseColor(combo.base);
+      chosenCaps = Array.from({ length: state.slots }, (_, idx) => combo.caps[idx % combo.caps.length]);
+    } else {
+      const pool = [...capPool].sort(() => Math.random() - 0.5);
+      chosenBase = basePool[Math.floor(Math.random() * basePool.length)];
+      const mode = Math.floor(Math.random() * 3);
+      if (mode === 0) {
+        chosenCaps = Array.from({ length: state.slots }, (_, idx) => pool[idx % pool.length].id);
+      } else if (mode === 1 && pool.length >= 2) {
+        const a = pool[0].id;
+        const b = pool[1].id;
+        chosenCaps = Array.from({ length: state.slots }, (_, idx) => (idx % 2 === 0 ? a : b));
+      } else {
+        const solid = pool.find((f) => f.id !== chosenBase.id) || pool[0];
+        chosenCaps = Array.from({ length: state.slots }, () => solid.id);
+      }
+    }
+
+    const sig = `${chosenBase.id}:${chosenCaps.join(",")}`;
+    if (sig !== lastRandomSignature) {
+      lastRandomSignature = sig;
+      break;
+    }
+  }
+
+  state.activePreset = "random";
+  state.baseColor = chosenBase.id;
+  state.caps.forEach((cap, idx) => {
+    if (idx < chosenCaps.length) cap.color = chosenCaps[idx];
+  });
 
   syncStudioUI();
   triggerWaveClick();
   if (studioFeedback) {
-    studioFeedback.textContent = `Combinación aleatoria (Base ${pickBase.name}).`;
+    const tag = state.styleProfile !== "neutro" ? ` ${profile.label}` : " aleatoria";
+    studioFeedback.textContent = `Combinación${tag} (Base ${chosenBase.name}).`;
   }
 }
 
@@ -1000,6 +1202,203 @@ window.addEventListener(
 );
 
 buildStaticPalettes();
+setStyleProfile(state.styleProfile);
 setActiveStep(1);
+setMobileView("edit", { animate: false });
+
+function applyWordFromIntro(rawText) {
+  const savedName = saveClientName(rawText);
+  const cleanWord = normalizeWord(rawText);
+  const chars = Array.from(cleanWord).slice(0, 10);
+  if (chars.length < 2) return false;
+
+  while (state.caps.length < chars.length) {
+    state.caps.push({
+      char: "A",
+      symbol: "",
+      color: "fucsia",
+    });
+  }
+  chars.forEach((ch, idx) => {
+    state.caps[idx].char = ch;
+    state.caps[idx].symbol = "";
+  });
+  state.slots = chars.length;
+  state.selectedSlot = 0;
+
+  if (wordInput) {
+    wordInput.value = cleanWord;
+    prevWordChars = chars;
+  }
+  if (savedName && suggestNameHeading) suggestNameHeading.textContent = savedName;
+  return true;
+}
+
+function finishMobileOnboarding({ applyValues = true } = {}) {
+  if (applyValues && introNameInput) {
+    const raw = introNameInput.value.trim();
+    const ok = applyWordFromIntro(raw);
+    if (!ok) {
+      if (introError) introError.hidden = false;
+      introNameInput.focus();
+      return;
+    }
+    if (introError) introError.hidden = true;
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      /* sin sessionStorage */
+    }
+    setStyleProfile(state.styleProfile, { randomize: true });
+  } else {
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      /* sin sessionStorage */
+    }
+  }
+  if (mobileIntroCard) mobileIntroCard.hidden = true;
+  if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
+  setMobileView("edit", { animate: false });
+  syncStudioUI();
+}
+
+function initMobileOnboarding() {
+  if (!mobileIntroCard || !clickerWorkspace) return;
+  let introAlreadyDone = false;
+  try {
+    introAlreadyDone = sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+  } catch {
+    introAlreadyDone = false;
+  }
+
+  const isMobileViewport = window.innerWidth <= 860;
+  if (!isMobileViewport || initial.hasExplicitDesign || introAlreadyDone) {
+    mobileIntroCard.hidden = true;
+    clickerWorkspace.classList.remove("is-intro-open");
+    return;
+  }
+
+  const stored = getSavedName();
+  const initialIntroVal = stored && stored.toUpperCase() !== "VICUNIA" ? stored : "";
+  if (introNameInput) {
+    introNameInput.value = initialIntroVal;
+    if (introNameCount) introNameCount.textContent = `${Array.from(normalizeWord(initialIntroVal)).length}/10`;
+  }
+
+  mobileIntroCard.hidden = false;
+  clickerWorkspace.classList.add("is-intro-open");
+}
+
+function setupMobileSwipe() {
+  const attachHorizontalSwipe = (el, { minDistance = 42, ratio = 1.25, allowFromInput = false, onSwipe }) => {
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    el.addEventListener(
+      "touchstart",
+      (e) => {
+        if (window.innerWidth > 860 || e.touches.length !== 1) return;
+        const target = e.target;
+        if (!allowFromInput && target?.closest?.("input, textarea, select")) return;
+        if (target?.closest?.("#clicker3dCanvas, .stage-dock")) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      },
+      { passive: true }
+    );
+
+    el.addEventListener(
+      "touchend",
+      (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= minDistance && Math.abs(dx) > Math.abs(dy) * ratio) {
+          onSwipe(dx);
+        }
+      },
+      { passive: true }
+    );
+  };
+
+  attachHorizontalSwipe(mobileMiniPreview, {
+    minDistance: 42,
+    ratio: 1.25,
+    onSwipe: () => {
+      if (state.mobileView === "edit") setMobileView("3d");
+    },
+  });
+
+  attachHorizontalSwipe(studioPanelEl, {
+    minDistance: 60,
+    ratio: 1.4,
+    onSwipe: (dx) => {
+      if (state.mobileView === "edit" && dx < 0) setMobileView("3d");
+    },
+  });
+
+  [mobileViewBar, stageTopEl, mobileBackToEditBar].forEach((zone) => {
+    attachHorizontalSwipe(zone, {
+      minDistance: 42,
+      ratio: 1.25,
+      onSwipe: (dx) => {
+        if (state.mobileView === "3d") setMobileView("edit");
+        else if (state.mobileView === "edit" && zone === mobileViewBar && dx < 0) setMobileView("3d");
+      },
+    });
+  });
+}
+
+introNameInput?.addEventListener("input", () => {
+  const cleanCount = Array.from(normalizeWord(introNameInput.value)).length;
+  if (introNameCount) introNameCount.textContent = `${cleanCount}/10`;
+  if (introError && cleanCount >= 2) introError.hidden = true;
+});
+
+introNameInput?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    finishMobileOnboarding({ applyValues: true });
+  }
+});
+
+introGenderCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    setStyleProfile(card.dataset.styleProfile || "neutro");
+  });
+});
+
+styleChoicePills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    setStyleProfile(pill.dataset.styleChoice || "neutro", { randomize: true });
+  });
+});
+
+introStartBtn?.addEventListener("click", () => finishMobileOnboarding({ applyValues: true }));
+introSkipBtn?.addEventListener("click", () => finishMobileOnboarding({ applyValues: false }));
+
+mobileViewTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setMobileView(tab.dataset.viewTab));
+});
+mobileOpen3dBtn?.addEventListener("click", () => setMobileView("3d"));
+mobileBackEditBtn?.addEventListener("click", () => setMobileView("edit"));
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 860) {
+    if (mobileIntroCard) mobileIntroCard.hidden = true;
+    if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
+    preview3d?.resize();
+  } else if (state.mobileView === "3d") {
+    preview3d?.resize();
+  }
+});
+
+setupMobileSwipe();
+initMobileOnboarding();
 syncStudioUI();
 init3D();
