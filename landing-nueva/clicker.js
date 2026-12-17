@@ -267,7 +267,8 @@ const state = {
   activeStep: 1,
   paintMode: "single",
   camView: "iso",
-  qty: "1 – 11 unidades",
+  qty: "1 unidad",
+  extras: new Set(),
   autoRotate: true,
   soundEnabled: true,
   styleProfile: loadSavedStyleProfile(),
@@ -308,9 +309,33 @@ const activeBaseColorName = document.getElementById("activeBaseColorName");
 const capColorsEl = document.getElementById("clickerCapColors");
 const baseColorsEl = document.getElementById("clickerBaseColors");
 
+const EXTRA_PRODUCTS = {
+  llavero: "🔑 Llavero 3D con Sombra",
+  lapiz: "✏️ Nombre 3D para Lápiz",
+  esfera: "❄️ Esfera de Nieve Navideña 3D",
+};
+
 const orderSummaryCard = document.getElementById("orderSummaryCard");
-const qtyPills = document.querySelectorAll(".qty-pill");
-const sendClickerWaBtn = document.getElementById("sendClickerWaBtn");
+const openConfirmModalBtn = document.getElementById("openConfirmModalBtn");
+const confirmOrderModal = document.getElementById("confirmOrderModal");
+const closeConfirmModalBtn = document.getElementById("closeConfirmModalBtn");
+const modalClickerMeta = document.getElementById("modalClickerMeta");
+const modalMiniTray = document.getElementById("modalMiniTray");
+const modalMiniKeys = document.getElementById("modalMiniKeys");
+const modalSendWaBtn = document.getElementById("modalSendWaBtn");
+const modalSendWaLabel = document.getElementById("modalSendWaLabel");
+const modalSuggestName = document.getElementById("modalSuggestName");
+const modalLlaveroLink = document.getElementById("modalLlaveroLink");
+const modalLapizLink = document.getElementById("modalLapizLink");
+const modalEsferaLink = document.getElementById("modalEsferaLink");
+const modalSvgPencilText = document.getElementById("modalSvgPencilText");
+const modalSvgKeychainRing = document.getElementById("modalSvgKeychainRing");
+const modalSvgKeychainTab = document.getElementById("modalSvgKeychainTab");
+const modalSvgKeychainHole = document.getElementById("modalSvgKeychainHole");
+const modalSvgKeychainShadow = document.getElementById("modalSvgKeychainShadow");
+const modalSvgKeychainText = document.getElementById("modalSvgKeychainText");
+const modalSvgGlobeText = document.getElementById("modalSvgGlobeText");
+const modalExtraBtns = document.querySelectorAll("[data-extra-toggle]");
 const shareClickerBtn = document.getElementById("shareClickerBtn");
 const downloadPngBtn = document.getElementById("downloadPngBtn");
 const copyClickerBtn = document.getElementById("copyClickerBtn");
@@ -396,15 +421,51 @@ function currentLettersName() {
   return raw || "VICUNIA";
 }
 
-function updateSuggestions() {
+function syncProductSvgPreviews(name, targets) {
+  const len = name.length;
+  const pencilFontSize = len > 8 ? 20 : len > 6 ? 24 : 28;
+  const keyFontSize = len > 8 ? 21 : len > 6 ? 25 : 29;
+  const globeFontSize = len > 8 ? 13 : len > 6 ? 15.5 : 18.5;
+
+  if (targets.pencilText) {
+    targets.pencilText.textContent = name;
+    targets.pencilText.style.fontSize = `${pencilFontSize}px`;
+  }
+  if (targets.keychainShadow && targets.keychainText) {
+    targets.keychainShadow.textContent = name;
+    targets.keychainText.textContent = name;
+    targets.keychainShadow.style.fontSize = `${keyFontSize}px`;
+    targets.keychainText.style.fontSize = `${keyFontSize}px`;
+    const estWidth = Math.min(185, len * keyFontSize * 0.62);
+    const tabX = Math.max(28, Math.round(150 - estWidth / 2 - 12));
+    if (targets.keychainTab) targets.keychainTab.setAttribute("cx", String(tabX));
+    if (targets.keychainHole) targets.keychainHole.setAttribute("cx", String(tabX));
+    if (targets.keychainRing) targets.keychainRing.setAttribute("cx", String(Math.max(14, tabX - 16)));
+    const firstCap = capColor(state.caps[0]?.color || "lila");
+    const ink = inkFor(firstCap.hex);
+    targets.keychainShadow.style.fill = firstCap.hex;
+    targets.keychainShadow.style.stroke = firstCap.hex;
+    if (targets.keychainTab) targets.keychainTab.style.fill = firstCap.hex;
+    targets.keychainText.style.fill = ink;
+  }
+  if (targets.globeText) {
+    targets.globeText.textContent = name;
+    targets.globeText.style.fontSize = `${globeFontSize}px`;
+  }
+}
+
+function resolveDisplayClientName() {
   const rawLetters = currentLettersName();
   const saved = getSavedName();
-  let name = rawLetters;
   if (saved && saved.toLocaleUpperCase("es") === rawLetters.toLocaleUpperCase("es")) {
-    name = saved;
-  } else {
-    saveClientName(rawLetters);
+    return saved;
   }
+  saveClientName(rawLetters);
+  return rawLetters;
+}
+
+function updateSuggestions() {
+  const name = resolveDisplayClientName();
 
   if (suggestNameHeading) suggestNameHeading.textContent = name;
 
@@ -417,36 +478,15 @@ function updateSuggestions() {
   if (suggestLlaveroCta) suggestLlaveroCta.textContent = `Diseñar «${name}» en llavero →`;
   if (suggestEsferaCta) suggestEsferaCta.textContent = `Diseñar «${name}» en bola de nieve →`;
 
-  const len = name.length;
-  const pencilFontSize = len > 8 ? 20 : len > 6 ? 24 : 28;
-  const keyFontSize = len > 8 ? 21 : len > 6 ? 25 : 29;
-  const globeFontSize = len > 8 ? 13 : len > 6 ? 15.5 : 18.5;
-
-  if (svgPencilText) {
-    svgPencilText.textContent = name;
-    svgPencilText.style.fontSize = `${pencilFontSize}px`;
-  }
-  if (svgKeychainShadow && svgKeychainText) {
-    svgKeychainShadow.textContent = name;
-    svgKeychainText.textContent = name;
-    svgKeychainShadow.style.fontSize = `${keyFontSize}px`;
-    svgKeychainText.style.fontSize = `${keyFontSize}px`;
-    const estWidth = Math.min(185, len * keyFontSize * 0.62);
-    const tabX = Math.max(28, Math.round(150 - estWidth / 2 - 12));
-    if (svgKeychainTab) svgKeychainTab.setAttribute("cx", String(tabX));
-    if (svgKeychainHole) svgKeychainHole.setAttribute("cx", String(tabX));
-    if (svgKeychainRing) svgKeychainRing.setAttribute("cx", String(Math.max(14, tabX - 16)));
-    const firstCap = capColor(state.caps[0]?.color || "fucsia");
-    const ink = inkFor(firstCap.hex);
-    svgKeychainShadow.style.fill = firstCap.hex;
-    svgKeychainShadow.style.stroke = firstCap.hex;
-    if (svgKeychainTab) svgKeychainTab.style.fill = firstCap.hex;
-    svgKeychainText.style.fill = ink;
-  }
-  if (svgGlobeText) {
-    svgGlobeText.textContent = name;
-    svgGlobeText.style.fontSize = `${globeFontSize}px`;
-  }
+  syncProductSvgPreviews(name, {
+    pencilText: svgPencilText,
+    keychainRing: svgKeychainRing,
+    keychainTab: svgKeychainTab,
+    keychainHole: svgKeychainHole,
+    keychainShadow: svgKeychainShadow,
+    keychainText: svgKeychainText,
+    globeText: svgGlobeText,
+  });
 }
 
 function currentDisplayWord() {
@@ -511,6 +551,10 @@ function buildWhatsAppMessage() {
     })
     .join("\n");
 
+  const extraNames = [...state.extras]
+    .map((key) => EXTRA_PRODUCTS[key])
+    .filter(Boolean);
+
   return [
     "✨ ¡Hola VICUNIA! Diseñé mi Clicker 3D y quiero cotizarlo:",
     "",
@@ -520,9 +564,12 @@ function buildWhatsAppMessage() {
     "⌨️ *Detalle tecla por tecla:*",
     lineasTeclas,
     "",
-    `📦 *Cantidad:* ${state.qty}`,
+    `📦 *Cantidad:* ${state.qty} (personalizado)`,
+    extraNames.length ? `🎁 *También me interesa con este nombre:* ${extraNames.join(" · ")}` : null,
     `🔗 *Ver mi diseño:* ${buildShareUrl()}`,
-  ].join("\n");
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
 }
 
 function renderFallbackKeys() {
@@ -664,8 +711,9 @@ function syncStudioUI() {
   updateSuggestions();
 
   const waUrl = `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
-  if (sendClickerWaBtn) sendClickerWaBtn.href = waUrl;
+  if (modalSendWaBtn) modalSendWaBtn.href = waUrl;
   if (mobileWaBtn) mobileWaBtn.href = waUrl;
+  syncConfirmModal();
 
   if (preview3d) {
     preview3d.select(state.selectedSlot);
@@ -1125,10 +1173,101 @@ paintModeSingle?.addEventListener("click", () => setPaintMode("single"));
 paintModeAll?.addEventListener("click", () => setPaintMode("all"));
 paintModeBase?.addEventListener("click", () => setPaintMode("base"));
 
-qtyPills.forEach((pill) => {
-  pill.addEventListener("click", () => {
-    state.qty = pill.dataset.qty || "1 – 11 unidades";
-    qtyPills.forEach((p) => p.classList.toggle("active", p === pill));
+function syncConfirmModal() {
+  const name = resolveDisplayClientName();
+  const base = baseColor(state.baseColor);
+  const waUrl = `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+
+  if (modalClickerMeta) {
+    modalClickerMeta.textContent = `${state.slots} teclas · Base ${base.name} · ${state.qty}`;
+  }
+  if (modalSendWaBtn) modalSendWaBtn.href = waUrl;
+  if (modalSendWaLabel) {
+    const count = state.extras.size;
+    modalSendWaLabel.textContent = count > 0
+      ? `Enviar Clicker + ${count} extra${count > 1 ? "s" : ""} por WhatsApp`
+      : "Enviar mi Clicker por WhatsApp";
+  }
+
+  if (modalMiniTray && modalMiniKeys) {
+    const baseHex = base.hex;
+    modalMiniTray.style.background = baseHex;
+    modalMiniTray.style.borderColor = inkFor(baseHex) === "#1B1B1A"
+      ? "rgba(34, 36, 70, 0.18)"
+      : "rgba(255, 255, 255, 0.25)";
+    modalMiniKeys.innerHTML = "";
+    state.caps.slice(0, state.slots).forEach((cap) => {
+      const col = capColor(cap.color);
+      const chip = document.createElement("span");
+      chip.className = "modal-mini-cap";
+      const ink = inkFor(col.hex);
+      chip.style.background = col.hex;
+      chip.style.color = ink;
+      chip.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.35)" : "none";
+      if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
+        chip.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 14));
+      } else {
+        chip.textContent = cap.char || "·";
+      }
+      modalMiniKeys.appendChild(chip);
+    });
+  }
+
+  if (modalSuggestName) modalSuggestName.textContent = name;
+  const q = encodeURIComponent(name);
+  if (modalLlaveroLink) modalLlaveroLink.href = `personalizar.html?tipo=llavero&name=${q}`;
+  if (modalLapizLink) modalLapizLink.href = `personalizar.html?tipo=lapiz&name=${q}`;
+  if (modalEsferaLink) modalEsferaLink.href = `personalizar.html?tipo=esfera&name=${q}`;
+
+  syncProductSvgPreviews(name, {
+    pencilText: modalSvgPencilText,
+    keychainRing: modalSvgKeychainRing,
+    keychainTab: modalSvgKeychainTab,
+    keychainHole: modalSvgKeychainHole,
+    keychainShadow: modalSvgKeychainShadow,
+    keychainText: modalSvgKeychainText,
+    globeText: modalSvgGlobeText,
+  });
+
+  modalExtraBtns.forEach((btn) => {
+    const key = btn.dataset.extraToggle;
+    const on = Boolean(key && state.extras.has(key));
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "✓ Sumado" : "+ Sumar";
+  });
+}
+
+function openConfirmModal() {
+  if (!confirmOrderModal) return;
+  syncConfirmModal();
+  if (typeof confirmOrderModal.showModal === "function") {
+    if (!confirmOrderModal.open) confirmOrderModal.showModal();
+  } else {
+    confirmOrderModal.setAttribute("open", "");
+  }
+}
+
+function closeConfirmModal() {
+  if (!confirmOrderModal) return;
+  if (typeof confirmOrderModal.close === "function") {
+    if (confirmOrderModal.open) confirmOrderModal.close();
+  } else {
+    confirmOrderModal.removeAttribute("open");
+  }
+}
+
+openConfirmModalBtn?.addEventListener("click", openConfirmModal);
+closeConfirmModalBtn?.addEventListener("click", closeConfirmModal);
+confirmOrderModal?.addEventListener("click", (e) => {
+  if (e.target === confirmOrderModal) closeConfirmModal();
+});
+modalExtraBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.extraToggle;
+    if (!key || !EXTRA_PRODUCTS[key]) return;
+    if (state.extras.has(key)) state.extras.delete(key);
+    else state.extras.add(key);
     syncStudioUI();
   });
 });

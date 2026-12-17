@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <script type="importmap">
   {
     "imports": {
@@ -90,6 +90,7 @@
       <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
       <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" x2="14" y1="6" y2="6"/><line x1="18" x2="20" y1="6" y2="6"/><circle cx="16" cy="6" r="2"/><line x1="4" x2="8" y1="12" y2="12"/><line x1="12" x2="20" y1="12" y2="12"/><circle cx="10" cy="12" r="2"/><line x1="4" x2="16" y1="18" y2="18"/><circle cx="18" cy="18" r="2"/></symbol>
       <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     </defs>
   </svg>
 
@@ -443,25 +444,14 @@
             </div>
           </div>
 
-          <!-- PASO 3: RESUMEN, CANTIDAD Y PEDIR -->
+          <!-- PASO 3: RESUMEN Y CONFIRMAR PEDIDO -->
           <div class="step-panel" data-step-panel="3" role="tabpanel" hidden>
             <div class="order-summary-card" id="orderSummaryCard"></div>
 
-            <div class="studio-block">
-              <span class="micro-label">¿Cuántos clickers quieres?</span>
-              <div class="qty-pills qty-pills-spaced" id="clickerQtyPills" role="group" aria-label="Cantidad de clickers">
-                <button type="button" class="qty-pill active" data-qty="1 – 11 unidades">1 u</button>
-                <button type="button" class="qty-pill" data-qty="12 – 24 unidades">12+ u</button>
-                <button type="button" class="qty-pill" data-qty="25 – 49 unidades">25+ u</button>
-                <button type="button" class="qty-pill" data-qty="50 – 99 unidades">50+ u</button>
-                <button type="button" class="qty-pill" data-qty="100+ unidades">100+ u</button>
-              </div>
-            </div>
-
-            <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" id="sendClickerWaBtn">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
-              <span>Pedir este Clicker por WhatsApp</span>
-            </a>
+            <button type="button" class="btn btn-primary btn-block" id="openConfirmModalBtn">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Confirmar diseño y pedir</span>
+            </button>
 
             <div class="secondary-actions-row">
               <button type="button" class="action-chip-btn" id="shareClickerBtn">
@@ -562,7 +552,7 @@
               </svg>
             </div>
             <div class="suggest-body">
-              <span class="suggest-tag">Esfera 80 mm · 4 copos + ojal</span>
+              <span class="suggest-tag">🎄 Especial Navidad · Esfera 80 mm</span>
               <h3>Bola de Nieve con Nombre</h3>
               <p>Esfera navideña calada de 80 mm con copos de nieve y tu nombre cruzando el centro, 1 o 2 colores.</p>
               <span class="suggest-cta" id="suggestEsferaCta">Diseñar «VICUNIA» en bola de nieve →</span>
@@ -579,6 +569,119 @@
     <svg class="icon icon-sm" id="mobileFloatingIconEdit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><use href="#i-arrow-left"/></svg>
     <span id="mobileFloatingSwitchLabel">Ver mi Clicker en 3D</span>
   </button>
+
+  <!-- MODAL DE CONFIRMACIÓN Y PRODUCTOS PERSONALIZADOS CON EL MISMO NOMBRE -->
+  <dialog class="confirm-modal" id="confirmOrderModal" aria-labelledby="confirmModalTitle">
+    <div class="confirm-modal-sheet">
+      <div class="rainbow-strip" aria-hidden="true"></div>
+      <div class="confirm-modal-body">
+        <div class="confirm-modal-head">
+          <div>
+            <p class="confirm-modal-kicker">LISTO PARA ENVIAR</p>
+            <h2 class="confirm-modal-title" id="confirmModalTitle">¡Tu Clicker está listo!</h2>
+          </div>
+          <button type="button" class="confirm-modal-close" id="closeConfirmModalBtn" aria-label="Cerrar ventana">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div class="confirm-clicker-box">
+          <div class="confirm-clicker-meta">
+            <span class="stage-pill" id="modalClickerMeta">7 teclas · Base Blanco · 1 unidad</span>
+          </div>
+          <div class="modal-mini-tray" id="modalMiniTray">
+            <div class="modal-mini-keys" id="modalMiniKeys" role="group" aria-label="Resumen de teclas de tu Clicker"></div>
+          </div>
+          <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block confirm-wa-btn" id="modalSendWaBtn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+            <span id="modalSendWaLabel">Enviar mi Clicker por WhatsApp</span>
+          </a>
+        </div>
+
+        <div class="confirm-upsell">
+          <p class="confirm-upsell-kicker">APROVECHA TU MISMO NOMBRE</p>
+          <h3 class="confirm-upsell-title">Así se vería <span class="suggest-name-chip" id="modalSuggestName">VICUNIA</span> en otros productos 3D:</h3>
+
+          <div class="modal-upsell-list">
+            <!-- 1. Llavero 3D con Sombra -->
+            <div class="modal-upsell-card">
+              <div class="modal-upsell-thumb">
+                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
+                  <circle id="modalSvgKeychainRing" class="svg-ring-metal" cx="30" cy="60" r="11" fill="none" stroke-width="3.2" />
+                  <circle id="modalSvgKeychainTab" class="svg-keychain-shadow" cx="46" cy="60" r="11" />
+                  <text id="modalSvgKeychainShadow" class="svg-keychain-shadow-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
+                  <text id="modalSvgKeychainText" class="svg-keychain-main-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
+                  <circle id="modalSvgKeychainHole" class="svg-keychain-hole" cx="46" cy="60" r="4.2" />
+                </svg>
+              </div>
+              <div class="modal-upsell-info">
+                <span class="modal-upsell-tag">Nombre + contorno sombra</span>
+                <strong>Llavero 3D con Sombra</strong>
+                <div class="modal-upsell-actions">
+                  <a href="personalizar.html?tipo=llavero" class="modal-design-link" id="modalLlaveroLink">Diseñar 3D →</a>
+                  <button type="button" class="modal-extra-btn" data-extra-toggle="llavero" aria-pressed="false">+ Sumar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Nombre 3D para Lápiz -->
+            <div class="modal-upsell-card">
+              <div class="modal-upsell-thumb">
+                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
+                  <rect class="svg-pen-body" x="14" y="54" width="204" height="14" rx="4" />
+                  <polygon class="svg-pen-wood" points="218,54 244,61 218,68" />
+                  <polygon class="svg-pen-lead" points="236,59 244,61 236,63" />
+                  <rect class="svg-pen-eraser" x="6" y="54" width="12" height="14" rx="4" />
+                  <text id="modalSvgPencilText" class="svg-pencil-word" x="122" y="68" text-anchor="middle">VICUNIA</text>
+                </svg>
+              </div>
+              <div class="modal-upsell-info">
+                <span class="modal-upsell-tag">Escolar · Pasador real</span>
+                <strong>Nombre 3D para Lápiz</strong>
+                <div class="modal-upsell-actions">
+                  <a href="personalizar.html?tipo=lapiz" class="modal-design-link" id="modalLapizLink">Diseñar 3D →</a>
+                  <button type="button" class="modal-extra-btn" data-extra-toggle="lapiz" aria-pressed="false">+ Sumar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Esfera de Nieve Navideña 3D -->
+            <div class="modal-upsell-card">
+              <div class="modal-upsell-thumb">
+                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
+                  <circle class="svg-globe-stroke" cx="140" cy="12" r="5" fill="none" stroke-width="2.6" />
+                  <rect class="svg-globe-fill" x="131" y="16" width="18" height="7" rx="1.5" />
+                  <circle class="svg-globe-stroke" cx="140" cy="66" r="43" fill="none" stroke-width="5.2" />
+                  <g class="svg-globe-stroke" stroke-width="2" stroke-linecap="round">
+                    <path d="M116 37v10M111.7 39.5l8.6 5M120.3 39.5l-8.6 5" />
+                    <path d="M164 37v10M159.7 39.5l8.6 5M168.3 39.5l-8.6 5" />
+                    <path d="M116 85v10M111.7 87.5l8.6 5M120.3 87.5l-8.6 5" />
+                    <path d="M164 85v10M159.7 87.5l8.6 5M168.3 87.5l-8.6 5" />
+                  </g>
+                  <text id="modalSvgGlobeText" class="svg-globe-word" x="140" y="72" text-anchor="middle">VICUNIA</text>
+                </svg>
+              </div>
+              <div class="modal-upsell-info">
+                <span class="modal-upsell-tag modal-tag-xmas">🎄 Especial Navidad · 80 mm</span>
+                <strong>Esfera de Nieve Navideña</strong>
+                <div class="modal-upsell-actions">
+                  <a href="personalizar.html?tipo=esfera" class="modal-design-link" id="modalEsferaLink">Diseñar 3D →</a>
+                  <button type="button" class="modal-extra-btn" data-extra-toggle="esfera" aria-pressed="false">+ Sumar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="confirm-more-row">
+          <a href="./#catalogo" class="confirm-more-link">
+            <span>Ver más productos que hacemos (Mascotas 3D, recuerdos y más)</span>
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <div class="footer-accent-strip" aria-hidden="true"></div>
@@ -620,6 +723,6 @@
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=15"></script>
+  <script type="module" src="clicker.js?v=16"></script>
 </body>
 </html>
