@@ -6,38 +6,35 @@
 
 export const SHEET_ID = '18SaIP026gPdkxcBpeUq4QAwRZFLW80b3hhPBGzC5Nfg';
 export const SHEET_TAB = 'Colores';
-const SHEET_CACHE_KEY = 'vicunia.palette.v1';
+const SHEET_CACHE_KEY = 'vicunia.palette.v2';
 
 export const FILAMENTS = [
-  { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate' },
-  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate' },
-  { id: 'rosado', name: 'Rosado intenso', hex: '#F0357E', finish: 'mate' },
-  { id: 'lavanda', name: 'Lavanda', hex: '#A98BEE', finish: 'mate' },
-  { id: 'violeta', name: 'Violeta', hex: '#5A4FE0', finish: 'mate' },
-  { id: 'azul-hielo', name: 'Azul hielo', hex: '#9FD4F1', finish: 'mate' },
-  { id: 'azul', name: 'Azul', hex: '#1F4FD8', finish: 'mate' },
-  { id: 'turquesa', name: 'Turquesa', hex: '#2EC4A6', finish: 'mate' },
-  { id: 'lima', name: 'Verde lima', hex: '#9BE564', finish: 'mate' },
-  { id: 'verde', name: 'Verde', hex: '#2E9B4F', finish: 'mate' },
-  { id: 'mango', name: 'Amarillo mango', hex: '#F7B21C', finish: 'mate' },
-  { id: 'seda', name: 'Amarillo sedoso', hex: '#EFC453', finish: 'seda' },
-  { id: 'naranja', name: 'Naranja', hex: '#F26A21', finish: 'mate' },
-  { id: 'coral', name: 'Coral', hex: '#FF7A59', finish: 'mate' },
-  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate' },
-  { id: 'rojo', name: 'Rojo', hex: '#D2262B', finish: 'mate' },
-  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate' },
-  { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate' }
+  { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
+  { id: 'marmol-blanco', name: 'Mármol blanco', hex: '#E6E2DA', finish: 'mate', emoji: '🪨' },
+  { id: 'plata', name: 'Plata', hex: '#B9C0CC', finish: 'seda', emoji: '🩶' },
+  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate', emoji: '🩷' },
+  { id: 'fucsia', name: 'Fucsia', hex: '#E61E7A', finish: 'mate', emoji: '🌺' },
+  { id: 'rojo', name: 'Rojo', hex: '#D2262B', finish: 'mate', emoji: '🔴' },
+  { id: 'granate', name: 'Granate', hex: '#7A1C2E', finish: 'mate', emoji: '🍷' },
+  { id: 'violeta', name: 'Violeta', hex: '#5A4FE0', finish: 'mate', emoji: '🟣' },
+  { id: 'azul', name: 'Azul', hex: '#1F4FD8', finish: 'mate', emoji: '🔵' },
+  { id: 'verde', name: 'Verde', hex: '#2E9B4F', finish: 'mate', emoji: '🟢' },
+  { id: 'mango', name: 'Amarillo mango', hex: '#F7B21C', finish: 'mate', emoji: '🟡' },
+  { id: 'oro', name: 'Dorado (Oro)', hex: '#D9A93E', finish: 'seda', emoji: '✨' },
+  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate', emoji: '🏜️' },
+  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate', emoji: '🟤' },
+  { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate', emoji: '⚫' }
 ];
 
 export const BASE_COLORS = [
-  { id: 'marfil', name: 'Marfil', hex: '#F6F1E7', finish: 'mate' },
-  { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate' },
-  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate' },
-  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate' },
-  { id: 'verde-sierra', name: 'Verde sierra', hex: '#183E36', finish: 'mate' },
-  { id: 'seda', name: 'Amarillo sedoso', hex: '#EFC453', finish: 'seda' },
-  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate' },
-  { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate' }
+  { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
+  { id: 'marmol-blanco', name: 'Mármol blanco', hex: '#E6E2DA', finish: 'mate', emoji: '🪨' },
+  { id: 'plata', name: 'Plata', hex: '#B9C0CC', finish: 'seda', emoji: '🩶' },
+  { id: 'arena', name: 'Arena', hex: '#E7C39B', finish: 'mate', emoji: '🏜️' },
+  { id: 'rosa-pastel', name: 'Rosa pastel', hex: '#F49AC1', finish: 'mate', emoji: '🩷' },
+  { id: 'oro', name: 'Dorado (Oro)', hex: '#D9A93E', finish: 'seda', emoji: '✨' },
+  { id: 'marron', name: 'Marrón', hex: '#6F4E37', finish: 'mate', emoji: '🟤' },
+  { id: 'negro', name: 'Negro', hex: '#1B1B1A', finish: 'mate', emoji: '⚫' }
 ];
 
 /** Formas incluidas en la malla real: todas existen como relieve imprimible. */
@@ -189,30 +186,52 @@ const custom = (hex) => ({
   finish: 'mate'
 });
 
+const LEGACY_ALIASES = {
+  rosado: 'fucsia',
+  seda: 'oro',
+  marfil: 'blanco',
+  lavanda: 'violeta',
+  'azul-hielo': 'azul',
+  turquesa: 'verde',
+  lima: 'verde',
+  naranja: 'mango',
+  coral: 'rosa-pastel',
+  'verde-sierra': 'verde'
+};
+
 export function capColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
-  return CAP_BY_ID.get(id) || FILAMENTS[0];
+  const resolved = LEGACY_ALIASES[id] || id;
+  return CAP_BY_ID.get(resolved) || FILAMENTS[0];
 }
 
 export function baseColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
-  return BASE_BY_ID.get(id) || BASE_COLORS[0];
+  const resolved = LEGACY_ALIASES[id] || id;
+  return BASE_BY_ID.get(resolved) || BASE_COLORS[0];
 }
 
 export function isValidColor(id) {
-  return (typeof id === 'string' && HEX.test(id)) || CAP_BY_ID.has(id) || BASE_BY_ID.has(id);
+  const resolved = LEGACY_ALIASES[id] || id;
+  return (typeof id === 'string' && HEX.test(id)) || CAP_BY_ID.has(resolved) || BASE_BY_ID.has(resolved);
+}
+
+/** Emoji representativo del color de filamento para mensajes de WhatsApp. */
+export function colorEmoji(id) {
+  const resolved = LEGACY_ALIASES[id] || id;
+  return (CAP_BY_ID.get(resolved) || BASE_BY_ID.get(resolved))?.emoji || '🎨';
 }
 
 /**
  * Tinta de la letra/símbolo impreso sobre una tecla.
  * Regla física VICUNIA: todas las teclas de color llevan letra blanca (#FFFDF8);
- * solo las teclas blancas/marfil llevan letra negra (#1B1B1A) para que contraste.
+ * solo las teclas blancas/mármol blanco/marfil llevan letra negra (#1B1B1A) para que contraste.
  */
 export function inkFor(hex) {
   const [r, g, b] = hexToRgb(hex);
   const lum = luminance(r, g, b);
   const spread = Math.max(r, g, b) - Math.min(r, g, b);
-  if (lum >= 0.80 && spread <= 40) return '#1B1B1A';
+  if (lum >= 0.75 && spread <= 40) return '#1B1B1A';
   return '#FFFDF8';
 }
 

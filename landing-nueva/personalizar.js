@@ -1,4 +1,4 @@
-import { FILAMENTS, capColor, inkFor } from './js/clicker/palette.js?v=2';
+import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=3';
 import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
@@ -7,26 +7,29 @@ const VICUNIA_WHATSAPP = '51907677175';
 const PIECE_META = {
   lapiz: {
     title: 'Nombre 3D para Lápiz',
+    emoji: '✏️',
     note: 'Pasador para lápiz · Letras en mayúscula',
     primaryLabel: 'Cara frontal del nombre',
     secondaryLabel: 'Cuerpo / parte trasera',
-    defaultPrimary: 'rosado',
+    defaultPrimary: 'fucsia',
     defaultSecondary: 'blanco',
     twoToneDefault: true,
     allowSingleTone: true,
   },
   llavero: {
     title: 'Llavero 3D con Sombra',
+    emoji: '🔑',
     note: 'Mayúsculas y minúsculas · Fondo sombra + ojal',
     primaryLabel: 'Color del nombre (relieve)',
     secondaryLabel: 'Color del fondo (sombra)',
     defaultPrimary: 'blanco',
-    defaultSecondary: 'rosado',
+    defaultSecondary: 'fucsia',
     twoToneDefault: true,
     allowSingleTone: false,
   },
   esfera: {
     title: 'Bola de Nieve 3D con Nombre',
+    emoji: '❄️',
     note: 'Aro 80 mm + 4 copos + ojal colgante',
     primaryLabel: 'Color del aro y copos',
     secondaryLabel: 'Realce del nombre y borde',
@@ -119,15 +122,21 @@ function buildWhatsAppHref() {
   const meta = PIECE_META[state.piece];
   const c1 = capColor(state.primaryId).name;
   const c2 = capColor(state.secondaryId).name;
+  const em1 = colorEmoji(state.primaryId);
+  const em2 = colorEmoji(state.secondaryId);
   const lines = [
-    `Hola VICUNIA, diseñé esta pieza en el Estudio 3D:`,
-    `- Producto: ${meta.title}`,
-    `- Nombre: ${state.name || 'VICUNIA'}`,
-    `- ${meta.primaryLabel}: ${c1}`,
-    state.twoTone || state.piece === 'llavero' ? `- ${meta.secondaryLabel}: ${c2}` : '- Acabado: 1 solo color',
-    state.piece === 'lapiz' && state.tube ? '- Extra: Con tubo de refuerzo' : null,
-    `- Enlace del diseño: ${buildShareUrl()}`,
-  ].filter(Boolean);
+    '✨ ¡Hola VICUNIA! Diseñé esta pieza en el Estudio 3D:',
+    '',
+    `${meta.emoji} *Producto:* ${meta.title}`,
+    `🏷️ *Nombre:* ${state.name || 'VICUNIA'}`,
+    `🎨 *${meta.primaryLabel}:* ${em1} ${c1}`,
+    state.twoTone || state.piece === 'llavero'
+      ? `🌈 *${meta.secondaryLabel}:* ${em2} ${c2}`
+      : '🎨 *Acabado:* 1 solo color',
+    state.piece === 'lapiz' && state.tube ? '🛠️ *Extra:* Con tubo de refuerzo' : null,
+    '',
+    `🔗 *Ver mi diseño:* ${buildShareUrl()}`,
+  ].filter((x) => x !== null);
   return `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
@@ -293,7 +302,7 @@ spinBtn?.addEventListener('click', () => {
 randomBtn?.addEventListener('click', () => {
   const pool = [...FILAMENTS].sort(() => Math.random() - 0.5);
   if (state.piece === 'llavero') {
-    const bg = pool.find((f) => f.id !== 'blanco') || pool[0];
+    const bg = pool.find((f) => f.id !== 'blanco' && f.id !== 'marmol-blanco') || pool[0];
     state.secondaryId = bg.id;
     state.primaryId = inkFor(bg.hex) === '#1B1B1A' ? 'negro' : 'blanco';
     state.customTextInk = false;

@@ -1,56 +1,77 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=2";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=3";
 import {
   FILAMENTS,
   BASE_COLORS,
   SYMBOLS,
   baseColor,
   capColor,
+  colorEmoji,
   inkFor,
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=2";
+} from "./js/clicker/palette.js?v=3";
 import { sound } from "./js/clicker/sound.js";
 import { resolveInitialName, saveClientName, getSavedName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
 
+const SYMBOL_EMOJI = {
+  heart: "❤️",
+  star: "⭐",
+  paw: "🐾",
+  cat: "🐱",
+  cloud: "☁️",
+  fire: "🔥",
+  lightning: "⚡",
+  moon: "🌙",
+  music: "🎵",
+  flower: "🌸",
+  clover: "🍀",
+  ribbon: "🎀",
+  duck: "🦆",
+  coffee: "☕",
+  airplane: "✈️",
+};
+
+const KEYCAP_NUM = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
+
 const PALETTE_PRESETS = [
   {
     id: "arcoiris",
     name: "Arcoíris",
-    base: "marfil",
-    caps: ["rosado", "lavanda", "violeta", "turquesa", "mango", "azul-hielo", "coral", "verde", "naranja", "seda"],
+    base: "blanco",
+    caps: ["fucsia", "violeta", "azul", "verde", "mango", "rojo", "rosa-pastel"],
   },
   {
     id: "pastel",
-    name: "Pastel",
+    name: "Dulce",
     base: "blanco",
-    caps: ["rosa-pastel", "lavanda", "azul-hielo", "lima", "arena", "coral"],
+    caps: ["rosa-pastel", "blanco", "arena", "plata", "fucsia"],
   },
   {
     id: "lavanda",
-    name: "Lavanda",
-    base: "marfil",
-    caps: ["violeta", "lavanda", "rosa-pastel", "blanco"],
+    name: "Fucsia & Violeta",
+    base: "marmol-blanco",
+    caps: ["violeta", "fucsia", "rosa-pastel", "blanco"],
   },
   {
     id: "atardecer",
-    name: "Atardecer",
-    base: "arena",
-    caps: ["rojo", "naranja", "coral", "mango", "seda"],
+    name: "Vino & Oro",
+    base: "negro",
+    caps: ["granate", "rojo", "oro", "mango", "arena"],
   },
   {
     id: "bosque",
-    name: "Bosque",
-    base: "verde-sierra",
-    caps: ["verde", "lima", "turquesa", "arena", "blanco"],
+    name: "Tierra & Verde",
+    base: "arena",
+    caps: ["verde", "marron", "oro", "marmol-blanco", "blanco"],
   },
   {
     id: "oscuro",
-    name: "Carbón",
+    name: "Carbón & Plata",
     base: "negro",
-    caps: ["negro", "blanco", "rojo", "turquesa"],
+    caps: ["negro", "plata", "blanco", "rojo", "granate"],
   },
 ];
 
@@ -316,7 +337,7 @@ function updateSuggestions() {
     if (svgKeychainTab) svgKeychainTab.setAttribute("cx", String(tabX));
     if (svgKeychainHole) svgKeychainHole.setAttribute("cx", String(tabX));
     if (svgKeychainRing) svgKeychainRing.setAttribute("cx", String(Math.max(14, tabX - 16)));
-    const firstCap = capColor(state.caps[0]?.color || "rosado");
+    const firstCap = capColor(state.caps[0]?.color || "fucsia");
     const ink = inkFor(firstCap.hex);
     svgKeychainShadow.style.fill = firstCap.hex;
     svgKeychainShadow.style.stroke = firstCap.hex;
@@ -368,21 +389,31 @@ function buildShareUrl() {
 
 function buildWhatsAppMessage() {
   const palabra = currentDisplayWord();
-  const detalleTeclas = state.caps
+  const baseObj = baseColor(state.baseColor);
+  const baseEmoji = colorEmoji(state.baseColor);
+  const lineasTeclas = state.caps
     .slice(0, state.slots)
     .map((c, idx) => {
-      const val = c.symbol ? symbolName(c.symbol) : c.char || "·";
-      return `${idx + 1}:${val}(${capColor(c.color).name})`;
+      const col = capColor(c.color);
+      const em = colorEmoji(c.color);
+      const num = KEYCAP_NUM[idx] || `${idx + 1}.`;
+      const val = c.symbol
+        ? `${SYMBOL_EMOJI[c.symbol] || "✨"} ${symbolName(c.symbol)}`
+        : `*${c.char || "·"}*`;
+      return `${num} ${val} → ${em} ${col.name}`;
     })
-    .join(" · ");
+    .join("\n");
 
   return [
-    "Hola VICUNIA, diseñé mi Clicker 3D y quiero cotizarlo:",
-    `- Texto (${state.slots} teclas): ${palabra}`,
-    `- Base: ${baseColor(state.baseColor).name}`,
-    `- Colores por tecla: ${detalleTeclas}`,
-    `- Cantidad: ${state.qty}`,
-    `- Enlace del diseño: ${buildShareUrl()}`,
+    "✨ ¡Hola VICUNIA! Diseñé mi Clicker 3D y quiero cotizarlo:",
+    "",
+    `🔤 *Texto (${state.slots} teclas):* ${palabra}`,
+    `🧱 *Base:* ${baseEmoji} ${baseObj.name}`,
+    "🎨 *Colores por tecla:*",
+    lineasTeclas,
+    "",
+    `📦 *Cantidad:* ${state.qty}`,
+    `🔗 *Ver mi diseño:* ${buildShareUrl()}`,
   ].join("\n");
 }
 
