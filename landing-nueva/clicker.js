@@ -20,31 +20,36 @@ const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
 const STYLE_PROFILES = {
   femenino: {
     label: "Femenino",
-    caps: ["rosa-pastel", "fucsia", "lila", "violeta", "celeste", "turquesa", "crema", "blanco", "amarillo-girasol", "amarillo-limon"],
+    caps: ["lila", "celeste", "amarillo-girasol"],
     bases: ["blanco", "negro"],
     combos: [
-      { base: "blanco", caps: ["rosa-pastel", "fucsia", "lila", "celeste"] },
-      { base: "blanco", caps: ["violeta", "rosa-pastel", "crema", "fucsia"] },
-      { base: "negro", caps: ["fucsia", "rosa-pastel", "lila", "blanco"] },
-      { base: "negro", caps: ["turquesa", "rosa-pastel", "amarillo-girasol", "blanco"] },
+      { base: "blanco", caps: ["lila", "celeste", "amarillo-girasol"] },
+      { base: "negro", caps: ["lila", "celeste", "amarillo-girasol"] },
+      { base: "blanco", caps: ["celeste", "lila", "amarillo-girasol"] },
+      { base: "negro", caps: ["amarillo-girasol", "lila", "celeste"] },
     ],
   },
   masculino: {
     label: "Masculino",
-    caps: ["azul", "negro", "verde", "verde-lima", "turquesa", "rojo", "naranja", "terracota", "celeste", "blanco", "crema", "amarillo-girasol"],
-    bases: ["negro", "blanco"],
+    caps: ["rojo", "azul", "verde"],
+    bases: ["blanco", "negro"],
     combos: [
-      { base: "negro", caps: ["azul", "celeste", "blanco", "turquesa"] },
-      { base: "blanco", caps: ["azul", "negro", "naranja", "verde"] },
-      { base: "negro", caps: ["rojo", "naranja", "amarillo-girasol", "blanco"] },
-      { base: "blanco", caps: ["verde", "verde-lima", "terracota", "crema"] },
+      { base: "blanco", caps: ["rojo", "azul", "verde"] },
+      { base: "negro", caps: ["rojo", "azul", "verde"] },
+      { base: "blanco", caps: ["azul", "verde", "rojo"] },
+      { base: "negro", caps: ["verde", "rojo", "azul"] },
     ],
   },
   neutro: {
     label: "Sin marcar",
-    caps: null,
+    caps: ["negro", "blanco"],
     bases: ["blanco", "negro"],
-    combos: [],
+    combos: [
+      { base: "blanco", caps: ["negro", "blanco"] },
+      { base: "negro", caps: ["blanco", "negro"] },
+      { base: "blanco", caps: ["negro", "negro", "blanco"] },
+      { base: "negro", caps: ["blanco", "blanco", "negro"] },
+    ],
   },
 };
 
@@ -82,7 +87,7 @@ const PALETTE_PRESETS = [
     id: "arcoiris",
     name: "Arcoíris",
     base: "blanco",
-    caps: ["fucsia", "violeta", "azul", "verde", "amarillo-girasol", "rojo", "rosa-pastel"],
+    caps: ["lila", "celeste", "amarillo-girasol"],
   },
   {
     id: "pastel",
@@ -115,6 +120,12 @@ const PALETTE_PRESETS = [
     caps: ["negro", "blanco", "rojo", "azul", "turquesa"],
   },
 ];
+
+function nextColorForSlot(idx) {
+  const profile = STYLE_PROFILES[state?.styleProfile];
+  const pool = profile?.caps?.length ? profile.caps : PALETTE_PRESETS[0].caps;
+  return pool[idx % pool.length];
+}
 
 const SYMBOL_SVG_PATHS = {
   heart: '<path d="M12 20.2s-7.8-4.6-7.8-10A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.8 2.8c0 5.4-7.8 10-7.8 10Z"/>',
@@ -453,18 +464,14 @@ function buildShareUrl() {
     .map((c) => c.char || "A")
     .join("");
   params.set("word", word);
-  if (state.activePreset && state.activePreset !== "random") {
-    params.set("preset", state.activePreset);
-  } else {
-    params.set("base", state.baseColor);
-    params.set(
-      "caps",
-      state.caps
-        .slice(0, state.slots)
-        .map((c) => c.color)
-        .join(",")
-    );
-  }
+  params.set("base", state.baseColor);
+  params.set(
+    "caps",
+    state.caps
+      .slice(0, state.slots)
+      .map((c) => c.color)
+      .join(",")
+  );
   const syms = state.caps
     .slice(0, state.slots)
     .map((c, idx) => (c.symbol ? `${idx}:${c.symbol}` : ""))
@@ -478,17 +485,29 @@ function buildShareUrl() {
 function buildWhatsAppMessage() {
   const palabra = currentDisplayWord();
   const baseObj = baseColor(state.baseColor);
-  const baseEmoji = colorEmoji(state.baseColor);
-  const lineasTeclas = state.caps
-    .slice(0, state.slots)
+  const baseEmoji = colorEmoji(baseObj.id);
+  const activeCaps = state.caps.slice(0, state.slots);
+
+  const uniqueColors = [];
+  const seenColorIds = new Set();
+  activeCaps.forEach((c) => {
+    const col = capColor(c.color);
+    if (!seenColorIds.has(col.id)) {
+      seenColorIds.add(col.id);
+      uniqueColors.push(`${colorEmoji(col.id)} ${col.name}`);
+    }
+  });
+
+  const lineasTeclas = activeCaps
     .map((c, idx) => {
       const col = capColor(c.color);
-      const em = colorEmoji(c.color);
+      const em = colorEmoji(col.id);
       const num = KEYCAP_NUM[idx] || `${idx + 1}.`;
       const val = c.symbol
         ? `${SYMBOL_EMOJI[c.symbol] || "✨"} ${symbolName(c.symbol)}`
         : `*${c.char || "·"}*`;
-      return `${num} ${val} → ${em} ${col.name}`;
+      const inkHint = inkFor(col.hex) === "#1B1B1A" ? " (letra negra)" : "";
+      return `${num} ${val} → ${em} ${col.name}${inkHint}`;
     })
     .join("\n");
 
@@ -496,8 +515,9 @@ function buildWhatsAppMessage() {
     "✨ ¡Hola VICUNIA! Diseñé mi Clicker 3D y quiero cotizarlo:",
     "",
     `🔤 *Texto (${state.slots} teclas):* ${palabra}`,
-    `🧱 *Base:* ${baseEmoji} ${baseObj.name}`,
-    "🎨 *Colores por tecla:*",
+    `🧱 *Base (cuerpo):* ${baseEmoji} ${baseObj.name}`,
+    `🎨 *Colores de teclas:* ${uniqueColors.join(" · ")}`,
+    "⌨️ *Detalle tecla por tecla:*",
     lineasTeclas,
     "",
     `📦 *Cantidad:* ${state.qty}`,
@@ -730,7 +750,7 @@ function buildStaticPalettes() {
       btn.type = "button";
       btn.className = "swatch-btn";
       btn.dataset.base = b.id;
-      btn.setAttribute("aria-label", `Fondo ${b.name}`);
+      btn.setAttribute("aria-label", `Base ${b.name}`);
       btn.title = b.name;
       const dot = document.createElement("span");
       dot.style.background = b.hex;
@@ -739,7 +759,7 @@ function buildStaticPalettes() {
         state.activePreset = "";
         state.baseColor = b.id;
         syncStudioUI();
-        if (studioFeedback) studioFeedback.textContent = `Fondo (base) cambiado a ${b.name}.`;
+        if (studioFeedback) studioFeedback.textContent = `Base (cuerpo) cambiada a ${b.name}.`;
       });
       baseColorsEl.appendChild(btn);
     });
@@ -830,7 +850,7 @@ function renderMobileMiniPreview() {
   });
 }
 
-function setStyleProfile(profileKey, { randomize = false } = {}) {
+function setStyleProfile(profileKey, { randomize = false, preferDefault = false } = {}) {
   const safeKey = STYLE_PROFILES[profileKey] ? profileKey : "neutro";
   state.styleProfile = safeKey;
   try {
@@ -848,7 +868,7 @@ function setStyleProfile(profileKey, { randomize = false } = {}) {
     pill.classList.toggle("active", on);
     pill.setAttribute("aria-pressed", String(on));
   });
-  if (randomize) applyRandomPalette();
+  if (randomize) applyRandomPalette({ preferDefault });
 }
 
 function syncMobileFloatingSwitch() {
@@ -909,7 +929,7 @@ function setMobileView(view, { animate = true } = {}) {
 
 let lastRandomSignature = "";
 
-function applyRandomPalette() {
+function applyRandomPalette({ preferDefault = false } = {}) {
   const profile = STYLE_PROFILES[state.styleProfile] || STYLE_PROFILES.neutro;
   const capPoolRaw = profile.caps?.length
     ? FILAMENTS.filter((f) => profile.caps.includes(f.id))
@@ -922,32 +942,38 @@ function applyRandomPalette() {
   let chosenBase = basePool[0];
   let chosenCaps = [];
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const useCuratedCombo = profile.combos.length > 0 && Math.random() < 0.45;
-    if (useCuratedCombo) {
-      const combo = profile.combos[Math.floor(Math.random() * profile.combos.length)];
-      chosenBase = baseColor(combo.base);
-      chosenCaps = Array.from({ length: state.slots }, (_, idx) => combo.caps[idx % combo.caps.length]);
-    } else {
-      const pool = [...capPool].sort(() => Math.random() - 0.5);
-      chosenBase = basePool[Math.floor(Math.random() * basePool.length)];
-      const mode = Math.floor(Math.random() * 3);
-      if (mode === 0) {
-        chosenCaps = Array.from({ length: state.slots }, (_, idx) => pool[idx % pool.length].id);
-      } else if (mode === 1 && pool.length >= 2) {
-        const a = pool[0].id;
-        const b = pool[1].id;
-        chosenCaps = Array.from({ length: state.slots }, (_, idx) => (idx % 2 === 0 ? a : b));
+  if (preferDefault && profile.combos.length > 0) {
+    const defCombo = profile.combos[0];
+    chosenBase = baseColor(defCombo.base);
+    chosenCaps = Array.from({ length: state.slots }, (_, idx) => defCombo.caps[idx % defCombo.caps.length]);
+    lastRandomSignature = `${chosenBase.id}:${chosenCaps.join(",")}`;
+  } else {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const useCuratedCombo = profile.combos.length > 0 && Math.random() < 0.5;
+      if (useCuratedCombo) {
+        const combo = profile.combos[Math.floor(Math.random() * profile.combos.length)];
+        chosenBase = baseColor(combo.base);
+        chosenCaps = Array.from({ length: state.slots }, (_, idx) => combo.caps[idx % combo.caps.length]);
       } else {
-        const solid = pool.find((f) => f.id !== chosenBase.id) || pool[0];
-        chosenCaps = Array.from({ length: state.slots }, () => solid.id);
+        const pool = [...capPool].sort(() => Math.random() - 0.5);
+        chosenBase = basePool[Math.floor(Math.random() * basePool.length)];
+        if (Math.random() < 0.5 || pool.length < 2) {
+          chosenCaps = Array.from({ length: state.slots }, (_, idx) => pool[idx % pool.length].id);
+        } else {
+          chosenCaps = [];
+          for (let i = 0; i < state.slots; i += 1) {
+            const candidates = pool.filter((f) => i === 0 || f.id !== chosenCaps[i - 1]);
+            const picked = (candidates.length ? candidates : pool)[Math.floor(Math.random() * (candidates.length || pool.length))];
+            chosenCaps.push(picked.id);
+          }
+        }
       }
-    }
 
-    const sig = `${chosenBase.id}:${chosenCaps.join(",")}`;
-    if (sig !== lastRandomSignature) {
-      lastRandomSignature = sig;
-      break;
+      const sig = `${chosenBase.id}:${chosenCaps.join(",")}`;
+      if (sig !== lastRandomSignature) {
+        lastRandomSignature = sig;
+        break;
+      }
     }
   }
 
@@ -960,20 +986,18 @@ function applyRandomPalette() {
   syncStudioUI();
   triggerWaveClick();
   if (studioFeedback) {
-    const tag = state.styleProfile !== "neutro" ? ` ${profile.label}` : " aleatoria";
-    studioFeedback.textContent = `Combinación${tag} (Base ${chosenBase.name}).`;
+    studioFeedback.textContent = `Combinación ${profile.label} (Base ${chosenBase.name}).`;
   }
 }
 
 function resizeSlots(newSlots) {
   const clamped = clamp(newSlots, 2, 10);
-  const currentPreset = PALETTE_PRESETS.find((p) => p.id === state.activePreset) || PALETTE_PRESETS[0];
   while (state.caps.length < clamped) {
     const idx = state.caps.length;
     state.caps.push({
       char: "A",
       symbol: "",
-      color: currentPreset.caps[idx % currentPreset.caps.length],
+      color: nextColorForSlot(idx),
     });
   }
   state.slots = clamped;
@@ -1006,14 +1030,13 @@ wordInput?.addEventListener("input", () => {
   const clean = normalizeWord(wordInput.value);
   const chars = Array.from(clean).slice(0, 10);
   const newSlots = clamp(chars.length || 2, 2, 10);
-  const preset = PALETTE_PRESETS.find((p) => p.id === state.activePreset) || PALETTE_PRESETS[0];
 
   while (state.caps.length < newSlots) {
     const idx = state.caps.length;
     state.caps.push({
       char: "A",
       symbol: "",
-      color: preset.caps[idx % preset.caps.length],
+      color: nextColorForSlot(idx),
     });
   }
 
@@ -1054,14 +1077,13 @@ charInput?.addEventListener("input", () => {
 });
 
 addSymbolEndBtn?.addEventListener("click", () => {
-  const currentPreset = PALETTE_PRESETS.find((p) => p.id === state.activePreset) || PALETTE_PRESETS[0];
   if (state.slots < 10) {
     const idx = state.slots;
     if (!state.caps[idx]) {
       state.caps.push({
         char: "A",
         symbol: "heart",
-        color: currentPreset.caps[idx % currentPreset.caps.length],
+        color: nextColorForSlot(idx),
       });
     } else {
       state.caps[idx].symbol = "heart";
@@ -1078,8 +1100,8 @@ addSymbolEndBtn?.addEventListener("click", () => {
   if (studioFeedback) studioFeedback.textContent = "Símbolo añadido al final. Toca otro icono si quieres cambiarlo.";
 });
 
-randomPaletteBtn?.addEventListener("click", applyRandomPalette);
-btn3dRandom?.addEventListener("click", applyRandomPalette);
+randomPaletteBtn?.addEventListener("click", () => applyRandomPalette());
+btn3dRandom?.addEventListener("click", () => applyRandomPalette());
 
 function setPaintMode(mode) {
   const safeMode = mode === "all" || mode === "base" ? mode : "single";
@@ -1266,10 +1288,11 @@ function applyWordFromIntro(rawText) {
   if (chars.length < 2) return false;
 
   while (state.caps.length < chars.length) {
+    const idx = state.caps.length;
     state.caps.push({
       char: "A",
       symbol: "",
-      color: "fucsia",
+      color: nextColorForSlot(idx),
     });
   }
   chars.forEach((ch, idx) => {
@@ -1313,7 +1336,7 @@ function finishMobileOnboarding({ applyValues = true } = {}) {
       return;
     }
     if (introError) introError.hidden = true;
-    setStyleProfile(state.styleProfile, { randomize: true });
+    setStyleProfile(state.styleProfile, { randomize: true, preferDefault: true });
   }
   if (mobileIntroCard) mobileIntroCard.hidden = true;
   if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
@@ -1485,7 +1508,9 @@ introGenderCards.forEach((card) => {
 
 styleChoicePills.forEach((pill) => {
   pill.addEventListener("click", () => {
-    setStyleProfile(pill.dataset.styleChoice || "neutro", { randomize: true });
+    const nextKey = pill.dataset.styleChoice || "neutro";
+    const isSwitching = nextKey !== state.styleProfile;
+    setStyleProfile(nextKey, { randomize: true, preferDefault: isSwitching });
   });
 });
 

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <script type="importmap">
   {
     "imports": {
@@ -115,24 +115,24 @@
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
                   </span>
                   <strong>Femenino</strong>
-                  <span>Rosa, fucsia, lila</span>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-rosa"></i><i class="gdot gdot-fucsia"></i><i class="gdot gdot-lila"></i></span>
+                  <span>Lavanda, celeste, amarillo</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-lila"></i><i class="gdot gdot-celeste"></i><i class="gdot gdot-mango"></i></span>
                 </button>
                 <button type="button" class="gender-card" data-style-profile="masculino" aria-pressed="false">
                   <span class="gender-icon-wrap gender-icon-masc">
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
                   </span>
                   <strong>Masculino</strong>
-                  <span>Azul, negro, verde</span>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-azul"></i><i class="gdot gdot-negro"></i><i class="gdot gdot-verde"></i></span>
+                  <span>Rojo, azul, verde</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-rojo"></i><i class="gdot gdot-azul"></i><i class="gdot gdot-verde"></i></span>
                 </button>
                 <button type="button" class="gender-card active" data-style-profile="neutro" aria-pressed="true">
                   <span class="gender-icon-wrap gender-icon-neutro">
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
                   </span>
                   <strong>Sin marcar</strong>
-                  <span>Todos los colores</span>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-mango"></i><i class="gdot gdot-verde"></i><i class="gdot gdot-blanco"></i></span>
+                  <span>Blanco y negro</span>
+                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-blanco"></i><i class="gdot gdot-negro"></i></span>
                 </button>
               </div>
             </div>
@@ -182,8 +182,8 @@
             <div class="rainbow-strip" aria-hidden="true"></div>
             <div class="stage-top stage-top-wrap">
               <div class="stage-badges">
-                <span class="stage-pill" id="stage3dSummary">7 teclas · Base Marfil</span>
-                <span class="stage-active-key" id="stageActiveKey">Tecla 1: V · Rosado</span>
+                <span class="stage-pill" id="stage3dSummary">7 teclas · Base Blanco</span>
+                <span class="stage-active-key" id="stageActiveKey">Tecla 1: V · Lila / Lavanda</span>
               </div>
               <div class="stage-cam-pills" role="group" aria-label="Ángulos de cámara">
                 <button type="button" class="cam-pill active" data-cam-view="iso" aria-pressed="true">3D</button>
@@ -364,7 +364,7 @@
                 <div class="paint-mode-switch" role="group" aria-label="Modo de pintado">
                   <button type="button" class="paint-mode-btn active" id="paintModeSingle" data-paint-mode="single" aria-pressed="true">Una tecla</button>
                   <button type="button" class="paint-mode-btn" id="paintModeAll" data-paint-mode="all" aria-pressed="false">Todas</button>
-                  <button type="button" class="paint-mode-btn" id="paintModeBase" data-paint-mode="base" aria-pressed="false">Fondo (base)</button>
+                  <button type="button" class="paint-mode-btn" id="paintModeBase" data-paint-mode="base" aria-pressed="false">Base (cuerpo)</button>
                 </div>
               </div>
               <div id="colorSlotWrap">
@@ -375,17 +375,17 @@
             <div class="studio-block" id="capColorsBlock">
               <div class="keys-head">
                 <span class="micro-label">Color de tecla</span>
-                <span class="color-name-pill" id="activeCapColorName">Rosado intenso</span>
+                <span class="color-name-pill" id="activeCapColorName">Lila / Lavanda</span>
               </div>
               <div class="swatch-grid swatch-grid-compact" id="clickerCapColors" role="group" aria-label="Colores de filamento para teclas"></div>
             </div>
 
             <div class="studio-block" id="baseColorsBlock" hidden>
               <div class="keys-head">
-                <span class="micro-label">Color del fondo (base)</span>
+                <span class="micro-label">Color de la base (cuerpo)</span>
                 <span class="color-name-pill" id="activeBaseColorName">Blanco</span>
               </div>
-              <div class="swatch-grid swatch-grid-compact" id="clickerBaseColors" role="group" aria-label="Colores del fondo"></div>
+              <div class="swatch-grid swatch-grid-compact" id="clickerBaseColors" role="group" aria-label="Colores de la base del clicker"></div>
             </div>
 
             <div class="step-footer-nav step-footer-split">
@@ -577,6 +577,6 @@
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=14"></script>
+  <script type="module" src="clicker.js?v=15"></script>
 </body>
 </html>
