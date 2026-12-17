@@ -1,96 +1,120 @@
-/* Generated brand artwork; kept separate from the interactive 3D studio. */
-.landing-page .brand-hero {
-  background: #f3f0ff url("assets/generated/fondo-logo-relieve.webp") center / cover no-repeat;
+/* Landing narrative: introduction -> creation/catalogue -> ordering.
+   Backgrounds share their boundary color. Artwork belongs to its content block. */
+.landing-page {
+  --surface-order: #f6f3ff;
+  --surface-studio: #f3f0ff;
+  --line-soft: #e2daf4;
+  background: #fff;
 }
 
-.landing-page .brand-hero-copy {
-  position: relative;
-  z-index: 1;
+.landing-page main > section { background-repeat: no-repeat; }
+
+/* Introduction fades into the same white used by category navigation. */
+.landing-page .brand-hero {
+  background: linear-gradient(180deg, #f0eaff 0%, #f8f6ff 65%, #fff 100%);
+  border-bottom: 0;
 }
 
 .landing-page .hero-showcase-card {
-  box-shadow: 0 24px 64px rgb(64 43 119 / 16%);
+  box-shadow: 0 18px 40px rgb(64 43 119 / 10%);
 }
 
-.landing-page .brand-isotipo {
-  object-fit: contain;
+.landing-page .brand-isotipo { object-fit: contain; }
+
+.landing-page .occasion-band {
+  background: #fff;
+  border-bottom: 0;
+  padding-bottom: 2rem;
 }
 
-.landing-page .clicker-promo-section,
-.landing-page #como-pedir {
-  background: #f3f0ff url("assets/generated/patron-vicunia.webp") center / 1152px auto repeat;
+/* The clicker has one contained workspace; its surroundings continue the page. */
+.landing-page .clicker-promo-section {
+  background: #fff;
+  border-bottom: 0;
+  padding-top: 1rem;
+  padding-bottom: 3rem;
 }
 
 .landing-page .clicker-promo-card {
-  background: rgb(255 255 255 / 96%);
+  background: var(--surface-studio);
+  border-color: var(--line-soft);
+  border-radius: 26px;
+  box-shadow: none;
 }
 
 .landing-page .clicker-promo-visual {
   position: relative;
   min-height: 360px;
   overflow: hidden;
-  background: #ebe6fc url("assets/generated/fondo-logo-relieve.webp") 68% center / auto 100% no-repeat;
-  border: 1px solid rgb(185 167 252 / 40%);
-  border-radius: 24px;
+  background: #e6dffe;
+  border: 1px solid #d5cbfa;
+  border-radius: 20px;
   padding: 1rem;
 }
 
-.landing-page .clicker-promo-visual img {
+.landing-page .clicker-promo-visual img,
+.landing-page .clicker-promo-visual video {
   position: relative;
   width: min(260px, 100%);
   height: auto;
   object-fit: contain;
 }
 
+/* A quiet catalogue keeps the actual product photographs in focus. */
 .landing-page #catalogo {
-  background-image: linear-gradient(rgb(255 255 255 / 85%), rgb(255 255 255 / 95%)), url("assets/generated/patron-vicunia.webp");
-  background-size: auto, 1152px auto;
+  background: #fff;
+  padding-top: 2rem;
 }
 
-.landing-page .model-media:has(> img) {
-  aspect-ratio: 4 / 4.2;
-}
+.landing-page .model-media:has(> img) { aspect-ratio: 4 / 4.2; }
+.landing-page .model-media img { object-position: center 44%; }
 
-.landing-page .model-media img {
-  object-position: center 44%;
+/* Process and quote are one continuous ordering area, ending at the footer. */
+.landing-page #como-pedir {
+  background: linear-gradient(180deg, #fff 0, var(--surface-order) 128px);
+  border: 0;
+  padding-bottom: 1.5rem;
 }
 
 .landing-page .step-card {
-  background: rgb(255 255 255 / 96%);
+  background: #fff;
+  border-color: var(--line-soft);
 }
 
+.landing-page .step-visual {
+  height: 168px;
+  align-items: center;
+}
+
+.landing-page .step-visual img {
+  width: 160px;
+  height: 160px;
+  max-height: none;
+  object-fit: contain;
+}
+
+.landing-page .scales-strip { border-color: var(--line-soft); }
+
 .landing-page #cotizar {
-  background: #f3f0ff url("assets/generated/fondo-logo-relieve.webp") center / cover no-repeat;
+  background: var(--surface-order);
+  border: 0;
+  padding-top: 2rem;
 }
 
 .landing-page .quote-form {
-  box-shadow: 0 20px 50px rgb(64 43 119 / 12%);
+  border-color: var(--line-soft);
+  box-shadow: 0 12px 30px rgb(64 43 119 / 7%);
 }
 
 @media (max-width: 680px) {
-  .landing-page .brand-hero,
-  .landing-page #cotizar {
-    background-image: url("assets/generated/fondo-logo-relieve-mobile.webp");
+  .landing-page .clicker-promo-card {
+    border-radius: 20px;
   }
 
-  .landing-page .brand-hero {
-    background-size: auto 640px;
-    background-position: center top;
-    background-repeat: repeat-y;
-  }
+  .landing-page .clicker-promo-visual { min-height: 280px; }
 
-  .landing-page .clicker-promo-section,
-  .landing-page #como-pedir {
-    background-image: url("assets/generated/patron-vicunia-mobile.webp");
-    background-size: 760px auto;
-  }
-
-  .landing-page .clicker-promo-visual {
-    min-height: 280px;
-    background-image: url("assets/generated/fondo-logo-relieve-mobile.webp");
-  }
-
-  .landing-page .clicker-promo-visual img {
+  .landing-page .clicker-promo-visual img,
+  .landing-page .clicker-promo-visual video {
     width: 190px;
   }
 }

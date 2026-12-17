@@ -13,6 +13,15 @@ La promesa es **personalización cuidada y entrega clara**, no que todo sea arte
 - **Frase principal:** «Un detalle tuyo, hecho en Cajamarca».
 - **Tono:** cercano, concreto y orgulloso de Cajamarca. Mostrar el objeto, la personalización y el tiempo de entrega antes de adjetivos como «único» o «premium».
 
+### Mascota oficial (16 de diciembre de 2026)
+
+La mascota oficial es la vicuña **ilustrada 2D**, con lentes morados cuya montura forma una **V**, pañuelo celeste, camiseta clara y delantal lavanda. Mantener las orejas alargadas, el rostro cálido y las proporciones compactas. **Sin copete ni peinado humano.** Esta versión reemplaza a la anterior mascota 3D en los recursos de la web; el logotipo de la marca se conserva.
+
+- Referencia y originales: `mascota-oficial/saludo.png`, `disenando.png`, `validando.png`, `empacando.png` y `entregando.png`.
+- Prompts de las cuatro escenas: `mascota-oficial/prompts.json`; inventario: `mascota-oficial/manifest.json`.
+- Recursos web optimizados: `../landing-nueva/assets/mascota-oficial/`.
+- El saludo animado usa un brazo continuo, sin recortes en el codo. Respetar la preferencia de movimiento reducido y mostrar la ilustración estática cuando corresponda.
+
 ### Colores
 
 Armonía de colores análogos con acentos cálidos (**55% Lavanda / 25% Celeste pastel / 15% Rosa intenso / 5% Amarillo mango**):

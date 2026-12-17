@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=11" />
-  <link rel="stylesheet" href="imagery.css?v=1" />
+  <link rel="stylesheet" href="imagery.css?v=3" />
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#catalogo">Ir al catálogo</a>
@@ -224,13 +224,22 @@
           </div>
 
           <div class="clicker-promo-visual">
+            <video
+              data-mascot-video
+              data-src="assets/mascota-oficial/saludo-continuo.webm"
+              poster="assets/mascota-oficial/saludo-512.webp"
+              width="512"
+              height="768"
+              muted loop playsinline preload="none"
+              aria-label="Mascota oficial de VICUNIA, ilustrada con lentes en V, saludando"
+              hidden
+            ></video>
             <img
-              src="assets/generated/vicunia-saludo-384.webp"
-              srcset="assets/generated/vicunia-saludo-384.webp 384w, assets/generated/vicunia-saludo-768.webp 768w"
-              sizes="(max-width: 680px) 190px, 260px"
-              alt="La Vicuña Creativa invitando al Estudio 3D de Clickers"
-              width="384"
-              height="576"
+              data-mascot-still
+              src="assets/mascota-oficial/saludo-512.webp"
+              alt="Mascota oficial de VICUNIA con lentes en V saludando"
+              width="512"
+              height="768"
               loading="lazy"
             />
           </div>
@@ -270,7 +279,7 @@
         <div class="steps-row" id="stepsRow">
           <article class="step-card reveal-item">
             <div class="step-visual">
-              <img src="assets/vicunia-disenando.png" alt="La Vicuña Creativa diseñando" width="96" height="92" loading="lazy" />
+              <img src="assets/mascota-oficial/disenando-512.webp" alt="Mascota oficial de VICUNIA diseñando en una laptop" width="512" height="512" loading="lazy" decoding="async" />
             </div>
             <span class="step-num">01</span>
             <h3>Eliges o envías tu idea</h3>
@@ -279,7 +288,7 @@
 
           <article class="step-card reveal-item">
             <div class="step-visual">
-              <img src="assets/vicunia-personalizando.png" alt="La Vicuña Creativa personalizando" width="87" height="96" loading="lazy" />
+              <img src="assets/mascota-oficial/validando-512.webp" alt="Mascota oficial de VICUNIA validando los detalles y la fecha del pedido" width="512" height="512" loading="lazy" decoding="async" />
             </div>
             <span class="step-num">02</span>
             <h3>Validamos fecha y detalle</h3>
@@ -288,7 +297,7 @@
 
           <article class="step-card reveal-item">
             <div class="step-visual">
-              <img src="assets/vicunia-empacando.png" alt="La Vicuña Creativa empacando" width="74" height="100" loading="lazy" />
+              <img src="assets/mascota-oficial/empacando-512.webp" alt="Mascota oficial de VICUNIA empacando un regalo" width="512" height="512" loading="lazy" decoding="async" />
             </div>
             <span class="step-num">03</span>
             <h3>Fabricamos y empacamos</h3>
@@ -297,7 +306,7 @@
 
           <article class="step-card reveal-item">
             <div class="step-visual">
-              <img src="assets/vicunia-entregando.png" alt="La Vicuña Creativa entregando" width="91" height="103" loading="lazy" />
+              <img src="assets/mascota-oficial/entregando-512.webp" alt="Mascota oficial de VICUNIA entregando un pedido" width="512" height="512" loading="lazy" decoding="async" />
             </div>
             <span class="step-num">04</span>
             <h3>Entregamos en Cajamarca</h3>
@@ -416,5 +425,6 @@
   </div>
 
   <script type="module" src="landing.js?v=2"></script>
+  <script type="module" src="mascot-motion.js?v=1"></script>
 </body>
 </html>

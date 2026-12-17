@@ -1,0 +1,50 @@
+{
+  "officialSince": "2026-12-16",
+  "style": "Ilustración 2D con lentes morados en V, sin copete",
+  "assets": {
+    "disenando": {
+      "master": "disenando.png",
+      "web": "disenando-512.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "transparent": true
+    },
+    "validando": {
+      "master": "validando.png",
+      "web": "validando-512.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "transparent": true
+    },
+    "empacando": {
+      "master": "empacando.png",
+      "web": "empacando-512.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "transparent": true
+    },
+    "entregando": {
+      "master": "entregando.png",
+      "web": "entregando-512.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "transparent": true
+    },
+    "saludo": {
+      "master": "saludo.png",
+      "web": "saludo-512.webp",
+      "animation": "saludo-continuo.webm",
+      "fps": 60,
+      "duration": 4,
+      "frames": 240
+    }
+  }
+}
