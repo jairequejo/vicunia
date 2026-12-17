@@ -1,3 +1,6 @@
+import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=5";
+import { getSavedName } from "./js/shared-name.js?v=2";
+
 const VICUNIA_WHATSAPP = "51907677175";
 const MODELS_DATA_URL = "data/modelos.json";
 const STORAGE_BASE = "";
@@ -53,15 +56,66 @@ if (navToggle && mainNav) {
   });
 }
 
-/* ---------------- Teclas táctiles de prueba (CSS sin WebGL) ---------------- */
-document.querySelectorAll("#demoKeycaps .demo-key").forEach((key) => {
-  key.addEventListener("click", () => {
-    key.classList.remove("is-pressed");
-    void key.offsetWidth;
-    key.classList.add("is-pressed");
-    window.setTimeout(() => key.classList.remove("is-pressed"), 180);
+/* ---------------- Teclas táctiles de prueba en 1 fila (con caché y estilo) ---------------- */
+const DEMO_STYLE_PALETTES = {
+  femenino: ["lila", "celeste", "amarillo-girasol"],
+  masculino: ["rojo", "azul", "verde"],
+  neutro: ["negro", "blanco"],
+};
+
+function initPromoDemoKeycaps() {
+  const demoEl = document.getElementById("demoKeycaps");
+  if (!demoEl) return;
+
+  const savedRaw = getSavedName();
+  const normalizedSaved = normalizeWord(savedRaw);
+  const word = normalizedSaved.length >= 2 ? normalizedSaved : "VICUNIA";
+  const chars = Array.from(word).slice(0, 10);
+
+  let styleKey = "";
+  try {
+    styleKey = localStorage.getItem("vicunia.styleProfile.v1") || "";
+  } catch {
+    styleKey = "";
+  }
+  const styleKeys = Object.keys(DEMO_STYLE_PALETTES);
+  const chosenStyle = DEMO_STYLE_PALETTES[styleKey]
+    ? styleKey
+    : styleKeys[Math.floor(Math.random() * styleKeys.length)];
+  const palette = DEMO_STYLE_PALETTES[chosenStyle];
+
+  demoEl.style.setProperty("--demo-count", String(chars.length));
+  demoEl.dataset.dense = chars.length >= 8 ? "true" : "false";
+  demoEl.setAttribute("aria-label", `Vista previa interactiva de Clicker ${word}`);
+  demoEl.innerHTML = "";
+
+  chars.forEach((ch, idx) => {
+    const col = capColor(palette[idx % palette.length]);
+    const ink = inkFor(col.hex);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "demo-key";
+    btn.textContent = ch;
+    btn.setAttribute("aria-label", `Tecla ${ch}, color ${col.name}`);
+    btn.style.background = col.hex;
+    btn.style.color = ink;
+    btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.35)" : "none";
+    btn.addEventListener("click", () => {
+      btn.classList.remove("is-pressed");
+      void btn.offsetWidth;
+      btn.classList.add("is-pressed");
+      window.setTimeout(() => btn.classList.remove("is-pressed"), 180);
+    });
+    demoEl.appendChild(btn);
   });
-});
+
+  if (normalizedSaved.length >= 2 && word !== "VICUNIA") {
+    const openBtn = document.getElementById("promoOpenStudioBtn");
+    if (openBtn) openBtn.href = `clicker.html?word=${encodeURIComponent(word)}`;
+  }
+}
+
+initPromoDemoKeycaps();
 
 /* ---------------- Catálogo Curado (modelos.json) ---------------- */
 const galleryGrid = document.getElementById("galleryGrid");
