@@ -1621,6 +1621,87 @@ button, input, select, textarea { font-family: inherit; }
   gap: 0.38rem;
 }
 
+.symbol-accordion {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--blanco);
+  overflow: hidden;
+}
+
+.symbol-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.55rem 0.78rem;
+  background: var(--lavanda-suave);
+  color: var(--texto);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s var(--ease), transform 0.14s var(--ease);
+}
+
+.symbol-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.symbol-accordion-summary:active {
+  transform: scale(0.98);
+}
+
+.symbol-accordion-left,
+.symbol-accordion-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.symbol-accordion-left span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.symbol-accordion-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--acento-texto);
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  padding: 0.14rem 0.52rem;
+  white-space: nowrap;
+}
+
+.symbol-accordion-summary .chevron-icon {
+  color: var(--texto-suave);
+  transition: transform 0.18s var(--ease);
+}
+
+.symbol-accordion[open] .symbol-accordion-summary {
+  border-bottom: 1px solid var(--borde);
+}
+
+.symbol-accordion[open] .symbol-accordion-summary .chevron-icon {
+  transform: rotate(180deg);
+}
+
+.symbol-accordion-body {
+  padding: 0.7rem 0.72rem 0.78rem;
+}
+
+.symbol-accordion-hint {
+  margin: 0 0 0.52rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
 .paint-mode-switch {
   display: inline-flex;
   padding: 0.18rem;
@@ -1763,11 +1844,19 @@ button, input, select, textarea { font-family: inherit; }
   transform: scale(0.97);
 }
 
-/* ---------------- Onboarding móvil, estilo de color y vista dual ---------------- */
-.mobile-intro-wrap,
+/* ---------------- Onboarding inmediato, estilo de color y vista dual ---------------- */
 .mobile-studio-top,
 .mobile-back-bar {
   display: none;
+}
+
+.mobile-intro-wrap {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.clicker-workspace.is-intro-open {
+  display: none !important;
 }
 
 .style-profile-row {
@@ -1839,12 +1928,35 @@ button, input, select, textarea { font-family: inherit; }
   margin-bottom: 1rem;
 }
 
+.intro-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
 .intro-label {
   display: block;
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--texto);
   margin-bottom: 0.45rem;
+}
+
+.intro-label-row .intro-label {
+  margin-bottom: 0;
+}
+
+.intro-cached-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--celeste-tinta);
+  background: var(--celeste-suave);
+  border: 1px solid var(--celeste);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  white-space: nowrap;
 }
 
 .intro-error {
@@ -2122,7 +2234,6 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 @media (min-width: 861px) {
-  .mobile-intro-wrap,
   .mobile-studio-top,
   .mobile-back-bar {
     display: none !important;

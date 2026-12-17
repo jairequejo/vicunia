@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script type="importmap">
   {
     "imports": {
@@ -46,6 +46,7 @@
       <symbol id="i-gender-male" viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></symbol>
       <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
       <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" x2="14" y1="6" y2="6"/><line x1="18" x2="20" y1="6" y2="6"/><circle cx="16" cy="6" r="2"/><line x1="4" x2="8" y1="12" y2="12"/><line x1="12" x2="20" y1="12" y2="12"/><circle cx="10" cy="12" r="2"/><line x1="4" x2="16" y1="18" y2="18"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     </defs>
   </svg>
 
@@ -82,20 +83,23 @@
   <main id="main">
     <!-- ESTUDIO 3D INTERACTIVO: ONBOARDING MÓVIL + VISOR PROTAGONISTA + FLUJO GUIADO EN 3 PASOS -->
     <section class="studio-hero studio-page-hero" id="studio" aria-label="Estudio interactivo de Clicker 3D">
-      <!-- ONBOARDING MÓVIL DIDÁCTICO (<= 860px) -->
+      <!-- ONBOARDING INMEDIATO: NOMBRE + GÉNERO/ESTILO -->
       <div class="container mobile-intro-wrap" id="mobileIntroCard" hidden>
         <div class="mobile-intro-card">
           <div class="rainbow-strip" aria-hidden="true"></div>
           <div class="mobile-intro-body">
             <p class="studio-kicker">
               <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span>GUÍA RÁPIDA · 2 PASOS</span>
+              <span id="introKickerText">GUÍA RÁPIDA · 2 PASOS</span>
             </p>
-            <h2 class="mobile-intro-title">¡Armemos tu Clicker 3D!</h2>
-            <p class="mobile-intro-lead">Dinos el nombre y un estilo para preparar tu primera combinación al instante.</p>
+            <h2 class="mobile-intro-title" id="introTitle">¡Armemos tu Clicker 3D!</h2>
+            <p class="mobile-intro-lead" id="introLead">Escribe el nombre y elige un estilo para preparar tu primera combinación al instante.</p>
 
             <div class="intro-field">
-              <label class="intro-label" for="introNameInput">1. ¿Qué nombre o palabra llevará?</label>
+              <div class="intro-label-row">
+                <label class="intro-label" for="introNameInput">1. ¿Qué nombre o palabra llevará?</label>
+                <span class="intro-cached-pill" id="introCachedPill" hidden>Guardado</span>
+              </div>
               <div class="name-input-wrap">
                 <input id="introNameInput" class="input-preserve-case" type="text" maxlength="10" autocomplete="off" placeholder="Ej. Sofía, Mateo..." />
                 <span class="char-counter" id="introNameCount" aria-live="polite">0/10</span>
@@ -104,7 +108,7 @@
             </div>
 
             <div class="intro-field">
-              <span class="intro-label">2. Elige un estilo para colores aleatorios</span>
+              <span class="intro-label">2. Confirma el estilo para colores aleatorios</span>
               <div class="intro-gender-grid" role="group" aria-label="Estilo de colores aleatorios">
                 <button type="button" class="gender-card" data-style-profile="femenino" aria-pressed="false">
                   <span class="gender-icon-wrap gender-icon-fem">
@@ -134,7 +138,7 @@
             </div>
 
             <button type="button" class="btn btn-primary btn-block" id="introStartBtn">
-              <span>Crear mi Clicker</span>
+              <span id="introStartLabel">Crear mi Clicker</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </button>
             <button type="button" class="intro-skip-btn" id="introSkipBtn">Saltar e ir directo al editor</button>
@@ -303,10 +307,22 @@
             </div>
 
             <div class="studio-block">
-              <div class="keys-head">
-                <span class="micro-label">O pon un símbolo 3D en la tecla seleccionada:</span>
-              </div>
-              <div class="symbol-grid symbol-grid-inline" id="clickerSymbolGrid" role="group" aria-label="Símbolos 3D"></div>
+              <details class="symbol-accordion" id="symbolAccordion">
+                <summary class="symbol-accordion-summary">
+                  <span class="symbol-accordion-left">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                    <span>Símbolo 3D en la tecla</span>
+                  </span>
+                  <span class="symbol-accordion-right">
+                    <span class="symbol-accordion-badge" id="symbolAccordionState">15 íconos</span>
+                    <svg class="icon icon-xs chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                  </span>
+                </summary>
+                <div class="symbol-accordion-body">
+                  <p class="symbol-accordion-hint">Toca un símbolo 3D para la tecla seleccionada (o ABC para letra):</p>
+                  <div class="symbol-grid symbol-grid-inline" id="clickerSymbolGrid" role="group" aria-label="Símbolos 3D"></div>
+                </div>
+              </details>
             </div>
 
             <div class="step-footer-nav">
@@ -532,6 +548,6 @@
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=9"></script>
+  <script type="module" src="clicker.js?v=10"></script>
 </body>
 </html>

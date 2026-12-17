@@ -12,11 +12,10 @@ import {
   normalizeWord,
 } from "./js/clicker/palette.js?v=3";
 import { sound } from "./js/clicker/sound.js";
-import { resolveInitialName, saveClientName, getSavedName } from "./js/shared-name.js?v=2";
+import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
 const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
-const INTRO_SESSION_KEY = "vicunia.mobileIntroDone.v1";
 
 const STYLE_PROFILES = {
   femenino: {
@@ -196,12 +195,12 @@ function buildCaps(word, preset = PALETTE_PRESETS[0]) {
 
 function parseInitialStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const urlWord = normalizeWord(params.get("word") || params.get("name") || "");
-  const existingSaved = getSavedName();
+  const rawUrlWord = params.get("word") || params.get("name") || "";
+  const urlWord = normalizeWord(rawUrlWord);
   const fallbackSaved = normalizeWord(resolveInitialName("VICUNIA"));
   const word = urlWord.length >= 2 ? urlWord : (fallbackSaved.length >= 2 ? fallbackSaved : "VICUNIA");
-  if (urlWord.length >= 2 || !existingSaved) {
-    saveClientName(word);
+  if (urlWord.length >= 2) {
+    saveClientName(rawUrlWord || urlWord);
   }
 
   const presetParam = (params.get("preset") || "").toLowerCase();
@@ -234,7 +233,7 @@ function parseInitialStateFromUrl() {
   });
 
   const hasExplicitDesign = Boolean(
-    params.get("caps") || params.get("preset") || params.get("skipIntro") === "1"
+    params.get("caps") || params.get("skipIntro") === "1"
   );
 
   return {
@@ -280,6 +279,8 @@ const colorSlotStripEl = document.getElementById("colorSlotStrip");
 const step1SlotBadge = document.getElementById("step1SlotBadge");
 const charInput = document.getElementById("clickerCharInput");
 const addSymbolEndBtn = document.getElementById("addSymbolEndBtn");
+const symbolAccordion = document.getElementById("symbolAccordion");
+const symbolAccordionState = document.getElementById("symbolAccordionState");
 const symbolGridEl = document.getElementById("clickerSymbolGrid");
 
 const palettePresetsEl = document.getElementById("palettePresets");
@@ -318,11 +319,16 @@ const mobileWaBtn = document.getElementById("mobileWaBtn");
 
 const studioSection = document.getElementById("studio");
 const mobileIntroCard = document.getElementById("mobileIntroCard");
+const introKickerText = document.getElementById("introKickerText");
+const introTitle = document.getElementById("introTitle");
+const introLead = document.getElementById("introLead");
+const introCachedPill = document.getElementById("introCachedPill");
 const introNameInput = document.getElementById("introNameInput");
 const introNameCount = document.getElementById("introNameCount");
 const introError = document.getElementById("introError");
 const introGenderCards = document.querySelectorAll("[data-style-profile]");
 const introStartBtn = document.getElementById("introStartBtn");
+const introStartLabel = document.getElementById("introStartLabel");
 const introSkipBtn = document.getElementById("introSkipBtn");
 const styleChoicePills = document.querySelectorAll("[data-style-choice]");
 
@@ -588,6 +594,9 @@ function syncStudioUI() {
   if (stageSummary) stageSummary.textContent = `${state.slots} teclas · Base ${base.name}`;
   if (stageActiveKey) stageActiveKey.textContent = `Tecla ${state.selectedSlot + 1}: ${activeVal} · ${activeCapCol.name}`;
   if (step1SlotBadge) step1SlotBadge.textContent = `Tecla ${state.selectedSlot + 1} · ${activeVal}`;
+  if (symbolAccordionState) {
+    symbolAccordionState.textContent = activeCap.symbol ? symbolName(activeCap.symbol) : "15 íconos";
+  }
   if (activeCapColorName) activeCapColorName.textContent = state.paintAll ? `Todas (${activeCapCol.name})` : activeCapCol.name;
   if (activeBaseColorName) activeBaseColorName.textContent = base.name;
 
@@ -1032,6 +1041,7 @@ addSymbolEndBtn?.addEventListener("click", () => {
     state.caps[9].symbol = "heart";
   }
   syncStudioUI();
+  if (symbolAccordion) symbolAccordion.open = true;
   preview3d?.press(state.selectedSlot);
   if (studioFeedback) studioFeedback.textContent = "Símbolo añadido al final. Toca otro icono si quieres cambiarlo.";
 });
@@ -1234,6 +1244,22 @@ function applyWordFromIntro(rawText) {
   return true;
 }
 
+function updateIntroCopy(rawValue, isFromCache = false) {
+  const clean = normalizeWord(rawValue);
+  const count = Array.from(clean).length;
+  if (introNameCount) introNameCount.textContent = `${count}/10`;
+  if (introStartLabel) {
+    if (count >= 2) {
+      const display = String(rawValue || "").trim() || clean;
+      introStartLabel.textContent = isFromCache
+        ? `Confirmar y diseñar «${display}»`
+        : `Crear Clicker «${clean}»`;
+    } else {
+      introStartLabel.textContent = "Crear mi Clicker";
+    }
+  }
+}
+
 function finishMobileOnboarding({ applyValues = true } = {}) {
   if (applyValues && introNameInput) {
     const raw = introNameInput.value.trim();
@@ -1244,46 +1270,49 @@ function finishMobileOnboarding({ applyValues = true } = {}) {
       return;
     }
     if (introError) introError.hidden = true;
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-    } catch {
-      /* sin sessionStorage */
-    }
     setStyleProfile(state.styleProfile, { randomize: true });
-  } else {
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-    } catch {
-      /* sin sessionStorage */
-    }
   }
   if (mobileIntroCard) mobileIntroCard.hidden = true;
   if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
   setMobileView("edit", { animate: false });
   syncStudioUI();
+  window.requestAnimationFrame(() => preview3d?.resize());
 }
 
 function initMobileOnboarding() {
   if (!mobileIntroCard || !clickerWorkspace) return;
-  let introAlreadyDone = false;
-  try {
-    introAlreadyDone = sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
-  } catch {
-    introAlreadyDone = false;
-  }
 
-  const isMobileViewport = window.innerWidth <= 860;
-  if (!isMobileViewport || initial.hasExplicitDesign || introAlreadyDone) {
+  if (initial.hasExplicitDesign) {
     mobileIntroCard.hidden = true;
     clickerWorkspace.classList.remove("is-intro-open");
     return;
   }
 
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = sanitizeClientName(params.get("word") || params.get("name") || "");
   const stored = getSavedName();
-  const initialIntroVal = stored && stored.toUpperCase() !== "VICUNIA" ? stored : "";
-  if (introNameInput) {
-    introNameInput.value = initialIntroVal;
-    if (introNameCount) introNameCount.textContent = `${Array.from(normalizeWord(initialIntroVal)).length}/10`;
+  const candidate = fromUrl && fromUrl.toUpperCase() !== "VICUNIA"
+    ? fromUrl
+    : (stored && stored.toUpperCase() !== "VICUNIA" ? stored : "");
+
+  if (candidate) {
+    if (introNameInput) introNameInput.value = candidate;
+    if (introCachedPill) introCachedPill.hidden = false;
+    if (introKickerText) introKickerText.textContent = "¡HOLA DE NUEVO!";
+    if (introTitle) introTitle.textContent = `¡Hola! Confirmemos el Clicker de ${candidate}`;
+    if (introLead) {
+      introLead.textContent = "Ya tenemos tu nombre guardado (puedes editarlo si quieres). Solo elige un estilo de colores y listo:";
+    }
+    updateIntroCopy(candidate, true);
+  } else {
+    if (introNameInput) introNameInput.value = "";
+    if (introCachedPill) introCachedPill.hidden = true;
+    if (introKickerText) introKickerText.textContent = "GUÍA RÁPIDA · 2 PASOS";
+    if (introTitle) introTitle.textContent = "¡Armemos tu Clicker 3D!";
+    if (introLead) {
+      introLead.textContent = "Escribe el nombre y elige un estilo para preparar tu primera combinación al instante.";
+    }
+    updateIntroCopy("", false);
   }
 
   mobileIntroCard.hidden = false;
@@ -1356,7 +1385,8 @@ function setupMobileSwipe() {
 
 introNameInput?.addEventListener("input", () => {
   const cleanCount = Array.from(normalizeWord(introNameInput.value)).length;
-  if (introNameCount) introNameCount.textContent = `${cleanCount}/10`;
+  updateIntroCopy(introNameInput.value, false);
+  if (introCachedPill && !introNameInput.value.trim()) introCachedPill.hidden = true;
   if (introError && cleanCount >= 2) introError.hidden = true;
 });
 
@@ -1389,11 +1419,8 @@ mobileOpen3dBtn?.addEventListener("click", () => setMobileView("3d"));
 mobileBackEditBtn?.addEventListener("click", () => setMobileView("edit"));
 
 window.addEventListener("resize", () => {
-  if (window.innerWidth > 860) {
-    if (mobileIntroCard) mobileIntroCard.hidden = true;
-    if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
-    preview3d?.resize();
-  } else if (state.mobileView === "3d") {
+  if (clickerWorkspace?.classList.contains("is-intro-open")) return;
+  if (window.innerWidth > 860 || state.mobileView === "3d") {
     preview3d?.resize();
   }
 });
