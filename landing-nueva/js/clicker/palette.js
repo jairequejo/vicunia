@@ -208,7 +208,7 @@ export function capColor(id) {
 export function baseColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
   const resolved = LEGACY_ALIASES[id] || id;
-  return BASE_BY_ID.get(resolved) || BASE_COLORS[0];
+  return BASE_BY_ID.get(resolved) || CAP_BY_ID.get(resolved) || BASE_COLORS[0];
 }
 
 export function isValidColor(id) {

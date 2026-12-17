@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <script type="importmap">
   {
     "imports": {
@@ -364,17 +364,20 @@
             </div>
 
             <div class="studio-block">
-              <div class="keys-head">
-                <span class="micro-label">Tecla seleccionada</span>
+              <div class="keys-head paint-head-stack">
+                <span class="micro-label">¿Qué quieres pintar?</span>
                 <div class="paint-mode-switch" role="group" aria-label="Modo de pintado">
-                  <button type="button" class="paint-mode-btn active" id="paintModeSingle" aria-pressed="true">Solo esta tecla</button>
-                  <button type="button" class="paint-mode-btn" id="paintModeAll" aria-pressed="false">Pintar todas</button>
+                  <button type="button" class="paint-mode-btn active" id="paintModeSingle" data-paint-mode="single" aria-pressed="true">Una tecla</button>
+                  <button type="button" class="paint-mode-btn" id="paintModeAll" data-paint-mode="all" aria-pressed="false">Todas</button>
+                  <button type="button" class="paint-mode-btn" id="paintModeBase" data-paint-mode="base" aria-pressed="false">Fondo (base)</button>
                 </div>
               </div>
-              <div class="keycap-strip" id="colorSlotStrip" role="tablist" aria-label="Elegir tecla para pintar"></div>
+              <div id="colorSlotWrap">
+                <div class="keycap-strip" id="colorSlotStrip" role="tablist" aria-label="Elegir tecla para pintar"></div>
+              </div>
             </div>
 
-            <div class="studio-block">
+            <div class="studio-block" id="capColorsBlock">
               <div class="keys-head">
                 <span class="micro-label">Color de tecla</span>
                 <span class="color-name-pill" id="activeCapColorName">Rosado intenso</span>
@@ -382,12 +385,12 @@
               <div class="swatch-grid swatch-grid-compact" id="clickerCapColors" role="group" aria-label="Colores de filamento para teclas"></div>
             </div>
 
-            <div class="studio-block">
+            <div class="studio-block" id="baseColorsBlock" hidden>
               <div class="keys-head">
-                <span class="micro-label">Color de base (cuerpo)</span>
-                <span class="color-name-pill" id="activeBaseColorName">Marfil</span>
+                <span class="micro-label">Color del fondo (base)</span>
+                <span class="color-name-pill" id="activeBaseColorName">Blanco</span>
               </div>
-              <div class="swatch-grid swatch-grid-compact" id="clickerBaseColors" role="group" aria-label="Colores de base"></div>
+              <div class="swatch-grid swatch-grid-compact" id="clickerBaseColors" role="group" aria-label="Colores del fondo"></div>
             </div>
 
             <div class="step-footer-nav step-footer-split">
@@ -450,8 +453,8 @@
       </div>
     </section>
 
-    <!-- SUGERENCIAS EN VIVO CON EL MISMO NOMBRE -->
-    <section class="studio-suggestions" id="nameSuggestions" aria-label="Otras piezas 3D con tu mismo nombre">
+    <!-- SUGERENCIAS EN VIVO CON EL MISMO NOMBRE (solo tras terminar el clicker en Paso 3) -->
+    <section class="studio-suggestions" id="nameSuggestions" aria-label="Otras piezas 3D con tu mismo nombre" hidden>
       <div class="container">
         <div class="suggest-head">
           <div>
@@ -532,6 +535,13 @@
     </section>
   </main>
 
+  <!-- BOTÓN FLOTANTE MÓVIL PARA CAMBIAR FÁCIL ENTRE EDITAR Y VISTA 3D -->
+  <button type="button" class="mobile-floating-switch is-to-3d" id="mobileFloatingSwitch" hidden aria-label="Cambiar entre editar y vista 3D">
+    <svg class="icon icon-sm" id="mobileFloatingIcon3d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cube"/></svg>
+    <svg class="icon icon-sm" id="mobileFloatingIconEdit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><use href="#i-arrow-left"/></svg>
+    <span id="mobileFloatingSwitchLabel">Ver mi Clicker en 3D</span>
+  </button>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="brand">
@@ -548,6 +558,6 @@
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=10"></script>
+  <script type="module" src="clicker.js?v=11"></script>
 </body>
 </html>

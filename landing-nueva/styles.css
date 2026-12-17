@@ -1702,24 +1702,34 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--texto-suave);
 }
 
+.paint-head-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
 .paint-mode-switch {
-  display: inline-flex;
-  padding: 0.18rem;
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0.2rem;
+  border-radius: 12px;
   background: var(--lavanda-suave);
   border: 1px solid var(--borde);
   gap: 0.2rem;
+  width: 100%;
 }
 
 .paint-mode-btn {
-  min-height: 36px;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
+  min-height: 40px;
+  padding: 0.25rem 0.35rem;
+  border-radius: 9px;
   border: 0;
   background: transparent;
   color: var(--texto-suave);
   font-size: 0.76rem;
   font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color 0.14s var(--ease), color 0.14s var(--ease), transform 0.14s var(--ease);
@@ -2233,9 +2243,14 @@ button, input, select, textarea { font-family: inherit; }
   animation: vicunia-pane-left 220ms var(--ease) both;
 }
 
+.mobile-floating-switch {
+  display: none;
+}
+
 @media (min-width: 861px) {
   .mobile-studio-top,
-  .mobile-back-bar {
+  .mobile-back-bar,
+  .mobile-floating-switch {
     display: none !important;
   }
 }
@@ -2342,6 +2357,41 @@ button, input, select, textarea { font-family: inherit; }
   }
   .clicker-workspace .mobile-back-bar {
     display: block;
+  }
+  .studio-page-hero {
+    padding-bottom: 5.5rem;
+  }
+  .mobile-floating-switch:not([hidden]) {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.6rem 1.25rem;
+    border-radius: 999px;
+    border: 2px solid var(--lavanda);
+    background: var(--texto-noche);
+    color: var(--blanco);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(34, 36, 70, 0.28);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.14s var(--ease);
+  }
+  .mobile-floating-switch.is-to-edit {
+    background: var(--purpura);
+    border-color: var(--blanco);
+  }
+  .mobile-floating-switch:active {
+    transform: translateX(-50%) scale(0.97);
   }
   .clicker-workspace .studio-panel,
   .clicker-workspace .studio-panel button,

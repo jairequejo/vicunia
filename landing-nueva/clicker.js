@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=4";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=5";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -10,7 +10,7 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=3";
+} from "./js/clicker/palette.js?v=4";
 import { sound } from "./js/clicker/sound.js";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
@@ -254,7 +254,7 @@ const state = {
   selectedSlot: 0,
   activePreset: initial.activePreset,
   activeStep: 1,
-  paintAll: false,
+  paintMode: "single",
   camView: "iso",
   qty: "1 – 11 unidades",
   autoRotate: true,
@@ -288,6 +288,10 @@ const randomPaletteBtn = document.getElementById("randomPaletteBtn");
 const btn3dRandom = document.getElementById("btn3dRandom");
 const paintModeSingle = document.getElementById("paintModeSingle");
 const paintModeAll = document.getElementById("paintModeAll");
+const paintModeBase = document.getElementById("paintModeBase");
+const colorSlotWrap = document.getElementById("colorSlotWrap");
+const capColorsBlock = document.getElementById("capColorsBlock");
+const baseColorsBlock = document.getElementById("baseColorsBlock");
 const activeCapColorName = document.getElementById("activeCapColorName");
 const activeBaseColorName = document.getElementById("activeBaseColorName");
 const capColorsEl = document.getElementById("clickerCapColors");
@@ -345,6 +349,11 @@ const mobileMiniTray = document.getElementById("mobileMiniTray");
 const mobileMiniKeys = document.getElementById("mobileMiniKeys");
 const mobileBackToEditBar = document.getElementById("mobileBackToEditBar");
 const mobileBackEditBtn = document.getElementById("mobileBackEditBtn");
+const mobileFloatingSwitch = document.getElementById("mobileFloatingSwitch");
+const mobileFloatingSwitchLabel = document.getElementById("mobileFloatingSwitchLabel");
+const mobileFloatingIcon3d = document.getElementById("mobileFloatingIcon3d");
+const mobileFloatingIconEdit = document.getElementById("mobileFloatingIconEdit");
+const nameSuggestions = document.getElementById("nameSuggestions");
 
 const suggestNameHeading = document.getElementById("suggestNameHeading");
 const suggestLapizCard = document.getElementById("suggestLapizCard");
@@ -570,6 +579,12 @@ function renderOrderSummary() {
   `;
 }
 
+function syncSuggestionsVisibility() {
+  if (!nameSuggestions) return;
+  const introOpen = Boolean(clickerWorkspace?.classList.contains("is-intro-open"));
+  nameSuggestions.hidden = introOpen || state.activeStep !== 3;
+}
+
 function setActiveStep(step) {
   const targetStep = clamp(Number(step) || 1, 1, 3);
   state.activeStep = targetStep;
@@ -581,6 +596,7 @@ function setActiveStep(step) {
   stepPanels.forEach((panel) => {
     panel.hidden = Number(panel.dataset.stepPanel) !== targetStep;
   });
+  syncSuggestionsVisibility();
 }
 
 function syncStudioUI() {
@@ -597,7 +613,9 @@ function syncStudioUI() {
   if (symbolAccordionState) {
     symbolAccordionState.textContent = activeCap.symbol ? symbolName(activeCap.symbol) : "15 íconos";
   }
-  if (activeCapColorName) activeCapColorName.textContent = state.paintAll ? `Todas (${activeCapCol.name})` : activeCapCol.name;
+  if (activeCapColorName) {
+    activeCapColorName.textContent = state.paintMode === "all" ? `Todas (${activeCapCol.name})` : activeCapCol.name;
+  }
   if (activeBaseColorName) activeBaseColorName.textContent = base.name;
 
   if (charInput && document.activeElement !== charInput) {
@@ -687,7 +705,7 @@ function buildStaticPalettes() {
       btn.appendChild(dot);
       btn.addEventListener("click", () => {
         state.activePreset = "";
-        if (state.paintAll) {
+        if (state.paintMode === "all") {
           state.caps.forEach((cap) => {
             cap.color = f.id;
           });
@@ -707,12 +725,12 @@ function buildStaticPalettes() {
 
   if (baseColorsEl) {
     baseColorsEl.innerHTML = "";
-    BASE_COLORS.forEach((b) => {
+    FILAMENTS.forEach((b) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "swatch-btn";
       btn.dataset.base = b.id;
-      btn.setAttribute("aria-label", `Base ${b.name}`);
+      btn.setAttribute("aria-label", `Fondo ${b.name}`);
       btn.title = b.name;
       const dot = document.createElement("span");
       dot.style.background = b.hex;
@@ -721,7 +739,7 @@ function buildStaticPalettes() {
         state.activePreset = "";
         state.baseColor = b.id;
         syncStudioUI();
-        if (studioFeedback) studioFeedback.textContent = `Base cambiada a ${b.name}.`;
+        if (studioFeedback) studioFeedback.textContent = `Fondo (base) cambiado a ${b.name}.`;
       });
       baseColorsEl.appendChild(btn);
     });
@@ -833,6 +851,21 @@ function setStyleProfile(profileKey, { randomize = false } = {}) {
   if (randomize) applyRandomPalette();
 }
 
+function syncMobileFloatingSwitch() {
+  if (!mobileFloatingSwitch) return;
+  const introOpen = Boolean(clickerWorkspace?.classList.contains("is-intro-open"));
+  mobileFloatingSwitch.hidden = introOpen;
+  if (introOpen) return;
+  const is3d = state.mobileView === "3d";
+  mobileFloatingSwitch.classList.toggle("is-to-3d", !is3d);
+  mobileFloatingSwitch.classList.toggle("is-to-edit", is3d);
+  if (mobileFloatingIcon3d) mobileFloatingIcon3d.hidden = is3d;
+  if (mobileFloatingIconEdit) mobileFloatingIconEdit.hidden = !is3d;
+  if (mobileFloatingSwitchLabel) {
+    mobileFloatingSwitchLabel.textContent = is3d ? "Volver a editar" : "Ver mi Clicker en 3D";
+  }
+}
+
 let mobileViewAnimTimer = 0;
 function setMobileView(view, { animate = true } = {}) {
   const nextView = view === "3d" ? "3d" : "edit";
@@ -845,6 +878,7 @@ function setMobileView(view, { animate = true } = {}) {
     tab.classList.toggle("active", on);
     tab.setAttribute("aria-selected", String(on));
   });
+  syncMobileFloatingSwitch();
 
   if (animate) {
     const targetEl = nextView === "3d" ? studioStageColEl : studioPanelEl;
@@ -1049,16 +1083,27 @@ addSymbolEndBtn?.addEventListener("click", () => {
 randomPaletteBtn?.addEventListener("click", applyRandomPalette);
 btn3dRandom?.addEventListener("click", applyRandomPalette);
 
-function setPaintMode(all) {
-  state.paintAll = Boolean(all);
-  paintModeSingle?.classList.toggle("active", !state.paintAll);
-  paintModeSingle?.setAttribute("aria-pressed", String(!state.paintAll));
-  paintModeAll?.classList.toggle("active", state.paintAll);
-  paintModeAll?.setAttribute("aria-pressed", String(state.paintAll));
+function setPaintMode(mode) {
+  const safeMode = mode === "all" || mode === "base" ? mode : "single";
+  state.paintMode = safeMode;
+
+  paintModeSingle?.classList.toggle("active", safeMode === "single");
+  paintModeSingle?.setAttribute("aria-pressed", String(safeMode === "single"));
+  paintModeAll?.classList.toggle("active", safeMode === "all");
+  paintModeAll?.setAttribute("aria-pressed", String(safeMode === "all"));
+  paintModeBase?.classList.toggle("active", safeMode === "base");
+  paintModeBase?.setAttribute("aria-pressed", String(safeMode === "base"));
+
+  const isBase = safeMode === "base";
+  if (colorSlotWrap) colorSlotWrap.hidden = isBase;
+  if (capColorsBlock) capColorsBlock.hidden = isBase;
+  if (baseColorsBlock) baseColorsBlock.hidden = !isBase;
+
   syncStudioUI();
 }
-paintModeSingle?.addEventListener("click", () => setPaintMode(false));
-paintModeAll?.addEventListener("click", () => setPaintMode(true));
+paintModeSingle?.addEventListener("click", () => setPaintMode("single"));
+paintModeAll?.addEventListener("click", () => setPaintMode("all"));
+paintModeBase?.addEventListener("click", () => setPaintMode("base"));
 
 qtyPills.forEach((pill) => {
   pill.addEventListener("click", () => {
@@ -1275,6 +1320,7 @@ function finishMobileOnboarding({ applyValues = true } = {}) {
   if (mobileIntroCard) mobileIntroCard.hidden = true;
   if (clickerWorkspace) clickerWorkspace.classList.remove("is-intro-open");
   setMobileView("edit", { animate: false });
+  syncSuggestionsVisibility();
   syncStudioUI();
   window.requestAnimationFrame(() => preview3d?.resize());
 }
@@ -1285,6 +1331,8 @@ function initMobileOnboarding() {
   if (initial.hasExplicitDesign) {
     mobileIntroCard.hidden = true;
     clickerWorkspace.classList.remove("is-intro-open");
+    syncMobileFloatingSwitch();
+    syncSuggestionsVisibility();
     return;
   }
 
@@ -1317,6 +1365,8 @@ function initMobileOnboarding() {
 
   mobileIntroCard.hidden = false;
   clickerWorkspace.classList.add("is-intro-open");
+  syncMobileFloatingSwitch();
+  syncSuggestionsVisibility();
 }
 
 function setupMobileSwipe() {
@@ -1364,23 +1414,55 @@ function setupMobileSwipe() {
   });
 
   attachHorizontalSwipe(studioPanelEl, {
-    minDistance: 60,
-    ratio: 1.4,
-    onSwipe: (dx) => {
-      if (state.mobileView === "edit" && dx < 0) setMobileView("3d");
+    minDistance: 52,
+    ratio: 1.35,
+    onSwipe: () => {
+      if (state.mobileView === "edit") setMobileView("3d");
     },
   });
 
-  [mobileViewBar, stageTopEl, mobileBackToEditBar].forEach((zone) => {
+  [mobileViewBar, stageTopEl, mobileBackToEditBar, mobileFloatingSwitch].forEach((zone) => {
     attachHorizontalSwipe(zone, {
       minDistance: 42,
       ratio: 1.25,
-      onSwipe: (dx) => {
+      onSwipe: () => {
         if (state.mobileView === "3d") setMobileView("edit");
-        else if (state.mobileView === "edit" && zone === mobileViewBar && dx < 0) setMobileView("3d");
+        else if (state.mobileView === "edit" && (zone === mobileViewBar || zone === mobileFloatingSwitch)) {
+          setMobileView("3d");
+        }
       },
     });
   });
+
+  // Gesto rápido desde el borde izquierdo en Vista 3D para regresar a editar sin estorbar OrbitControls
+  let edgeStartX = 0;
+  let edgeStartY = 0;
+  let edgeTracking = false;
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (window.innerWidth > 860 || state.mobileView !== "3d" || e.touches.length !== 1) return;
+      const x = e.touches[0].clientX;
+      if (x > 38) return;
+      edgeStartX = x;
+      edgeStartY = e.touches[0].clientY;
+      edgeTracking = true;
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      if (!edgeTracking || !e.changedTouches.length) return;
+      edgeTracking = false;
+      const dx = e.changedTouches[0].clientX - edgeStartX;
+      const dy = e.changedTouches[0].clientY - edgeStartY;
+      if (dx >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25 && state.mobileView === "3d") {
+        setMobileView("edit");
+      }
+    },
+    { passive: true }
+  );
 }
 
 introNameInput?.addEventListener("input", () => {
@@ -1417,6 +1499,9 @@ mobileViewTabs.forEach((tab) => {
 });
 mobileOpen3dBtn?.addEventListener("click", () => setMobileView("3d"));
 mobileBackEditBtn?.addEventListener("click", () => setMobileView("edit"));
+mobileFloatingSwitch?.addEventListener("click", () => {
+  setMobileView(state.mobileView === "edit" ? "3d" : "edit");
+});
 
 window.addEventListener("resize", () => {
   if (clickerWorkspace?.classList.contains("is-intro-open")) return;
