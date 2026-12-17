@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jairequejo.github.io/vicunia/sitemap.xml
