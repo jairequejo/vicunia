@@ -20,35 +20,45 @@ const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
 const STYLE_PROFILES = {
   femenino: {
     label: "Femenino",
-    caps: ["lila", "celeste", "amarillo-girasol"],
+    caps: ["lila", "celeste", "amarillo-girasol", "rosa-pastel", "fucsia", "violeta", "turquesa", "crema", "amarillo-limon", "blanco"],
     bases: ["blanco", "negro"],
     combos: [
       { base: "blanco", caps: ["lila", "celeste", "amarillo-girasol"] },
-      { base: "negro", caps: ["lila", "celeste", "amarillo-girasol"] },
-      { base: "blanco", caps: ["celeste", "lila", "amarillo-girasol"] },
-      { base: "negro", caps: ["amarillo-girasol", "lila", "celeste"] },
+      { base: "negro", caps: ["fucsia", "rosa-pastel", "lila"] },
+      { base: "blanco", caps: ["rosa-pastel", "crema", "celeste"] },
+      { base: "negro", caps: ["violeta", "fucsia", "celeste"] },
+      { base: "blanco", caps: ["turquesa", "rosa-pastel", "amarillo-girasol"] },
+      { base: "negro", caps: ["lila", "rosa-pastel", "blanco"] },
+      { base: "blanco", caps: ["fucsia", "lila", "violeta", "rosa-pastel"] },
+      { base: "negro", caps: ["turquesa", "lila", "amarillo-limon"] },
+      { base: "blanco", caps: ["celeste", "turquesa", "blanco", "lila"] },
+      { base: "negro", caps: ["fucsia", "amarillo-girasol", "rosa-pastel", "blanco"] },
     ],
   },
   masculino: {
     label: "Masculino",
-    caps: ["rojo", "azul", "verde"],
+    caps: ["rojo", "azul", "verde", "negro", "blanco", "naranja", "verde-lima", "turquesa", "celeste", "terracota", "crema", "amarillo-girasol"],
     bases: ["blanco", "negro"],
     combos: [
       { base: "blanco", caps: ["rojo", "azul", "verde"] },
       { base: "negro", caps: ["rojo", "azul", "verde"] },
-      { base: "blanco", caps: ["azul", "verde", "rojo"] },
-      { base: "negro", caps: ["verde", "rojo", "azul"] },
+      { base: "negro", caps: ["azul", "celeste", "blanco"] },
+      { base: "blanco", caps: ["negro", "rojo", "blanco"] },
+      { base: "negro", caps: ["verde", "verde-lima", "negro", "blanco"] },
+      { base: "blanco", caps: ["azul", "naranja", "blanco"] },
+      { base: "negro", caps: ["rojo", "naranja", "amarillo-girasol"] },
+      { base: "blanco", caps: ["verde", "terracota", "crema"] },
+      { base: "negro", caps: ["turquesa", "azul", "verde-lima"] },
+      { base: "blanco", caps: ["azul", "rojo", "amarillo-girasol", "verde"] },
     ],
   },
   neutro: {
     label: "Sin marcar",
-    caps: ["negro", "blanco"],
+    caps: null,
     bases: ["blanco", "negro"],
     combos: [
       { base: "blanco", caps: ["negro", "blanco"] },
       { base: "negro", caps: ["blanco", "negro"] },
-      { base: "blanco", caps: ["negro", "negro", "blanco"] },
-      { base: "negro", caps: ["blanco", "blanco", "negro"] },
     ],
   },
 };
@@ -123,7 +133,8 @@ const PALETTE_PRESETS = [
 
 function nextColorForSlot(idx) {
   const profile = STYLE_PROFILES[state?.styleProfile];
-  const pool = profile?.caps?.length ? profile.caps : PALETTE_PRESETS[0].caps;
+  const defaultCaps = profile?.combos?.[0]?.caps;
+  const pool = defaultCaps?.length ? defaultCaps : (profile?.caps?.length ? profile.caps : PALETTE_PRESETS[0].caps);
   return pool[idx % pool.length];
 }
 
@@ -982,12 +993,15 @@ function applyRandomPalette({ preferDefault = false } = {}) {
   const capPoolRaw = profile.caps?.length
     ? FILAMENTS.filter((f) => profile.caps.includes(f.id))
     : FILAMENTS;
-  const allowedBaseIds = profile.bases?.length ? profile.bases : ["blanco", "negro"];
 
   const capPool = capPoolRaw.length ? capPoolRaw : FILAMENTS;
-  const basePool = allowedBaseIds.map((id) => baseColor(id));
+  const nextBaseId = state.baseColor === "blanco" ? "negro" : "blanco";
+  const curatedPool =
+    state.styleProfile === "neutro"
+      ? [...STYLE_PROFILES.femenino.combos, ...STYLE_PROFILES.masculino.combos, ...STYLE_PROFILES.neutro.combos]
+      : profile.combos;
 
-  let chosenBase = basePool[0];
+  let chosenBase = baseColor("blanco");
   let chosenCaps = [];
 
   if (preferDefault && profile.combos.length > 0) {
@@ -996,22 +1010,25 @@ function applyRandomPalette({ preferDefault = false } = {}) {
     chosenCaps = Array.from({ length: state.slots }, (_, idx) => defCombo.caps[idx % defCombo.caps.length]);
     lastRandomSignature = `${chosenBase.id}:${chosenCaps.join(",")}`;
   } else {
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      const useCuratedCombo = profile.combos.length > 0 && Math.random() < 0.5;
+    chosenBase = baseColor(nextBaseId);
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const useCuratedCombo = curatedPool.length > 0 && Math.random() < 0.65;
       if (useCuratedCombo) {
-        const combo = profile.combos[Math.floor(Math.random() * profile.combos.length)];
-        chosenBase = baseColor(combo.base);
-        chosenCaps = Array.from({ length: state.slots }, (_, idx) => combo.caps[idx % combo.caps.length]);
+        const combo = curatedPool[Math.floor(Math.random() * curatedPool.length)];
+        const isMonochromeInvert = nextBaseId === "negro" && combo.caps.length === 2 && combo.caps[0] === "negro" && combo.caps[1] === "blanco";
+        const comboCaps = isMonochromeInvert ? ["blanco", "negro"] : combo.caps;
+        chosenCaps = Array.from({ length: state.slots }, (_, idx) => comboCaps[idx % comboCaps.length]);
       } else {
         const pool = [...capPool].sort(() => Math.random() - 0.5);
-        chosenBase = basePool[Math.floor(Math.random() * basePool.length)];
-        if (Math.random() < 0.5 || pool.length < 2) {
-          chosenCaps = Array.from({ length: state.slots }, (_, idx) => pool[idx % pool.length].id);
+        const subCount = Math.min(pool.length, 2 + Math.floor(Math.random() * 3));
+        const subPool = pool.slice(0, subCount);
+        if (Math.random() < 0.5 || subPool.length < 2) {
+          chosenCaps = Array.from({ length: state.slots }, (_, idx) => subPool[idx % subPool.length].id);
         } else {
           chosenCaps = [];
           for (let i = 0; i < state.slots; i += 1) {
-            const candidates = pool.filter((f) => i === 0 || f.id !== chosenCaps[i - 1]);
-            const picked = (candidates.length ? candidates : pool)[Math.floor(Math.random() * (candidates.length || pool.length))];
+            const candidates = subPool.filter((f) => i === 0 || f.id !== chosenCaps[i - 1]);
+            const picked = (candidates.length ? candidates : subPool)[Math.floor(Math.random() * (candidates.length || subPool.length))];
             chosenCaps.push(picked.id);
           }
         }
