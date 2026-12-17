@@ -21,29 +21,29 @@ const STYLE_PROFILES = {
   femenino: {
     label: "Femenino",
     caps: ["rosa-pastel", "fucsia", "violeta", "blanco", "marmol-blanco", "oro", "mango", "arena", "granate", "plata"],
-    bases: ["blanco", "rosa-pastel", "marmol-blanco", "arena", "oro"],
+    bases: ["blanco", "negro"],
     combos: [
       { base: "blanco", caps: ["rosa-pastel", "fucsia", "blanco", "violeta"] },
-      { base: "marmol-blanco", caps: ["violeta", "rosa-pastel", "blanco", "fucsia"] },
-      { base: "rosa-pastel", caps: ["blanco", "fucsia", "oro", "rosa-pastel"] },
-      { base: "arena", caps: ["granate", "rosa-pastel", "oro", "blanco"] },
+      { base: "blanco", caps: ["violeta", "rosa-pastel", "blanco", "fucsia"] },
+      { base: "negro", caps: ["fucsia", "rosa-pastel", "oro", "blanco"] },
+      { base: "negro", caps: ["granate", "rosa-pastel", "oro", "blanco"] },
     ],
   },
   masculino: {
     label: "Masculino",
     caps: ["azul", "negro", "plata", "verde", "rojo", "granate", "blanco", "marmol-blanco", "marron", "oro", "mango"],
-    bases: ["negro", "plata", "blanco", "marron", "marmol-blanco"],
+    bases: ["negro", "blanco"],
     combos: [
       { base: "negro", caps: ["azul", "plata", "negro", "blanco"] },
-      { base: "plata", caps: ["azul", "negro", "blanco", "mango"] },
-      { base: "negro", caps: ["rojo", "granate", "plata", "negro"] },
-      { base: "marron", caps: ["verde", "arena", "blanco", "oro"] },
+      { base: "blanco", caps: ["azul", "negro", "plata", "mango"] },
+      { base: "negro", caps: ["rojo", "granate", "plata", "blanco"] },
+      { base: "blanco", caps: ["verde", "marron", "blanco", "oro"] },
     ],
   },
   neutro: {
     label: "Sin marcar",
     caps: null,
-    bases: null,
+    bases: ["blanco", "negro"],
     combos: [],
   },
 };
@@ -914,12 +914,10 @@ function applyRandomPalette() {
   const capPoolRaw = profile.caps?.length
     ? FILAMENTS.filter((f) => profile.caps.includes(f.id))
     : FILAMENTS;
-  const basePoolRaw = profile.bases?.length
-    ? BASE_COLORS.filter((b) => profile.bases.includes(b.id))
-    : BASE_COLORS;
+  const allowedBaseIds = profile.bases?.length ? profile.bases : ["blanco", "negro"];
 
   const capPool = capPoolRaw.length ? capPoolRaw : FILAMENTS;
-  const basePool = basePoolRaw.length ? basePoolRaw : BASE_COLORS;
+  const basePool = allowedBaseIds.map((id) => baseColor(id));
 
   let chosenBase = basePool[0];
   let chosenCaps = [];
