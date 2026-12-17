@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MAN } from './geo-manifest.js';
-import { baseColor, capColor, inkFor } from './palette.js?v=5';
+import { baseColor, capColor, inkFor } from './palette.js?v=6';
 
 const GEO_URL = new URL('../../vendor/clicker-geo.bin', import.meta.url).href;
 const PITCH = 20.5;

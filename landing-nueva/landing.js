@@ -1,4 +1,4 @@
-import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=5";
+import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=6";
 import { getSavedName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";

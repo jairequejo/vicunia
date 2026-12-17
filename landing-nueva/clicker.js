@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=6";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=7";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -10,7 +10,7 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=5";
+} from "./js/clicker/palette.js?v=6";
 import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
@@ -37,18 +37,18 @@ const STYLE_PROFILES = {
   },
   masculino: {
     label: "Masculino",
-    caps: ["rojo", "azul", "verde", "negro", "blanco", "naranja", "verde-lima", "turquesa", "celeste", "terracota", "crema", "amarillo-girasol"],
+    caps: ["rojo", "azul", "verde", "negro", "blanco", "naranja", "verde-bosque", "turquesa", "celeste", "terracota", "crema", "amarillo-girasol"],
     bases: ["blanco", "negro"],
     combos: [
       { base: "blanco", caps: ["rojo", "azul", "verde"] },
       { base: "negro", caps: ["rojo", "azul", "verde"] },
       { base: "negro", caps: ["azul", "celeste", "blanco"] },
       { base: "blanco", caps: ["negro", "rojo", "blanco"] },
-      { base: "negro", caps: ["verde", "verde-lima", "negro", "blanco"] },
+      { base: "negro", caps: ["verde", "verde-bosque", "negro", "blanco"] },
       { base: "blanco", caps: ["azul", "naranja", "blanco"] },
       { base: "negro", caps: ["rojo", "naranja", "amarillo-girasol"] },
       { base: "blanco", caps: ["verde", "terracota", "crema"] },
-      { base: "negro", caps: ["turquesa", "azul", "verde-lima"] },
+      { base: "negro", caps: ["turquesa", "azul", "verde-bosque"] },
       { base: "blanco", caps: ["azul", "rojo", "amarillo-girasol", "verde"] },
     ],
   },
@@ -121,7 +121,7 @@ const PALETTE_PRESETS = [
     id: "bosque",
     name: "Tierra & Verde",
     base: "blanco",
-    caps: ["verde", "terracota", "verde-lima", "crema", "blanco"],
+    caps: ["verde", "terracota", "verde-bosque", "crema", "blanco"],
   },
   {
     id: "oscuro",

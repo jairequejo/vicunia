@@ -1515,7 +1515,7 @@ button, input, select, textarea { font-family: inherit; }
   box-shadow: 0 1px 0 rgba(34, 36, 70, 0.20);
 }
 .demo-key-rosa { background: #BC7BE2; color: #FFFDF8; }
-.demo-key-lavanda { background: #7CB7EC; color: #FFFDF8; }
+.demo-key-lavanda { background: #BEE1EB; color: #FFFDF8; }
 .demo-key-celeste { background: #F2C91D; color: #FFFDF8; }
 .demo-key-blanco { background: #F3F0E9; color: #1B1B1A; text-shadow: none; }
 
@@ -2216,7 +2216,7 @@ button, input, select, textarea { font-family: inherit; }
 .gdot-rosa { background: #EEB5C4; }
 .gdot-fucsia { background: #F04692; }
 .gdot-lila { background: #BC7BE2; }
-.gdot-celeste { background: #7CB7EC; }
+.gdot-celeste { background: #BEE1EB; }
 .gdot-rojo { background: #EC4138; }
 .gdot-azul { background: #0E77E8; }
 .gdot-negro { background: #1B1B1A; }

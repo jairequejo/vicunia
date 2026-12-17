@@ -1,4 +1,4 @@
-import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=5';
+import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=6';
 import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
