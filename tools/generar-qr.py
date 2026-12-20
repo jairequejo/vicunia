@@ -5,13 +5,13 @@ Genera los códigos QR de Vicunia para los carteles de tiendas y puestos.
 Uso:
     python3 tools/generar-qr.py [URL_BASE]
 
-Por defecto usa https://vicunia.pe. Cuando la web esté publicada en otro
+Por defecto usa https://vicuniacax.com. Cuando la web esté publicada en otro
 dominio, pasa la URL base como argumento y vuelve a ejecutar el script:
 
-    python3 tools/generar-qr.py https://tudominio.pe
+    python3 tools/generar-qr.py https://tudominio.com
 
 Requisitos: pip install qrcode pillow
-Salida: web/img/qr-<linea>.png
+Salida: landing-nueva/assets/qr/qr-<linea>.png
 """
 import os
 import sys
@@ -19,24 +19,29 @@ import sys
 import qrcode
 from qrcode.constants import ERROR_CORRECT_M
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://vicunia.pe").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://vicuniacax.com").rstrip("/")
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DESTINO = os.path.join(RAIZ, "web", "img")
+DESTINO = os.path.join(RAIZ, "landing-nueva", "assets", "qr")
 
-# línea -> texto del cartel y ruta de la ficha
+# línea -> texto del cartel y ruta viva en landing-nueva/
 CARTELES = {
-    "clicker": ("Diseña tu propio clicker", "producto.html?tipo=clicker"),
-    "lapiz": ("Tu lápiz con nombre", "producto.html?tipo=lapiz"),
-    "dummy": ("Pide tu propio dummy", "producto.html?tipo=dummy"),
-    "figuras": ("Tu foto en figura 3D", "producto.html?tipo=figuras"),
-    "catalogo": ("Ver el catálogo completo", "catalogo.html"),
+    "portada": ("Conoce VICUNIA Cajamarca", ""),
+    "clicker": ("Diseña tu propio Clicker 3D", "clicker"),
+    "personalizar": ("Estudio de Nombres 3D (lápiz, llavero y esfera)", "personalizar"),
+    "catalogo": ("Ver el catálogo completo", "#catalogo"),
+    "empresas": ("Lotes y merchandising para empresas", "#empresas"),
 }
 
 
 def main() -> None:
     os.makedirs(DESTINO, exist_ok=True)
     for linea, (_, ruta) in CARTELES.items():
-        url = f"{BASE}/{ruta}"
+        if not ruta:
+            url = f"{BASE}/"
+        elif ruta.startswith("#"):
+            url = f"{BASE}/{ruta}"
+        else:
+            url = f"{BASE}/{ruta}"
         qr = qrcode.QRCode(
             version=None,
             error_correction=ERROR_CORRECT_M,

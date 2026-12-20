@@ -2,9 +2,15 @@
 
 ## Idea central
 
-**Un detalle tuyo, hecho en Cajamarca.** Vicunia convierte una idea, un nombre o un recuerdo en un regalo personalizado. La impresión 3D es el medio principal; el tejido y otros acabados son opciones cuando aportan valor al producto.
+**Un detalle tuyo, hecho en Cajamarca.** Vicunia convierte una idea, un nombre o un recuerdo en un regalo u objeto personalizado para **personas y empresas**. La impresión 3D es el medio principal; el crochet, las flores y otros acabados se suman cuando aportan valor al producto (reservar «hecho a mano» solo a piezas con trabajo manual real como crochet o pintado a mano).
 
-La promesa es **personalización cuidada y entrega clara**, no que todo sea artesanal ni que cada artículo represente una tradición cajamarquina. No usar «hecho a mano» en piezas solo impresas.
+La promesa es **personalización cuidada y entrega clara**, no que todo sea artesanal ni que cada artículo represente una tradición cajamarquina. No usar «hecho a mano» en piezas solo impresas en 3D.
+
+- **Web oficial:** https://vicuniacax.com/
+- **WhatsApp oficial:** `+51 907 677 175` (https://wa.me/51907677175)
+- **Redes:** Instagram / TikTok `@vicuniacax` · Facebook oficial
+- **Alcance:** Personas (B2C: regalos, figuras, crochet, flores, clickers, lápices/nombres, recuerdos) y Empresas (lotes B2B 20–100+ u: llaveros con logo, merchandising, señalética decorativa sin NFC/QR, displays). Línea en exploración: imanes turísticos de Cajamarca para Carnaval.
+- **Frontera estricta:** **VICUNIA != LA FORJA** (objetos personalizados/decorativos → VICUNIA; soluciones tecnológicas/funcionales NFC/QR/software/repuestos técnicos → LA FORJA).
 
 ## Identidad visual
 
@@ -30,18 +36,22 @@ Armonía de colores análogos con acentos cálidos (**55% Lavanda / 25% Celeste 
 |---|---|---|---|
 | Principal (55%) | Lavanda | `#B9A7FC` | Fondos y empaques (tintes claros web `#F3F0FF`, `#E6DFFE`) |
 | Secundario (25%) | Celeste pastel | `#C0E4FF` | Elementos secundarios, etiquetas técnicas (`#1B65A3` texto) |
-| Acento principal (15%) | Rosa intenso | `#F0357E` | Botones CTA (`#FFFFFF` negrita), promociones y badges «Personalizado» |
-| Acento secundario (5%) | Amarillo mango | `#FFC24D` | Estrellitas, destellos, avisos y resaltado sobre oscuro |
+| Acento principal (15%) | Rosa intenso | `#F0357E` | Bordes, iconos, promociones y badges «Personalizado» |
+| CTA / Botones AA | Rosa CTA | `#D42068` | Botones con texto `#FFFFFF` negrita (contraste `4.99:1` WCAG 2.2 AA) |
+| CTA Hover AA | Rosa profundo | `#C21F63` | Hover de botones y enlaces de acento (`5.86:1` sobre `#FFFFFF`) |
+| Tinta de acento | Rosa tinta | `#9E144E` | Texto oscuro de énfasis en badges/acciones secundarias |
+| Acento secundario (5%) | Amarillo mango | `#FFC24D` | Estrellitas, destellos, avisos y resaltado sobre oscuro (suave `#FFF4D6`) |
 | Texto principal | Morado oscuro | `#222446` | Lectura principal sobre lavanda y celeste |
 | Fondo oscuro / cápsulas | Morado noche | `#1A1C33` | Cierre, footer y subtítulos de alto contraste en video |
 | Texto secundario | Morado apagado | `#4F4B73` | Subtítulos y descripciones |
+| Borde / Ok | Lavanda borde / Menta ok | `#D5CBFA` / `#2EC4A6` | Divisores y estados activos |
 
-Regla de uso: el rosa y el amarillo destacan sin competir entre sí. Nunca usar texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directamente sobre lavanda (`#B9A7FC`), ni usar rosado intenso como fondo de sección grande.
+Regla de uso: el rosa y el amarillo destacan sin competir entre sí. Nunca usar texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directamente sobre lavanda (`#B9A7FC`), ni amarillo sobre tintes claros `#F3F0FF`/`#E6DFFE`, ni usar rosado intenso (`#F0357E`/`#D42068`) como fondo de sección grande.
 
-### Tipografía
+### Tipografía por canal
 
-- Titulares: **Georgia Bold** (alternativa gratuita: Libre Baskerville Bold).
-- Texto y precios: **Arial** o **Inter**.
+- **Web y digital (`landing-nueva/`):** **`Bricolage Grotesque`** (titulares) + **`DM Sans`** (cuerpo, precios y botones).
+- **Material impreso, editorial y alternativa:** **Georgia Bold** / **Fredoka** (titulares) + **Inter** / **Arial** (cuerpo y precios).
 - En piezas pequeñas, priorizar letras legibles; evitar cursivas decorativas.
 
 ## Uso inmediato

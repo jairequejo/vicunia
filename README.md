@@ -1,7 +1,11 @@
 # Vicunia 🦙
 
 **Un detalle tuyo, hecho en Cajamarca.**
-Regalos personalizados con impresión 3D: figuras a partir de una foto, clickers de nombres y lápices con el nombre en relieve.
+Regalos y objetos personalizados para **personas y empresas** en Cajamarca: impresión 3D (figuras desde foto, clickers mecánicos de nombre, lápices/llaveros/esferas con nombre, recuerdos y lotes corporativos), crochet, flores y otros acabados a pedido.
+
+- **Web oficial:** <https://vicuniacax.com/>
+- **Producción activa:** `landing-nueva/` (desplegada por GitHub Pages vía `.github/workflows/deploy-pages.yml`).
+- **Versión anterior (archivo):** `web/` (se conserva solo como referencia histórica).
 
 Este repositorio contiene la marca, la web pública y las herramientas de producción. No hay backend: todo lo que ve el cliente es estático y los pedidos llegan por WhatsApp.
 
@@ -15,81 +19,47 @@ La web usa módulos ES, `fetch` y `DecompressionStream`, así que **necesita un 
 node server.js
 ```
 
-- Web pública (Vicunia): <http://localhost:8080/web/>
+- Web en producción (`landing-nueva/`): <http://localhost:8080/landing-nueva/>
+- Versión anterior (`web/`): <http://localhost:8080/web/>
 - Presentación de marca: <http://localhost:8080/identidad-vicunia/brand_presentation.html>
 
 ---
 
 ## 📂 Cómo está ordenado el proyecto
 
-```
+```text
 vicunia/
-├── web/                       Web pública de Vicunia (lo que ve el cliente)
-│   ├── index.html             Landing: foto a 3D, clicker, lápiz, cómo funciona, galería, FAQ
-│   ├── catalogo.html          Catálogo de líneas con filtros (la tarjeta es el botón)
-│   ├── producto.html          Ficha de cada línea (destino de los QR) con el armador
-│   ├── poster.html            Carteles con QR listos para imprimir
-│   ├── styles.css             Tokens de color, componentes y responsive
-│   ├── js/
-│   │   ├── config.js          WhatsApp y redes oficiales
-│   │   ├── dom.js             Helpers de DOM compartidos ($, $$, setText…)
-│   │   ├── site.js            Tema, menú, año y enlaces de WhatsApp (común a todas)
-│   │   ├── seo.js             Título, Open Graph, Twitter, canónico y datos estructurados
-│   │   ├── palette.js         Filamentos, colores base, formas y teclas
-│   │   ├── catalogo-data.js   Datos de cada línea: textos, siluetas y colores
-│   │   ├── catalogo.js        Filtros del catálogo
-│   │   ├── producto.js        Ficha de producto: SEO, armador y recomendados
-│   │   ├── main.js            Portada: arranca sus cuatro piezas
-│   │   ├── muestras.js        Muestras de color compartidas (portada y ficha)
-│   │   ├── portada/           Los editores de la portada, cada uno aparte
-│   │   │   ├── clicker.js       Clicker: estado, teclas, colores y visor 3D
-│   │   │   ├── lapiz.js         Lápiz: nombre, colores, medidas y STL
-│   │   │   ├── foto.js          Formulario de la foto y pedido por WhatsApp
-│   │   │   ├── galeria.js       Galería de trabajos
-│   │   │   └── comun.js         Aviso, sonido de clic y descargas
-│   │   ├── armador/           El personalizador de la ficha, en piezas
-│   │   │   ├── index.js         Une diseñador + entrega + resumen y expone la API
-│   │   │   ├── esquema.js       Esqueleto HTML del armador
-│   │   │   ├── entrega.js       Recoger o envío, cantidad, notas y nombre del cliente
-│   │   │   └── mensaje.js       Resumen en vivo y borrador de WhatsApp
-│   │   ├── disenadores/       Un diseñador por tipo de línea
-│   │   │   ├── carga.js         Carga bajo demanda (JSCAD y three solo si hacen falta)
-│   │   │   ├── clicker.js       Clicker con la malla real de producción
-│   │   │   ├── lapiz.js         Nombre para lápiz con el motor real de letras
-│   │   │   └── plano.js         Siluetas de las líneas por encargo
-│   │   ├── clicker3d.js       Visor del clicker sobre la malla real de producción
-│   │   ├── geo-manifest.js    Índices de la malla del clicker
-│   │   ├── pencil.js          Vista 3D del lápiz (Three.js)
-│   │   └── pencil-geo.js      Generador real de nombres (motor JSCAD)
-│   ├── vendor/                Three.js, addons, JSCAD y la malla comprimida del clicker
-│   └── img/                   Fotos reales de producto, logo y códigos QR
+├── landing-nueva/             Web pública ACTIVA (desplegada en vicuniacax.com)
+│   ├── index.html             Portada: personas y empresas, catálogo, FAQ, OG/JSON-LD
+│   ├── clicker.html           Estudio Clicker 3D (2 a 10 teclas, 17 filamentos, sonido)
+│   ├── personalizar.html      Estudio de Nombres 3D (lápiz, llavero sombra, esfera; PNG)
+│   ├── 404.html               Redirección limpia de rutas anteriores
+│   ├── styles.css             Tokens oficiales 2026-12-16 + WCAG 2.2 AA en CTAs
+│   ├── imagery.css            Estilos visuales y fondos
+│   ├── robots.txt / sitemap.xml  SEO apuntando a https://vicuniacax.com/
+│   ├── js/                    Motores 3D (clicker3d, studio3d, palette, sound)
+│   ├── assets/                Fotos reales, logo limpio, mascota oficial 2D y OG
+│   └── vendor/                Three.js, addons, JSCAD y malla comprimida del clicker
 │
-├── identidad-vicunia/         Identidad, comunicación y manual visual
-│   ├── README.md              Paleta, tono, promesa y reglas de uso del logo
+├── web/                       Versión ANTERIOR (archivo de referencia, no desplegada)
+│
+├── identidad-vicunia/         Identidad, comunicación, mascota 2D y manual visual
+│   ├── README.md              Paleta oficial 2026-12-16, tipografía, logo y mascota 2D
+│   ├── mascota-oficial/       Originales PNG + manifest/prompts de la mascota 2D
 │   ├── brand_presentation.html Presentación interactiva de la marca
 │   ├── muestra.html           Muestra visual de la identidad
 │   ├── tarjeta-producto.svg   Plantilla de tarjeta para el empaque
 │   ├── logo-redes-vicunia.png Logo a color para redes y avisos
 │   ├── vicunia.svg            Logo histórico / vectorial
-│   ├── colores-*.png          Gráficos de paletas disponibles
-│   └── video/                 Proyecto de reels (Remotion). Los renders no se versionan
+│   └── video/                 Proyecto de reels (Remotion motion-v5). Renders ignorados
 │
 ├── tools/                     Herramientas de producción y marketing
-│   ├── generar-qr.py          Genera los códigos QR de los carteles
-│   ├── marketing/             Creatividades y redes sociales
-│   │   ├── banners_ideas_vicunia.py   Banners de campaña (SVG + PNG)
-│   │   └── generate_og.py             Generador de imágenes Open Graph
+│   ├── generar-qr.py          Genera los códigos QR hacia https://vicuniacax.com
+│   ├── marketing/             Banners y generador Open Graph
 │   └── dummy13/               Instructivos, carátulas y guías de Dummy 13
-│       ├── dummy13_caratula_a4.py     Carátula A4 con división horizontal
-│       ├── dummy13_caratula_libro.py  Carátula libro (2 páginas A5)
-│       ├── imprimir_dummys_a3.py      Pliegos A3 de instrucciones
-│       ├── adaptar_dummys_a4.py       Adaptación de PDFs a A4
-│       └── whatsapp_dummys*.py        Guías de armado para WhatsApp
 │
 ├── docs/                      Documentación de apoyo y arquitectura
-│   ├── estructura-web.md      Mapa de módulos y flujo de la web pública
-│   └── catalogo-y-qr.md       Recorrido comercial y destinos de QR
-│
+├── operacion/                 Catálogo de 6 familias, precios, muestras y plan 30-60-90
 └── server.js                  Servidor estático local en el puerto 8080
 ```
 
@@ -97,54 +67,54 @@ Los scripts de producción escriben en `output/` y `tmp/`; esas carpetas y los r
 
 ---
 
-## 🎨 Paleta
+## 🎨 Paleta oficial (2026-12-16)
 
-Proporción 60 · 25 · 10 · 5: el lienzo manda, el índigo sostiene la lectura, el violeta cierra la venta y los acentos viven en detalles.
+Proporción **55 · 25 · 15 · 5**: Lavanda (`#B9A7FC`), Celeste pastel (`#C0E4FF`), Rosa intenso (`#F0357E`) y Amarillo mango (`#FFC24D`) con textos en morado oscuro (`#222446` / `#1A1C33`).
 
-| Rol | Color | Hex |
-|---|---|---|
-| Fondo principal | Lavanda | `#E9EDFC` |
-| Fondo secundario | Rosa nube | `#F6E4F1` |
-| Texto y estructura | Índigo tinta | `#222446` |
-| Acción y botones | Violeta | `#5A4FE0` |
-| Badges «Personalizado» | Rosado intenso | `#F0357E` |
-| Reseñas y avisos | Amarillo | `#FFC24D` |
-| Etiquetas técnicas | Celeste glaciar | `#C0E4FF` |
+| Rol y proporción | Color | Hex | Uso principal |
+|---|---|---|---|
+| Principal (55%) | Lavanda | `#B9A7FC` | Fondos y empaques (tintes web `#F3F0FF`, `#E6DFFE`, borde `#D5CBFA`) |
+| Secundario (25%) | Celeste pastel | `#C0E4FF` | Elementos secundarios, etiquetas técnicas (`#1B65A3` tinta, suave `#EBF6FF`) |
+| Acento principal (15%) | Rosa intenso | `#F0357E` | Bordes, iconos y badges «Personalizado» |
+| Botones CTA (WCAG AA) | Rosa CTA / Hover | `#D42068` / `#C21F63` | Botones con texto `#FFFFFF` (`4.99:1` / `5.86:1` WCAG 2.2 AA) |
+| Acento secundario (5%) | Amarillo mango | `#FFC24D` | Destellos, avisos y resaltados sobre oscuro (suave `#FFF4D6`) |
+| Texto principal | Morado oscuro | `#222446` | Lectura principal sobre lavanda y celeste |
+| Fondo oscuro / cápsulas | Morado noche | `#1A1C33` | Cierre, footer y subtítulos de alto contraste en video |
+| Texto secundario | Morado apagado | `#4F4B73` | Subtítulos y descripciones |
 
-Reglas rápidas: nunca texto amarillo sobre lavanda, nunca rosado como fondo de sección completa, y el celeste se usa solo para datos técnicos (medidas, envíos, estados). El modo oscuro usa una base ciruela con los mismos acentos.
+**Reglas rápidas:** nunca texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directo sobre lavanda (`#B9A7FC`); nunca amarillo sobre tintes claros (`#F3F0FF`/`#E6DFFE`); nunca rosa (`#F0357E`/`#D42068`) como fondo de sección grande; no decir «hecho a mano» en piezas solo impresas en 3D (reservarlo a crochet o pintado a mano).
+
+**Tipografía:** web/digital usa `Bricolage Grotesque` (titulares) + `DM Sans` (cuerpo); material impreso/editorial usa `Georgia Bold` / `Fredoka` (titulares) + `Inter` / `Arial` (cuerpo).
 
 ---
 
 ## 📱 Contacto oficial
 
-- WhatsApp de pedidos: [+51 907 677 175](https://wa.me/51907677175)
-- Instagram: [@vicuniacax](https://www.instagram.com/vicuniacax)
-- TikTok: [@vicuniacax](https://www.tiktok.com/@vicuniacax)
-- Facebook: [Vicunia](https://www.facebook.com/profile.php?id=61590919520057)
-
-Los enlaces viven en `web/js/config.js`; si cambian, se edita solo ese archivo.
-
----
-
-## 📦 Productos
-
-1. **Figura 3D desde una foto** — el cliente envía la foto por WhatsApp (perro, persona, pareja) y se convierte en figura impresa.
-2. **Clicker de nombre** — visor 3D con la malla real, 1 a 9 teclas, 17 filamentos y 15 formas de tecla. Incluye argolla metálica estándar.
-3. **Lápiz con nombre** — hasta 24 caracteres, una o dos caras de color, medidas ajustables y descarga de STL.
-
-El catálogo amplía estas líneas con ideas por encargo: dummy con colores de esqueleto y carcasa, Navidad con nombre, recuerdos para eventos y siluetas de Cajamarca. Cada tarjeta del catálogo es un botón: al tocarla se abre la ficha de esa línea, que usa la misma lógica del clicker y del lápiz —nombre, diseño o silueta, color del esqueleto y de la carcasa, tamaño, cantidad y si se recoge en Cajamarca o se envía— y deja el pedido escrito en WhatsApp. El clicker y el lápiz de la ficha usan el visor 3D real (malla de producción y motor de letras). No hay pedido automatizado ni precios publicados.
-
-No se publican precios en la web: se confirman por WhatsApp según tamaño, colores y plazo.
+- **Web:** <https://vicuniacax.com/>
+- **WhatsApp de pedidos:** [+51 907 677 175](https://wa.me/51907677175)
+- **Instagram:** [@vicuniacax](https://www.instagram.com/vicuniacax)
+- **TikTok:** [@vicuniacax](https://www.tiktok.com/@vicuniacax)
+- **Facebook:** [Vicunia](https://www.facebook.com/profile.php?id=61590919520057)
 
 ---
 
-## 📎 Carteles con QR para tiendas y puestos
+## 📦 Productos y líneas
 
-`web/poster.html` trae los carteles listos para imprimir (clicker, lápiz, dummy, figura desde foto y catálogo), cada uno con su código QR. Los QR se generan con:
+1. **Personas (B2C):** regalos personalizados (impresión 3D, crochet, flores), figuras desde foto, clickers mecánicos de nombre (`2–10` teclas, `17` filamentos reales), estudio de nombres (`16` caracteres para lápiz, llavero sombra y esfera, con descarga PNG) y recuerdos de eventos.
+2. **Empresas (lotes B2B 20–100+ u):** llaveros con logo, merchandising, señalética decorativa (sin NFC/QR) y displays de mostrador.
+3. **En exploración:** imanes turísticos de Cajamarca para Carnaval.
+
+**Frontera estricta:** **VICUNIA != LA FORJA** (objetos personalizados/decorativos → VICUNIA; soluciones tecnológicas/funcionales NFC/QR/software/repuestos técnicos → LA FORJA).
+
+---
+
+## 📎 Códigos QR para tiendas y ferias
+
+Genera los códigos QR apuntando a las rutas vivas de `landing-nueva/` en `https://vicuniacax.com/`:
 
 ```bash
 pip install qrcode pillow
-python3 tools/generar-qr.py https://vicunia.pe
+python3 tools/generar-qr.py https://vicuniacax.com
 ```
 
-Si la web cambia de dominio, vuelve a correr el script con la URL nueva y vuelve a imprimir los carteles: un QR con una URL provisional lleva a nadie a ningún lado.
+Salida: `landing-nueva/assets/qr/qr-<linea>.png` (`portada`, `clicker`, `personalizar`, `catalogo`, `empresas`).

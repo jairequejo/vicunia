@@ -3,6 +3,9 @@
      15% Rosa intenso (#F0357E), 5% Amarillo mango (#FFC24D) + Morado oscuro */
   --purpura: #F0357E;
   --purpura-hover: #D42068;
+  --cta-bg: #D42068;
+  --cta-hover: #C21F63;
+  --purpura-tinta: #9E144E;
   --acento-texto: #C21F63;
   --violeta: #F0357E;
   --lavanda: #B9A7FC;
@@ -70,7 +73,7 @@ button, input, select, textarea { font-family: inherit; }
   top: -100px;
   left: 1rem;
   z-index: 100;
-  background: var(--purpura);
+  background: var(--cta-bg);
   color: var(--blanco);
   font-weight: 700;
   padding: 0.65rem 1rem;
@@ -182,8 +185,8 @@ button, input, select, textarea { font-family: inherit; }
 .btn:active { transform: scale(0.97); }
 .btn-sm { min-height: 44px; padding: 0.52rem 1.05rem; font-size: 0.86rem; }
 .btn-block { width: 100%; }
-.btn-primary { background: var(--purpura); color: var(--blanco); }
-.btn-primary:hover { background: var(--purpura-hover); }
+.btn-primary { background: var(--cta-bg); color: var(--blanco); }
+.btn-primary:hover { background: var(--cta-hover); }
 
 /* BANDA 1: HERO PRODUCT-FIRST = ESTUDIO 3D DE CLICKER */
 .studio-hero {
@@ -338,8 +341,8 @@ button, input, select, textarea { font-family: inherit; }
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .btn-random:hover {
-  background: var(--purpura);
-  border-color: var(--purpura);
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
   color: var(--blanco);
 }
 
@@ -522,7 +525,7 @@ button, input, select, textarea { font-family: inherit; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.btn-apply-all:hover { background: var(--purpura); color: var(--blanco); }
+.btn-apply-all:hover { background: var(--cta-bg); color: var(--blanco); }
 
 .swatch-grid {
   display: flex;
@@ -802,11 +805,11 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--acento-texto);
 }
 .dock-btn-primary {
-  background: var(--purpura);
-  border-color: var(--purpura);
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
   color: var(--blanco);
 }
-.dock-btn-primary:hover { background: var(--purpura-hover); }
+.dock-btn-primary:hover { background: var(--cta-hover); }
 
 .stage-tip {
   margin: 0;
@@ -860,7 +863,7 @@ button, input, select, textarea { font-family: inherit; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.filter-btn.active { background: var(--purpura); border-color: var(--purpura); color: var(--blanco); }
+.filter-btn.active { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--blanco); }
 
 .gallery-grid {
   display: grid;
@@ -961,7 +964,7 @@ button, input, select, textarea { font-family: inherit; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.model-btn:hover { background: var(--purpura); color: var(--blanco); }
+.model-btn:hover { background: var(--cta-bg); color: var(--blanco); }
 
 /* 4 Pasos + Escalas */
 .section-head-compact { margin-bottom: 1.75rem; }
@@ -1426,7 +1429,7 @@ button, input, select, textarea { font-family: inherit; }
   position: absolute;
   top: -0.55rem;
   right: 0.75rem;
-  background: var(--purpura);
+  background: var(--cta-bg);
   color: var(--blanco);
   font-size: 0.75rem;
   font-weight: 700;
@@ -1728,7 +1731,7 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--texto);
 }
 .step-tab.active .step-badge {
-  background: var(--purpura);
+  background: var(--cta-bg);
   color: var(--blanco);
 }
 

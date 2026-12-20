@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jairequejo.github.io/vicunia/sitemap.xml
+Sitemap: https://vicuniacax.com/sitemap.xml
