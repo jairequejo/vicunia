@@ -4,12 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estudio de Nombres 3D — Lápiz, Llavero Sombra y Bola de Nieve | VICUNIA</title>
-  <meta name="description" content="Diseña en 3D tu nombre para lápiz escolar, llavero personalizado con contorno sombra o bola de nieve navideña en VICUNIA Cajamarca." />
+  <meta name="description" content="Diseña nombres 3D personalizados en Cajamarca para lápiz escolar, llaveros souvenir de cumpleaños o bautizo y bolas de nieve. Pídelo por WhatsApp sin archivo STL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#B9A7FC" />
   <link rel="canonical" href="https://vicuniacax.com/personalizar" />
   <link rel="icon" href="assets/generated/vicunia-icon-limpio-64.png" type="image/png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/og/apple-touch-icon.png" />
+
+  <script>
+    (function () {
+      if (location.protocol === 'file:') return;
+      var p = location.pathname;
+      var clean = p.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      if (clean !== p) {
+        history.replaceState(null, '', clean + location.search + location.hash);
+      }
+    })();
+  </script>
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website" />
@@ -53,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <script type="importmap">
   {
     "imports": {
@@ -97,7 +108,7 @@
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
           <span>Volver a la tienda</span>
         </a>
-        <a href="clicker.html" id="navBackClicker">Estudio Clicker 3D</a>
+        <a href="clicker" id="navBackClicker">Estudio Clicker 3D</a>
         <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20dise%C3%B1o%203D%20con%20nombre." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm nav-cta">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
           <span>WhatsApp 907 677 175</span>
@@ -233,7 +244,7 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg>
                 <span>Copiar enlace</span>
               </button>
-              <a class="btn btn-outline-dark btn-block" id="multiBackClickerLink" href="clicker.html">
+              <a class="btn btn-outline-dark btn-block" id="multiBackClickerLink" href="clicker">
                 <span>Diseñar en Clicker 3D</span>
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
               </a>
@@ -276,10 +287,11 @@
       <div class="footer-bottom-row">
         <nav class="footer-quick-links" aria-label="Accesos del pie de página">
           <a href="./#catalogo">Catálogo</a>
-          <a href="clicker.html">Clicker 3D</a>
-          <a href="personalizar.html?tipo=llavero">Llaveros</a>
-          <a href="personalizar.html?tipo=lapiz">Lápices</a>
-          <a href="personalizar.html?tipo=esfera">Esferas</a>
+          <a href="souvenirs">Souvenirs</a>
+          <a href="clicker">Clicker 3D</a>
+          <a href="personalizar?tipo=llavero">Llaveros</a>
+          <a href="personalizar?tipo=lapiz">Lápices</a>
+          <a href="personalizar?tipo=esfera">Esferas</a>
         </nav>
         <span class="footer-meta">@vicuniacax · Cajamarca, Perú · Personas &amp; Empresas</span>
       </div>
@@ -287,6 +299,6 @@
   </footer>
 
   <script src="vendor/jscad-modeling.js"></script>
-  <script type="module" src="personalizar.js?v=6"></script>
+  <script type="module" src="personalizar.js?v=7"></script>
 </body>
 </html>

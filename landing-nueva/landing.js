@@ -111,7 +111,7 @@ function initPromoDemoKeycaps() {
 
   if (normalizedSaved.length >= 2 && word !== "VICUNIA") {
     const openBtn = document.getElementById("promoOpenStudioBtn");
-    if (openBtn) openBtn.href = `clicker.html?word=${encodeURIComponent(word)}`;
+    if (openBtn) openBtn.href = `clicker?word=${encodeURIComponent(word)}`;
   }
 }
 
@@ -127,8 +127,14 @@ let loadedModels = [];
 
 function mapCategoryToQuote(item) {
   if (item.categoria === "Empresas") return "Señalética y displays para negocios";
-  if (item.categoria === "Eventos y Primera Comunión") return "Recuerdos Primera Comunión / Bautizo";
-  if (item.categoria === "Llaveros y Clickers") return "Llaveros personalizados por lote";
+  if (item.categoria === "Souvenirs y Eventos" || item.categoria === "Eventos y Primera Comunión") {
+    const nameLower = (item.nombre || "").toLowerCase();
+    if (nameLower.includes("cumplea") || nameLower.includes("baby")) {
+      return "Souvenirs de Cumpleaños / Baby Shower";
+    }
+    return "Souvenirs de Bautizo / Primera Comunión";
+  }
+  if (item.categoria === "Llaveros y Clickers") return "Llaveros y Clickers por lote";
   return "Mascotas 3D desde foto";
 }
 
@@ -191,7 +197,7 @@ function renderGallery(category = "all") {
     const bodyFooter = item.piece === "clicker" ? document.createElement("a") : document.createElement("button");
     bodyFooter.className = "model-btn";
     if (item.piece === "clicker") {
-      bodyFooter.href = "clicker.html";
+      bodyFooter.href = "clicker";
       bodyFooter.innerHTML = "<span>Abrir en Estudio 3D</span>";
       bodyFooter.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
     } else {

@@ -30,9 +30,12 @@ const MIME = {
 };
 
 function handler(req, res) {
+  let rawUrl = req.url || '/';
+  const qIdx = rawUrl.indexOf('?');
+  const rawQuery = qIdx >= 0 ? rawUrl.slice(qIdx) : '';
   let rawPath;
   try {
-    rawPath = decodeURIComponent(req.url.split('?')[0]);
+    rawPath = decodeURIComponent(qIdx >= 0 ? rawUrl.slice(0, qIdx) : rawUrl);
   } catch (e) {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('400 - Solicitud inválida');
@@ -46,12 +49,42 @@ function handler(req, res) {
     return;
   }
 
+  // Redirigir /index.html al directorio limpio sin index.html
+  if (/\/index\.html$/i.test(rawPath)) {
+    const cleanDir = rawPath.replace(/\/index\.html$/i, '/') || '/';
+    res.writeHead(301, { Location: cleanDir + rawQuery });
+    res.end();
+    return;
+  }
+
+  // Redirigir rutas .html dentro de /landing-nueva/ a URL limpia sin extensión
+  if (/^\/landing-nueva\/.+\.html$/i.test(rawPath)) {
+    const cleanRoute = rawPath.replace(/\.html$/i, '');
+    res.writeHead(301, { Location: cleanRoute + rawQuery });
+    res.end();
+    return;
+  }
+
   let filePath = path.join(ROOT, rawPath);
 
   try {
     if (fs.statSync(filePath).isDirectory()) filePath = path.join(filePath, 'index.html');
   } catch (e) {
-    /* deja que readFile responda 404 */
+    // Emular URLs limpias de GitHub Pages
+    if (rawPath.endsWith('/') && rawPath.length > 1) {
+      const noSlash = rawPath.slice(0, -1);
+      const htmlCandidate = path.join(ROOT, noSlash + '.html');
+      if (fs.existsSync(htmlCandidate) && fs.statSync(htmlCandidate).isFile()) {
+        res.writeHead(301, { Location: noSlash + rawQuery });
+        res.end();
+        return;
+      }
+    } else if (!path.extname(rawPath)) {
+      const htmlCandidate = path.join(ROOT, rawPath + '.html');
+      if (fs.existsSync(htmlCandidate) && fs.statSync(htmlCandidate).isFile()) {
+        filePath = htmlCandidate;
+      }
+    }
   }
 
   const resolvedPath = path.resolve(filePath);
@@ -99,7 +132,9 @@ PORTS.forEach(port => {
       console.log('  🦙  Vicunia — Un detalle tuyo, hecho en Cajamarca');
       console.log('');
       console.log(`  ✅  Web principal:           http://localhost:${port}/landing-nueva/`);
-      console.log(`  ✅  Estudio Clicker 3D:      http://localhost:${port}/clicker.html`);
+      console.log(`  ✅  Souvenirs y Eventos:     http://localhost:${port}/landing-nueva/souvenirs`);
+      console.log(`  ✅  Estudio Clicker 3D:      http://localhost:${port}/landing-nueva/clicker`);
+      console.log(`  ✅  Estudio Nombres 3D:      http://localhost:${port}/landing-nueva/personalizar`);
       console.log(`  ✅  Catálogo 3D anterior:    http://localhost:${port}/web/catalogo.html`);
       console.log(`  🎨  Presentación de Marca:   http://localhost:${port}/identidad-vicunia/brand_presentation.html`);
     } else {

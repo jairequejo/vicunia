@@ -4,7 +4,7 @@
   "_nota_fotos_pendientes": "Cuando guardes en assets/fotos/ las 4 fotos faltantes (foto-primera-comunion.jpg, foto-clickers-regalo.jpg, foto-llaveros-lote.jpg, foto-senaletica-negocio.jpg), reemplaza el campo 'imagen': null por su ruta 'assets/fotos/...'. Mientras tanto la galería usa únicamente las 5 fotos reales verificadas en disco.",
   "categorias": [
     "Mascotas y Regalos",
-    "Eventos y Primera Comunión",
+    "Souvenirs y Eventos",
     "Llaveros y Clickers",
     "Empresas"
   ],
@@ -58,8 +58,8 @@
     },
     {
       "id": "recuerdos-comunion-bautizo",
-      "nombre": "Recuerdos de Primera Comunión y Bautizo",
-      "categoria": "Eventos y Primera Comunión",
+      "nombre": "Souvenirs de Bautizo y Primera Comunión",
+      "categoria": "Souvenirs y Eventos",
       "linea": "Vicunia Personas (B2C)",
       "familia": "Recuerdos para eventos",
       "piece": "recuerdo",
@@ -67,9 +67,22 @@
       "foto_pendiente": "assets/fotos/foto-primera-comunion.jpg",
       "icono": "sparkles",
       "archivo_3mf": "vicunia/eventos/recuerdo-comunion-bautizo.3mf",
-      "personalizable": "Nombre, fecha, símbolo y tono crema, blanco o lavanda",
+      "personalizable": "Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda",
       "tiempo_aprox": "Lotes 12–24 / 25–49 / 50–99 u",
-      "descripcion": "Recuerdos personalizados para invitados de bautizo, primera comunión, confirmación o promoción, con presentación ordenada."
+      "descripcion": "Souvenirs y recuerdos personalizados en 3D en Cajamarca para bautizo, primera comunión y confirmación, con presentación ordenada y vista previa."
+    },
+    {
+      "id": "souvenirs-cumpleanos-baby-shower",
+      "nombre": "Souvenirs de Cumpleaños y Baby Shower",
+      "categoria": "Souvenirs y Eventos",
+      "linea": "Vicunia Personas (B2C)",
+      "familia": "Recuerdos para eventos",
+      "piece": "recuerdo",
+      "imagen": null,
+      "icono": "sparkles",
+      "personalizable": "Nombre del festejado, temática, fecha y colores a elección",
+      "tiempo_aprox": "Lotes 12–24 / 25–49 / 50–99 u",
+      "descripcion": "Recuerdos y detalles personalizados en 3D para cumpleaños infantiles, baby shower y graduaciones en Cajamarca."
     },
     {
       "id": "clickers-nombre-regalo",

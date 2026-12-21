@@ -4,12 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estudio Clicker 3D — Diseña tu llavero mecánico | VICUNIA Cajamarca</title>
-  <meta name="description" content="Personaliza tu Clicker 3D en vivo en 3 pasos: escribe tu nombre, elige colores y símbolos, escúchalo sonar y pídelo por WhatsApp." />
+  <meta name="description" content="Diseña tu Clicker 3D en vivo en 3 pasos: ideal como regalo o souvenir personalizado de cumpleaños en Cajamarca. Escribe tu nombre, elige colores y cotiza por WhatsApp." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#B9A7FC" />
   <link rel="canonical" href="https://vicuniacax.com/clicker" />
   <link rel="icon" href="assets/generated/vicunia-icon-limpio-64.png" type="image/png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/og/apple-touch-icon.png" />
+
+  <script>
+    (function () {
+      if (location.protocol === 'file:') return;
+      var p = location.pathname;
+      var clean = p.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      if (clean !== p) {
+        history.replaceState(null, '', clean + location.search + location.hash);
+      }
+    })();
+  </script>
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website" />
@@ -53,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <script type="importmap">
   {
     "imports": {
@@ -498,7 +509,7 @@
 
         <div class="suggest-grid">
           <!-- 1. Lápiz 3D -->
-          <a class="suggest-card" id="suggestLapizCard" href="personalizar.html?tipo=lapiz">
+          <a class="suggest-card" id="suggestLapizCard" href="personalizar?tipo=lapiz">
             <div class="suggest-preview">
               <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
                 <rect class="svg-pen-body" x="14" y="54" width="204" height="14" rx="4" />
@@ -517,7 +528,7 @@
           </a>
 
           <!-- 2. Llavero 3D con fondo sombra del nombre -->
-          <a class="suggest-card" id="suggestLlaveroCard" href="personalizar.html?tipo=llavero">
+          <a class="suggest-card" id="suggestLlaveroCard" href="personalizar?tipo=llavero">
             <div class="suggest-preview">
               <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
                 <circle id="svgKeychainRing" class="svg-ring-metal" cx="30" cy="60" r="11" fill="none" stroke-width="3.2" />
@@ -536,7 +547,7 @@
           </a>
 
           <!-- 3. Bola de Nieve / Esfera Navideña 3D -->
-          <a class="suggest-card" id="suggestEsferaCard" href="personalizar.html?tipo=esfera">
+          <a class="suggest-card" id="suggestEsferaCard" href="personalizar?tipo=esfera">
             <div class="suggest-preview">
               <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
                 <circle class="svg-globe-stroke" cx="140" cy="12" r="5" fill="none" stroke-width="2.6" />
@@ -618,7 +629,7 @@
                 <span class="modal-upsell-tag">Nombre + contorno sombra</span>
                 <strong>Llavero 3D con Sombra</strong>
                 <div class="modal-upsell-actions">
-                  <a href="personalizar.html?tipo=llavero" class="modal-design-link" id="modalLlaveroLink">Diseñar 3D →</a>
+                  <a href="personalizar?tipo=llavero" class="modal-design-link" id="modalLlaveroLink">Diseñar 3D →</a>
                   <button type="button" class="modal-extra-btn" data-extra-toggle="llavero" aria-pressed="false">+ Sumar</button>
                 </div>
               </div>
@@ -639,7 +650,7 @@
                 <span class="modal-upsell-tag">Escolar · Pasador real</span>
                 <strong>Nombre 3D para Lápiz</strong>
                 <div class="modal-upsell-actions">
-                  <a href="personalizar.html?tipo=lapiz" class="modal-design-link" id="modalLapizLink">Diseñar 3D →</a>
+                  <a href="personalizar?tipo=lapiz" class="modal-design-link" id="modalLapizLink">Diseñar 3D →</a>
                   <button type="button" class="modal-extra-btn" data-extra-toggle="lapiz" aria-pressed="false">+ Sumar</button>
                 </div>
               </div>
@@ -665,7 +676,7 @@
                 <span class="modal-upsell-tag modal-tag-xmas">🎄 Especial Navidad · 80 mm</span>
                 <strong>Esfera de Nieve Navideña</strong>
                 <div class="modal-upsell-actions">
-                  <a href="personalizar.html?tipo=esfera" class="modal-design-link" id="modalEsferaLink">Diseñar 3D →</a>
+                  <a href="personalizar?tipo=esfera" class="modal-design-link" id="modalEsferaLink">Diseñar 3D →</a>
                   <button type="button" class="modal-extra-btn" data-extra-toggle="esfera" aria-pressed="false">+ Sumar</button>
                 </div>
               </div>
@@ -713,16 +724,17 @@
       <div class="footer-bottom-row">
         <nav class="footer-quick-links" aria-label="Accesos del pie de página">
           <a href="./#catalogo">Catálogo</a>
-          <a href="clicker.html">Clicker 3D</a>
-          <a href="personalizar.html?tipo=llavero">Llaveros</a>
-          <a href="personalizar.html?tipo=lapiz">Lápices</a>
-          <a href="personalizar.html?tipo=esfera">Esferas</a>
+          <a href="souvenirs">Souvenirs</a>
+          <a href="clicker">Clicker 3D</a>
+          <a href="personalizar?tipo=llavero">Llaveros</a>
+          <a href="personalizar?tipo=lapiz">Lápices</a>
+          <a href="personalizar?tipo=esfera">Esferas</a>
         </nav>
         <span class="footer-meta">@vicuniacax · Cajamarca, Perú · Personas &amp; Empresas</span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=19"></script>
+  <script type="module" src="clicker.js?v=20"></script>
 </body>
 </html>

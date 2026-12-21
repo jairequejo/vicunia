@@ -26,6 +26,7 @@ DESTINO = os.path.join(RAIZ, "landing-nueva", "assets", "qr")
 # línea -> texto del cartel y ruta viva en landing-nueva/
 CARTELES = {
     "portada": ("Conoce VICUNIA Cajamarca", ""),
+    "souvenirs": ("Souvenirs de bautizo, cumpleaños y eventos", "souvenirs"),
     "clicker": ("Diseña tu propio Clicker 3D", "clicker"),
     "personalizar": ("Estudio de Nombres 3D (lápiz, llavero y esfera)", "personalizar"),
     "catalogo": ("Ver el catálogo completo", "#catalogo"),

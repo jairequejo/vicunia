@@ -3,64 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VICUNIA — Regalos Personalizados y Objetos 3D | Cajamarca</title>
-  <meta name="description" content="Un detalle tuyo, hecho en Cajamarca. Figuras de mascotas desde tu foto, clickers mecánicos 3D con tu nombre, recuerdos de eventos y lotes para empresas." />
+  <title>VICUNIA Cajamarca — Diseños Personalizados 3D y Souvenirs</title>
+  <meta name="description" content="Diseños personalizados 3D en Cajamarca: souvenirs de bautizo, cumpleaños y primera comunión, figuras de mascotas desde foto, clickers con nombre y lotes." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#B9A7FC" />
   <link rel="canonical" href="https://vicuniacax.com/" />
   <link rel="icon" href="assets/generated/vicunia-icon-limpio-64.png" type="image/png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/og/apple-touch-icon.png" />
 
+  <script>
+    (function () {
+      if (location.protocol === 'file:') return;
+      var p = location.pathname;
+      var clean = p.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      if (clean !== p) {
+        history.replaceState(null, '', clean + location.search + location.hash);
+      }
+    })();
+  </script>
+
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_PE" />
   <meta property="og:site_name" content="VICUNIA Cajamarca" />
   <meta property="og:url" content="https://vicuniacax.com/" />
-  <meta property="og:title" content="VICUNIA Cajamarca — Regalos Personalizados y Clickers 3D" />
-  <meta property="og:description" content="Diseña tu Clicker 3D con tu nombre en vivo, figuras de mascotas desde tu foto, llaveros y recuerdos personalizados en Cajamarca." />
+  <meta property="og:title" content="VICUNIA Cajamarca — Diseños Personalizados 3D y Souvenirs" />
+  <meta property="og:description" content="Souvenirs de bautizo, cumpleaños y primera comunión en 3D, figuras de mascotas desde tu foto, clickers mecánicos con tu nombre y lotes para empresas en Cajamarca." />
   <meta property="og:image" content="https://vicuniacax.com/assets/og/og-landing.jpg?v=2" />
   <meta property="og:image:secure_url" content="https://vicuniacax.com/assets/og/og-landing.jpg?v=2" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="VICUNIA Cajamarca — Regalos 3D personalizados, clickers mecánicos y figuras de mascotas" />
+  <meta property="og:image:alt" content="VICUNIA Cajamarca — Diseños personalizados 3D, souvenirs de bautizo y cumpleaños, clickers mecánicos y figuras de mascotas" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="VICUNIA Cajamarca — Regalos Personalizados y Clickers 3D" />
-  <meta name="twitter:description" content="Diseña tu Clicker 3D con tu nombre en vivo, figuras de mascotas desde tu foto, llaveros y recuerdos personalizados en Cajamarca." />
+  <meta name="twitter:title" content="VICUNIA Cajamarca — Diseños Personalizados 3D y Souvenirs" />
+  <meta name="twitter:description" content="Souvenirs de bautizo, cumpleaños y primera comunión en 3D, figuras de mascotas desde tu foto, clickers mecánicos con tu nombre y lotes para empresas en Cajamarca." />
   <meta name="twitter:image" content="https://vicuniacax.com/assets/og/og-landing.jpg?v=2" />
-  <meta name="twitter:image:alt" content="VICUNIA Cajamarca — Regalos 3D personalizados, clickers mecánicos y figuras de mascotas" />
+  <meta name="twitter:image:alt" content="VICUNIA Cajamarca — Diseños personalizados 3D, souvenirs de bautizo y cumpleaños, clickers mecánicos y figuras de mascotas" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "VICUNIA Cajamarca",
-    "url": "https://vicuniacax.com/",
-    "logo": "https://vicuniacax.com/assets/generated/vicunia-logo-limpio-512.webp",
-    "image": "https://vicuniacax.com/assets/og/og-landing.jpg?v=2",
-    "description": "Un detalle tuyo, hecho en Cajamarca. Regalos personalizados, clickers mecánicos 3D con nombre, figuras de mascotas desde foto, recuerdos de eventos y lotes para empresas.",
-    "telephone": "+51 907 677 175",
-    "areaServed": {
-      "@type": "City",
-      "name": "Cajamarca",
-      "containedInPlace": {
-        "@type": "Country",
-        "name": "Perú"
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "@id": "https://vicuniacax.com/#business",
+        "name": "VICUNIA Cajamarca",
+        "alternateName": ["VICUNIA Estudio Creativo", "VICUNIA CAX"],
+        "url": "https://vicuniacax.com/",
+        "logo": "https://vicuniacax.com/assets/generated/vicunia-logo-limpio-512.webp",
+        "image": "https://vicuniacax.com/assets/og/og-landing.jpg?v=2",
+        "description": "Un detalle tuyo, hecho en Cajamarca. Diseños personalizados en 3D sin archivo STL: souvenirs de bautizo, cumpleaños y primera comunión, figuras de mascotas desde foto, clickers mecánicos con nombre y lotes para empresas.",
+        "telephone": "+51 907 677 175",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Cajamarca",
+          "addressRegion": "Cajamarca",
+          "addressCountry": "PE"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Cajamarca",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "Perú"
+          }
+        },
+        "knowsAbout": [
+          "diseños personalizados 3D en Cajamarca",
+          "souvenirs de bautizo",
+          "recuerdos de cumpleaños",
+          "recuerdos de primera comunión",
+          "baby shower",
+          "figuras de mascotas desde foto",
+          "clickers mecánicos 3D",
+          "lotes para empresas"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Catálogo VICUNIA Cajamarca",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Souvenirs de bautizo y primera comunión en 3D" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Souvenirs de cumpleaños, baby shower y graduaciones" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Figuras personalizadas de mascotas desde foto" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Clickers mecánicos y nombres 3D personalizados" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Lotes y señalética decorativa para empresas (20–100+ u)" } }
+          ]
+        },
+        "sameAs": [
+          "https://www.instagram.com/vicuniacax/",
+          "https://www.tiktok.com/@vicuniacax",
+          "https://www.facebook.com/profile.php?id=61590919520057"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://vicuniacax.com/#website",
+        "url": "https://vicuniacax.com/",
+        "name": "VICUNIA Cajamarca",
+        "inLanguage": "es-PE",
+        "publisher": { "@id": "https://vicuniacax.com/#business" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Hacen diseños personalizados en 3D en Cajamarca aunque no tenga archivo STL?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. En VICUNIA partimos de tu idea, texto, fecha, foto o logotipo para crear el diseño personalizado 3D desde cero. Te enviamos una revisión visual previa antes de fabricar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué souvenirs ofrecen para bautizos, cumpleaños y primera comunión?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Preparamos llaveros personalizados con nombre y fecha, recuerdos en relieve con símbolo del evento, clickers mecánicos con nombre, nombres 3D para lápiz y detalles temáticos para bautizos, cumpleaños, primera comunión, confirmación, baby shower y graduaciones."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Desde cuántas unidades se pueden pedir souvenirs o llaveros personalizados?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Trabajamos desde 1–11 unidades hasta micro-lotes (12–24 u), eventos (25–49 u), campañas (50–99 u) y lotes corporativos (100+ u), reservando con 50% de adelanto y 50% contra entrega."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo se coordina y entrega un pedido en Cajamarca?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Coordinamos diseño, colores, fecha y punto de entrega en Cajamarca directamente por WhatsApp al 907 677 175."
+            }
+          }
+        ]
       }
-    },
-    "sameAs": [
-      "https://www.instagram.com/vicuniacax/",
-      "https://www.tiktok.com/@vicuniacax",
-      "https://www.facebook.com/profile.php?id=61590919520057"
     ]
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <link rel="stylesheet" href="imagery.css?v=4" />
 </head>
 <body class="landing-page">
@@ -95,8 +184,9 @@
 
       <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
         <a href="#catalogo">Catálogo</a>
-        <a href="clicker.html">Diseñar Clicker 3D</a>
-        <a href="personalizar.html">Lápiz y Llaveros 3D</a>
+        <a href="souvenirs">Souvenirs</a>
+        <a href="clicker">Diseñar Clicker 3D</a>
+        <a href="personalizar">Lápiz y Llaveros 3D</a>
         <a href="#como-pedir">Cómo pedir</a>
         <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm nav-cta">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
@@ -118,16 +208,16 @@
         <div class="brand-hero-copy">
           <p class="studio-kicker">
             <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-            <span>CAJAMARCA · REGALOS Y OBJETOS 3D</span>
+            <span>CAJAMARCA · DISEÑOS PERSONALIZADOS 3D Y SOUVENIRS</span>
           </p>
 
           <h1>Un detalle tuyo, hecho en Cajamarca.</h1>
           <p class="brand-hero-lead">
-            Figuras personalizadas de tu mascota desde foto, clickers mecánicos 3D con tu nombre, recuerdos para eventos y lotes para empresas.
+            Diseños personalizados en 3D sin archivo STL: souvenirs de bautizo, cumpleaños y primera comunión, figuras de mascotas desde foto, clickers con tu nombre y lotes para empresas.
           </p>
 
           <div class="hero-cta-group">
-            <a href="clicker.html" class="btn btn-primary">
+            <a href="clicker" class="btn btn-primary">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
               <span>Diseñar mi Clicker 3D</span>
             </a>
@@ -203,17 +293,17 @@
             </span>
           </button>
 
-          <button type="button" class="occasion-card reveal-item" data-occasion-cat="Eventos y Primera Comunión">
+          <a href="souvenirs" class="occasion-card reveal-item">
             <span class="occasion-icon occasion-icon-celeste">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
             </span>
             <span class="occasion-text">
-              <strong>Eventos y Comunión</strong>
-              <small>Recuerdos con nombre y fecha</small>
+              <strong>Souvenirs y Eventos</strong>
+              <small>Bautizos, cumpleaños y comunión</small>
             </span>
-          </button>
+          </a>
 
-          <a href="clicker.html" class="occasion-card occasion-card-featured reveal-item">
+          <a href="clicker" class="occasion-card occasion-card-featured reveal-item">
             <span class="occasion-icon occasion-icon-rosa">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg>
             </span>
@@ -259,7 +349,7 @@
             </div>
 
             <div class="promo-actions">
-              <a href="clicker.html" class="btn btn-primary" id="promoOpenStudioBtn">
+              <a href="clicker" class="btn btn-primary" id="promoOpenStudioBtn">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
                 <span>Abrir Estudio 3D de Clickers</span>
               </a>
@@ -267,9 +357,9 @@
 
             <div class="promo-presets-row">
               <span class="micro-label">Prueba directo:</span>
-              <a href="clicker.html?word=SOFIA&amp;base=blanco&amp;caps=lila,celeste,amarillo-girasol" class="preset-link-chip">SOFIA · Femenino</a>
-              <a href="clicker.html?word=MATEO&amp;base=blanco&amp;caps=rojo,azul,verde" class="preset-link-chip">MATEO · Masculino</a>
-              <a href="clicker.html?word=AMOR&amp;base=blanco&amp;caps=negro,blanco" class="preset-link-chip">AMOR · Blanco y Negro</a>
+              <a href="clicker?word=SOFIA&amp;base=blanco&amp;caps=lila,celeste,amarillo-girasol" class="preset-link-chip">SOFIA · Femenino</a>
+              <a href="clicker?word=MATEO&amp;base=blanco&amp;caps=rojo,azul,verde" class="preset-link-chip">MATEO · Masculino</a>
+              <a href="clicker?word=AMOR&amp;base=blanco&amp;caps=negro,blanco" class="preset-link-chip">AMOR · Blanco y Negro</a>
             </div>
           </div>
 
@@ -317,13 +407,100 @@
           <div class="filter-bar" id="galleryFilters" role="tablist" aria-label="Filtrar catálogo">
             <button type="button" class="filter-btn active" data-cat="all" role="tab" aria-selected="true">Todo</button>
             <button type="button" class="filter-btn" data-cat="Mascotas y Regalos" role="tab" aria-selected="false">Mascotas 3D</button>
-            <button type="button" class="filter-btn" data-cat="Eventos y Primera Comunión" role="tab" aria-selected="false">Eventos y Comunión</button>
+            <button type="button" class="filter-btn" data-cat="Souvenirs y Eventos" role="tab" aria-selected="false">Souvenirs y Eventos</button>
             <button type="button" class="filter-btn" data-cat="Llaveros y Clickers" role="tab" aria-selected="false">Llaveros y Clickers</button>
             <button type="button" class="filter-btn" data-cat="Empresas" role="tab" aria-selected="false">Empresas</button>
           </div>
         </div>
 
-        <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
+        <div class="gallery-grid" id="galleryGrid" aria-live="polite">
+          <article class="model-card">
+            <div class="model-media">
+              <img src="assets/fotos/mini-orange.webp" alt="Figura personalizada de mascota desde foto" width="1100" height="1467" loading="lazy" />
+              <span class="model-tag">Mascotas y Regalos</span>
+            </div>
+            <div class="model-body">
+              <h3>Figura personalizada de mascota desde foto</h3>
+              <p>Modelado fiel a tu foto real + nombre opcional</p>
+              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-media">
+              <div class="model-placeholder">
+                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+                <span>Souvenirs y Eventos</span>
+              </div>
+              <span class="model-tag">Souvenirs y Eventos</span>
+            </div>
+            <div class="model-body">
+              <h3>Souvenirs de Bautizo y Primera Comunión</h3>
+              <p>Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda</p>
+              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-media">
+              <div class="model-placeholder">
+                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+                <span>Souvenirs y Eventos</span>
+              </div>
+              <span class="model-tag">Souvenirs y Eventos</span>
+            </div>
+            <div class="model-body">
+              <h3>Souvenirs de Cumpleaños y Baby Shower</h3>
+              <p>Nombre del festejado, temática, fecha y colores a elección</p>
+              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-media">
+              <div class="model-placeholder">
+                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
+                <span>Llaveros y Clickers</span>
+              </div>
+              <span class="model-tag">Llaveros y Clickers</span>
+            </div>
+            <div class="model-body">
+              <h3>Clickers mecánicos con nombre</h3>
+              <p>De 2 a 10 teclas, colores combinados y aro metálico</p>
+              <a class="model-btn" href="clicker"><span>Abrir en Estudio 3D</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-media">
+              <div class="model-placeholder">
+                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
+                <span>Llaveros y Clickers</span>
+              </div>
+              <span class="model-tag">Llaveros y Clickers</span>
+            </div>
+            <div class="model-body">
+              <h3>Llaveros personalizados por lote</h3>
+              <p>Nombre individual o logotipo en relieve + herraje</p>
+              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-media">
+              <div class="model-placeholder">
+                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg></span>
+                <span>Empresas</span>
+              </div>
+              <span class="model-tag">Empresas</span>
+            </div>
+            <div class="model-body">
+              <h3>Señalética decorativa y displays de mostrador</h3>
+              <p>Logotipo en relieve, horarios o placas de recepción</p>
+              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -387,11 +564,75 @@
       </div>
     </section>
 
+    <!-- BANDA 5.5: SOUVENIRS EN CAJAMARCA + PREGUNTAS FRECUENTES -->
+    <section class="section section-white" id="souvenirs-y-faq">
+      <div class="container">
+        <div class="souvenirs-summary-card">
+          <div class="souvenirs-summary-copy">
+            <span class="section-kicker">EVENTOS Y CELEBRACIONES</span>
+            <h2>Souvenirs y diseños personalizados 3D en Cajamarca</h2>
+            <p class="section-lead-sub">
+              Creamos recuerdos personalizados con nombre, fecha y colores para tus eventos sin que necesites traer archivo STL.
+            </p>
+            <div class="souvenir-chip-row" aria-label="Ocasiones de souvenirs">
+              <a href="souvenirs" class="preset-link-chip">Bautizos</a>
+              <a href="souvenirs" class="preset-link-chip">Cumpleaños</a>
+              <a href="souvenirs" class="preset-link-chip">Primera Comunión</a>
+              <a href="souvenirs" class="preset-link-chip">Baby Shower y Graduaciones</a>
+            </div>
+          </div>
+          <div class="souvenirs-summary-action">
+            <a href="souvenirs" class="btn btn-primary">
+              <span>Ver catálogo de souvenirs y eventos</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="faq-block">
+          <h3 class="faq-heading">Preguntas frecuentes</h3>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>
+                <span>¿Hacen diseños personalizados en 3D en Cajamarca aunque no tenga archivo STL?</span>
+                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <p>Sí. En VICUNIA partimos de tu idea, texto, fecha, foto o logotipo para crear el diseño personalizado 3D desde cero. Te enviamos una revisión visual previa antes de fabricar.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>¿Qué souvenirs ofrecen para bautizos, cumpleaños y primera comunión?</span>
+                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <p>Preparamos llaveros personalizados con nombre y fecha, recuerdos en relieve con símbolo del evento, clickers mecánicos con nombre, nombres 3D para lápiz y detalles temáticos para bautizos, cumpleaños, primera comunión, confirmación, baby shower y graduaciones.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>¿Desde cuántas unidades se pueden pedir souvenirs o llaveros personalizados?</span>
+                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <p>Trabajamos desde 1–11 unidades hasta micro-lotes (12–24 u), eventos (25–49 u), campañas (50–99 u) y lotes corporativos (100+ u), reservando con 50% de adelanto y 50% contra entrega.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>¿Cómo se coordina y entrega un pedido en Cajamarca?</span>
+                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <p>Coordinamos diseño, colores, fecha y punto de entrega en Cajamarca directamente por WhatsApp al 907 677 175.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- BANDA 6: COTIZADOR PARA PEDIDOS PERSONALIZADOS -->
     <section class="section section-lavender" id="cotizar">
       <div class="container quote-layout">
         <div class="quote-copy">
-          <span class="section-kicker">MASCOTAS · PRIMERA COMUNIÓN · EMPRESAS</span>
+          <span class="section-kicker">SOUVENIRS · MASCOTAS · DISEÑOS 3D · EMPRESAS</span>
           <h2>¿Buscas recuerdos, figuras o lotes corporativos?</h2>
           <p>
             Escríbenos qué necesitas y te respondemos directo por WhatsApp con tiempos y cotización real según cantidad.
@@ -416,9 +657,10 @@
               <div class="form-row">
                 <label for="familySelect">Tipo de pedido</label>
                 <select id="familySelect" name="familySelect">
+                  <option value="Souvenirs de Bautizo / Primera Comunión">Souvenirs de Bautizo / Primera Comunión</option>
+                  <option value="Souvenirs de Cumpleaños / Baby Shower">Souvenirs de Cumpleaños / Baby Shower</option>
                   <option value="Mascotas 3D desde foto">Mascotas 3D desde foto</option>
-                  <option value="Recuerdos Primera Comunión / Bautizo">Recuerdos Primera Comunión / Bautizo</option>
-                  <option value="Llaveros personalizados por lote">Llaveros personalizados por lote</option>
+                  <option value="Llaveros y Clickers por lote">Llaveros y Clickers por lote</option>
                   <option value="Señalética y displays para negocios">Señalética y displays para negocios</option>
                 </select>
               </div>
@@ -486,10 +728,11 @@
       <div class="footer-bottom-row">
         <nav class="footer-quick-links" aria-label="Accesos del pie de página">
           <a href="./#catalogo">Catálogo</a>
-          <a href="clicker.html">Clicker 3D</a>
-          <a href="personalizar.html?tipo=llavero">Llaveros</a>
-          <a href="personalizar.html?tipo=lapiz">Lápices</a>
-          <a href="personalizar.html?tipo=esfera">Esferas</a>
+          <a href="souvenirs">Souvenirs</a>
+          <a href="clicker">Clicker 3D</a>
+          <a href="personalizar?tipo=llavero">Llaveros</a>
+          <a href="personalizar?tipo=lapiz">Lápices</a>
+          <a href="personalizar?tipo=esfera">Esferas</a>
         </nav>
         <span class="footer-meta">@vicuniacax · Cajamarca, Perú · Personas &amp; Empresas</span>
       </div>
@@ -499,7 +742,7 @@
   <!-- Barra móvil rápida -->
   <div class="mobile-wa-bar" id="mobileWaBar" aria-label="Acceso rápido">
     <div class="mobile-bar-grid">
-      <a href="clicker.html" class="btn btn-outline-dark btn-sm">Estudio 3D</a>
+      <a href="clicker" class="btn btn-outline-dark btn-sm">Estudio 3D</a>
       <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
         <span>WhatsApp</span>
@@ -507,7 +750,7 @@
     </div>
   </div>
 
-  <script type="module" src="landing.js?v=5"></script>
+  <script type="module" src="landing.js?v=6"></script>
   <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>

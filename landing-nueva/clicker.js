@@ -481,9 +481,9 @@ function updateSuggestions() {
   if (suggestNameHeading) suggestNameHeading.textContent = name;
 
   const q = encodeURIComponent(name);
-  if (suggestLapizCard) suggestLapizCard.href = `personalizar.html?tipo=lapiz&name=${q}`;
-  if (suggestLlaveroCard) suggestLlaveroCard.href = `personalizar.html?tipo=llavero&name=${q}`;
-  if (suggestEsferaCard) suggestEsferaCard.href = `personalizar.html?tipo=esfera&name=${q}`;
+  if (suggestLapizCard) suggestLapizCard.href = `personalizar?tipo=lapiz&name=${q}`;
+  if (suggestLlaveroCard) suggestLlaveroCard.href = `personalizar?tipo=llavero&name=${q}`;
+  if (suggestEsferaCard) suggestEsferaCard.href = `personalizar?tipo=esfera&name=${q}`;
 
   if (suggestLapizCta) suggestLapizCta.textContent = `Diseñar «${name}» en lápiz →`;
   if (suggestLlaveroCta) suggestLlaveroCta.textContent = `Diseñar «${name}» en llavero →`;
@@ -528,6 +528,7 @@ function buildShareUrl() {
     .map((c, idx) => (c.symbol ? `${idx}:${c.symbol}` : ""))
     .filter(Boolean);
   if (syms.length) params.set("syms", syms.join(","));
+  url.pathname = url.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
   url.search = params.toString();
   url.hash = "";
   return url.toString();
@@ -1232,9 +1233,9 @@ function syncConfirmModal() {
 
   if (modalSuggestName) modalSuggestName.textContent = name;
   const q = encodeURIComponent(name);
-  if (modalLlaveroLink) modalLlaveroLink.href = `personalizar.html?tipo=llavero&name=${q}`;
-  if (modalLapizLink) modalLapizLink.href = `personalizar.html?tipo=lapiz&name=${q}`;
-  if (modalEsferaLink) modalEsferaLink.href = `personalizar.html?tipo=esfera&name=${q}`;
+  if (modalLlaveroLink) modalLlaveroLink.href = `personalizar?tipo=llavero&name=${q}`;
+  if (modalLapizLink) modalLapizLink.href = `personalizar?tipo=lapiz&name=${q}`;
+  if (modalEsferaLink) modalEsferaLink.href = `personalizar?tipo=esfera&name=${q}`;
 
   syncProductSvgPreviews(name, {
     pencilText: modalSvgPencilText,

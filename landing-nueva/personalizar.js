@@ -108,6 +108,7 @@ let preview = null;
 
 function buildShareUrl() {
   const url = new URL(window.location.href);
+  url.pathname = url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
   url.search = '';
   url.searchParams.set('tipo', state.piece);
   url.searchParams.set('name', state.name || 'VICUNIA');
@@ -217,7 +218,7 @@ function syncUI() {
     btn.classList.toggle('active', btn.dataset.color === state.secondaryId);
   });
 
-  const clickerHref = `clicker.html?word=${encodeURIComponent(displayName.replace(/\s+/g, '').slice(0, 10) || 'VICUNIA')}`;
+  const clickerHref = `clicker?word=${encodeURIComponent(displayName.replace(/\s+/g, '').slice(0, 10) || 'VICUNIA')}`;
   if (backClickerLink) backClickerLink.href = clickerHref;
   if (navBackClicker) navBackClicker.href = clickerHref;
   if (waBtn) waBtn.href = buildWhatsAppHref();
