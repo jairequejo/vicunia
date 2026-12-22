@@ -168,8 +168,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=27" />
-  <link rel="stylesheet" href="imagery.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="imagery.css?v=6" />
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#main">Ir al contenido principal</a>
@@ -204,9 +204,8 @@
       <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
         <a href="#catalogo">Catálogo</a>
         <a href="souvenirs">Souvenirs</a>
-        <a href="clicker">Diseñar Clicker 3D</a>
-        <a href="personalizar">Lápiz y Llaveros 3D</a>
-        <a href="#como-pedir">Cómo pedir</a>
+        <a href="clicker">Clicker 3D</a>
+        <a href="personalizar">Nombres 3D</a>
         <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm nav-cta">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
           <span>WhatsApp 907 677 175</span>
@@ -221,200 +220,194 @@
   </header>
 
   <main id="main">
-    <!-- BANDA 1: HERO EDITORIAL DE MARCA (CARGA RÁPIDA, CERO WEBGL) -->
-    <section class="brand-hero" aria-label="Presentación de VICUNIA Cajamarca">
-      <div class="container brand-hero-grid">
-        <div class="brand-hero-copy">
-          <p class="studio-kicker">
-            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-            <span>CAJAMARCA · DISEÑOS PERSONALIZADOS 3D Y SOUVENIRS</span>
+    <!-- BANDA 1: HERO EDITORIAL ABOVE-THE-FOLD -->
+    <section class="hero-v2" aria-label="Presentación de VICUNIA Cajamarca">
+      <div class="container hero-v2-grid">
+        <div class="hero-v2-copy">
+          <p class="hero-v2-eyebrow">
+            <span class="hero-status-dot" aria-hidden="true"></span>
+            <span>Cajamarca, Perú · Sin archivo STL</span>
           </p>
 
           <h1>Un detalle tuyo, hecho en Cajamarca.</h1>
-          <p class="brand-hero-lead">
-            Diseños personalizados en 3D sin archivo STL: souvenirs de bautizo, cumpleaños y primera comunión, figuras de mascotas desde foto, clickers con tu nombre y lotes para empresas.
+          <p class="hero-v2-lead">
+            Convertimos tu foto, nombre o idea en figuras 3D de mascotas, clickers mecánicos y souvenirs a pedido.
           </p>
 
-          <div class="hero-cta-group">
-            <a href="clicker" class="btn btn-primary">
+          <div class="hero-v2-actions">
+            <a href="clicker" class="btn btn-primary btn-lg">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-              <span>Diseñar mi Clicker 3D</span>
+              <span>Diseñar Clicker 3D</span>
             </a>
-            <a href="#catalogo" class="btn btn-outline-dark">
-              <span>Ver catálogo y cotizar</span>
+            <a href="#catalogo" class="btn btn-outline-dark btn-lg">
+              <span>Explorar catálogo</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
           </div>
-
-          <ul class="hero-trust-list">
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
-              <span>Revisión visual previa antes de fabricar</span>
-            </li>
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
-              <span>Desde 1 unidad hasta lotes de 100+</span>
-            </li>
-          </ul>
         </div>
 
-        <!-- Visual real de transformación (fotos reales verificadas en disco) -->
-        <div class="brand-hero-visual">
-          <div class="hero-showcase-card">
-            <div class="rainbow-strip" aria-hidden="true"></div>
-            <div class="hero-photo-main hero-photo-main-clean">
+        <div class="hero-bento-v2" aria-label="Galería destacada de VICUNIA">
+          <a href="#catalogo" class="bento-tile bento-tile-main">
+            <img
+              src="assets/fotos/mini-orange.webp"
+              alt="Figura 3D personalizada de mascota terminada por VICUNIA"
+              width="1100"
+              height="1467"
+              fetchpriority="high"
+            />
+            <div class="bento-tile-scrim">
               <img
-                src="assets/fotos/mini-orange.webp"
-                alt="Figura 3D personalizada de mascota terminada por VICUNIA"
-                width="1100"
-                height="1467"
-                fetchpriority="high"
-                decoding="async"
+                class="bento-mini-ref"
+                src="assets/fotos/real-golden.webp"
+                alt="Fotografía real de referencia de la mascota"
+                width="1035"
+                height="1280"
               />
-              <span class="hero-badge-mango">De foto real a figura 3D</span>
+              <span class="bento-caption-stack">
+                <strong>De tu foto real a figura 3D</strong>
+                <span>Acabado físico personalizado</span>
+              </span>
             </div>
-            <div class="hero-compare-strip" aria-label="Comparativa de foto real a acabado físico 3D">
-              <div class="hero-compare-item">
-                <img src="assets/fotos/real-golden.webp" alt="Fotografía real de referencia de la mascota" width="1035" height="1280" decoding="async" />
-                <div class="hero-compare-meta">
-                  <strong>Tu foto real</strong>
-                  <span>Envías por WhatsApp</span>
-                </div>
+          </a>
+
+          <a href="clicker" class="bento-tile bento-tile-clicker">
+            <div class="bento-clicker-frame">
+              <img
+                src="assets/fotos/clicker-3d-producto.webp"
+                alt="Clicker mecánico 3D personalizado con nombre SOFIA"
+                width="800"
+                height="640"
+              />
+            </div>
+            <div class="bento-clicker-meta">
+              <div>
+                <strong>Clickers 2–10 teclas</strong>
+                <span>Estudio 3D vivo</span>
               </div>
-              <span class="hero-compare-arrow" aria-hidden="true">
+              <span class="bento-arrow-badge" aria-hidden="true">
                 <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow-right"/></svg>
               </span>
-              <div class="hero-compare-item">
-                <img src="assets/fotos/mini-blackwhite.webp" alt="Retrato 3D físico de mascota bicolor" width="960" height="1280" decoding="async" />
-                <div class="hero-compare-meta">
-                  <strong>Acabado físico</strong>
-                  <span>Revisión previa</span>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BANDA 2: ACCESOS RÁPIDOS POR OCASIÓN (PATRÓN BAYMARD) -->
-    <section class="occasion-band" aria-label="Explorar por ocasión">
-      <div class="container">
-        <div class="occasion-grid">
-          <button type="button" class="occasion-card reveal-item" data-occasion-cat="Mascotas y Regalos">
-            <span class="occasion-icon occasion-icon-lavanda">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-heart"/></svg>
-            </span>
-            <span class="occasion-text">
-              <strong>Mascotas y Regalos</strong>
-              <small>Figuras desde tu foto real</small>
-            </span>
-          </button>
-
-          <a href="souvenirs" class="occasion-card reveal-item">
-            <span class="occasion-icon occasion-icon-celeste">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-            </span>
-            <span class="occasion-text">
-              <strong>Souvenirs y Eventos</strong>
-              <small>Bautizos, cumpleaños y comunión</small>
-            </span>
           </a>
 
-          <a href="clicker" class="occasion-card occasion-card-featured reveal-item">
-            <span class="occasion-icon occasion-icon-rosa">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg>
-            </span>
-            <span class="occasion-text">
-              <strong>Clickers 3D con Nombre</strong>
-              <small>Ármalo en vivo · Estudio 3D</small>
-            </span>
-            <span class="occasion-pill">Estudio 3D</span>
+          <a href="#catalogo" class="bento-tile bento-tile-photo">
+            <img
+              src="assets/fotos/mini-blackwhite.webp"
+              alt="Retrato 3D físico de mascota bicolor"
+              width="960"
+              height="1280"
+            />
+            <div class="bento-tile-scrim">
+              <span class="bento-caption-stack">
+                <strong>Retrato bicolor</strong>
+                <span>Foto real terminada</span>
+              </span>
+            </div>
           </a>
-
-          <button type="button" class="occasion-card reveal-item" data-occasion-cat="Empresas">
-            <span class="occasion-icon occasion-icon-mango">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg>
-            </span>
-            <span class="occasion-text">
-              <strong>Lotes para Empresas</strong>
-              <small>Llaveros y señalética 20–100+ u</small>
-            </span>
-          </button>
         </div>
       </div>
-    </section>
 
-    <!-- BANDA 3: MÓDULO PUENTE AL ESTUDIO EXCLUSIVO DE CLICKERS 3D -->
-    <section class="section clicker-promo-section" id="estudio-clicker">
-      <div class="container">
-        <div class="clicker-promo-card reveal-item">
-          <div class="clicker-promo-copy">
-            <span class="section-kicker">ESTUDIO INTERACTIVO EXCLUSIVO</span>
-            <h2>Diseña tu propio Clicker 3D letra por letra</h2>
-            <p>
-              Elige de 2 a 10 teclas con switches mecánicos reales, combina colores tecla por tecla, escúchalo sonar y compártelo por WhatsApp.
-            </p>
-
-            <div class="demo-keycaps" id="demoKeycaps" aria-label="Vista previa interactiva de teclas Clicker">
-              <button type="button" class="demo-key demo-key-rosa">V</button>
-              <button type="button" class="demo-key demo-key-lavanda">I</button>
-              <button type="button" class="demo-key demo-key-celeste">C</button>
-              <button type="button" class="demo-key demo-key-blanco">U</button>
-              <button type="button" class="demo-key demo-key-rosa">N</button>
-              <button type="button" class="demo-key demo-key-lavanda">I</button>
-              <button type="button" class="demo-key demo-key-celeste">A</button>
-            </div>
-
-            <div class="promo-actions">
-              <a href="clicker" class="btn btn-primary" id="promoOpenStudioBtn">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-                <span>Abrir Estudio 3D</span>
-              </a>
-            </div>
-
-            <div class="promo-presets-row">
-              <span class="micro-label">Prueba directo:</span>
-              <a href="clicker?word=SOFIA&amp;base=blanco&amp;caps=lila,celeste,amarillo-girasol" class="preset-link-chip">SOFIA · Femenino</a>
-              <a href="clicker?word=MATEO&amp;base=blanco&amp;caps=rojo,azul,verde" class="preset-link-chip">MATEO · Masculino</a>
-              <a href="clicker?word=AMOR&amp;base=blanco&amp;caps=negro,blanco" class="preset-link-chip">AMOR · Blanco y Negro</a>
+      <div class="hero-proof-strip">
+        <div class="container hero-proof-grid">
+          <div class="hero-proof-item">
+            <span class="proof-icon" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>
+            </span>
+            <div>
+              <strong>Sin archivo STL</strong>
+              <span>Diseñamos desde tu foto o idea</span>
             </div>
           </div>
-
-          <div class="clicker-promo-visual">
-            <video
-              data-mascot-video
-              data-src="assets/mascota-oficial/saludo-continuo.webm"
-              poster="assets/mascota-oficial/saludo-512.webp"
-              width="512"
-              height="768"
-              autoplay muted loop playsinline preload="none"
-              aria-label="Mascota oficial de VICUNIA, ilustrada con lentes en V, saludando"
-              hidden
-            ></video>
-            <img
-              data-mascot-animation
-              data-src="assets/mascota-oficial/saludo-continuo.webp"
-              alt="Mascota oficial de VICUNIA saludando"
-              width="320" height="480"
-              decoding="async"
-              hidden
-            />
-            <img
-              data-mascot-still
-              src="assets/mascota-oficial/saludo-512.webp"
-              alt="Mascota oficial de VICUNIA con lentes en V saludando"
-              width="512"
-              height="768"
-              loading="lazy"
-            />
-            <button class="mascot-toggle" data-mascot-toggle type="button" aria-pressed="false" hidden>Reproducir saludo</button>
+          <div class="hero-proof-item">
+            <span class="proof-icon" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>
+            </span>
+            <div>
+              <strong>Revisión previa</strong>
+              <span>Apruebas antes de fabricar</span>
+            </div>
+          </div>
+          <div class="hero-proof-item">
+            <span class="proof-icon" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-layers"/></svg>
+            </span>
+            <div>
+              <strong>1 a 100+ unidades</strong>
+              <span>Regalos, eventos y empresas</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BANDA 4: CATÁLOGO CURADO (FOTOS REALES + EVENTOS + EMPRESAS) -->
+    <!-- BANDA 2: ESCENARIO OSCURO INMERSIVO — ESTUDIO CLICKER 3D -->
+    <section class="clicker-dark-band" id="estudio-clicker">
+      <div class="container clicker-dark-grid">
+        <div class="clicker-dark-copy">
+          <span class="dark-kicker">ESTUDIO INTERACTIVO 3D</span>
+          <h2>Diseña tu propio Clicker 3D letra por letra</h2>
+          <p>
+            Elige de 2 a 10 teclas con switches mecánicos reales, combina colores tecla por tecla, escúchalo sonar y compártelo por WhatsApp.
+          </p>
+
+          <div class="demo-keycaps" id="demoKeycaps" aria-label="Vista previa interactiva de teclas Clicker">
+            <button type="button" class="demo-key demo-key-rosa">V</button>
+            <button type="button" class="demo-key demo-key-lavanda">I</button>
+            <button type="button" class="demo-key demo-key-celeste">C</button>
+            <button type="button" class="demo-key demo-key-blanco">U</button>
+            <button type="button" class="demo-key demo-key-rosa">N</button>
+            <button type="button" class="demo-key demo-key-lavanda">I</button>
+            <button type="button" class="demo-key demo-key-celeste">A</button>
+          </div>
+
+          <div class="promo-actions">
+            <a href="clicker" class="btn btn-primary btn-lg" id="promoOpenStudioBtn">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
+              <span>Abrir Estudio 3D</span>
+            </a>
+          </div>
+
+          <div class="promo-presets-row">
+            <span class="micro-label">Prueba directo:</span>
+            <a href="clicker?word=SOFIA&amp;base=blanco&amp;caps=lila,celeste,amarillo-girasol" class="preset-link-chip">SOFIA · Femenino</a>
+            <a href="clicker?word=MATEO&amp;base=blanco&amp;caps=rojo,azul,verde" class="preset-link-chip">MATEO · Masculino</a>
+            <a href="clicker?word=AMOR&amp;base=blanco&amp;caps=negro,blanco" class="preset-link-chip">AMOR · Blanco y Negro</a>
+          </div>
+        </div>
+
+        <div class="clicker-dark-visual">
+          <video
+            data-mascot-video
+            data-src="assets/mascota-oficial/saludo-continuo.webm"
+            poster="assets/mascota-oficial/saludo-512.webp"
+            width="512"
+            height="768"
+            autoplay muted loop playsinline preload="none"
+            aria-label="Mascota oficial de VICUNIA, ilustrada con lentes en V, saludando"
+            hidden
+          ></video>
+          <img
+            data-mascot-animation
+            data-src="assets/mascota-oficial/saludo-continuo.webp"
+            alt="Mascota oficial de VICUNIA saludando"
+            width="320" height="480"
+            decoding="async"
+            hidden
+          />
+          <img
+            data-mascot-still
+            src="assets/mascota-oficial/saludo-512.webp"
+            alt="Mascota oficial de VICUNIA con lentes en V saludando"
+            width="512"
+            height="768"
+            loading="lazy"
+          />
+          <button class="mascot-toggle" data-mascot-toggle type="button" aria-pressed="false" hidden>Reproducir saludo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDA 3: CATÁLOGO EDITORIAL (4 fotos reales + 4 filas horizontales a pedido) -->
     <section class="section section-white" id="catalogo">
       <div class="container">
         <div class="section-header-row">
@@ -433,7 +426,7 @@
         <div class="gallery-grid" id="galleryGrid" aria-live="polite">
           <article class="model-card model-card-photo">
             <div class="model-media">
-              <img src="assets/fotos/mini-orange.webp" alt="Figura personalizada de mascota desde foto" width="1100" height="1467" loading="lazy" decoding="async" />
+              <img src="assets/fotos/mini-orange.webp" alt="Figura personalizada de mascota desde foto" width="1100" height="1467" loading="lazy" />
               <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
@@ -445,7 +438,7 @@
 
           <article class="model-card model-card-photo">
             <div class="model-media">
-              <img src="assets/fotos/mini-blackwhite.webp" alt="Retrato 3D de mascota bicolor" width="960" height="1280" loading="lazy" decoding="async" />
+              <img src="assets/fotos/mini-blackwhite.webp" alt="Retrato 3D de mascota bicolor" width="960" height="1280" loading="lazy" />
               <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
@@ -457,7 +450,7 @@
 
           <article class="model-card model-card-photo">
             <div class="model-media">
-              <img src="assets/fotos/mini-yellow.webp" alt="Miniatura estilizada de mascota" width="1100" height="1467" loading="lazy" decoding="async" />
+              <img src="assets/fotos/mini-yellow.webp" alt="Miniatura estilizada de mascota" width="1100" height="1467" loading="lazy" />
               <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
@@ -468,8 +461,8 @@
           </article>
 
           <article class="model-card model-card-photo">
-            <div class="model-media">
-              <img src="assets/og/og-clicker.jpg" alt="Clickers mecánicos con nombre en 3D" width="1200" height="630" loading="lazy" decoding="async" />
+            <div class="model-media model-media-contain">
+              <img src="assets/fotos/clicker-3d-producto.webp" alt="Clickers mecánicos con nombre en 3D" width="800" height="640" loading="lazy" />
               <span class="model-tag">Llaveros y Clickers</span>
             </div>
             <div class="model-body">
@@ -482,95 +475,104 @@
           <article class="model-card model-card-spec">
             <div class="model-spec-head">
               <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
-              <span class="model-spec-cat">Souvenirs y Eventos</span>
             </div>
             <div class="model-body">
+              <span class="model-spec-cat-inline">Souvenirs y Eventos</span>
               <h3>Souvenirs de Bautizo y Primera Comunión</h3>
               <p>Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda</p>
-              <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
-              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <div class="model-spec-footer">
+                <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
+                <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </div>
             </div>
           </article>
 
           <article class="model-card model-card-spec">
             <div class="model-spec-head">
               <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
-              <span class="model-spec-cat">Souvenirs y Eventos</span>
             </div>
             <div class="model-body">
+              <span class="model-spec-cat-inline">Souvenirs y Eventos</span>
               <h3>Souvenirs de Cumpleaños y Baby Shower</h3>
               <p>Nombre del festejado, temática, fecha y colores a elección</p>
-              <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
-              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <div class="model-spec-footer">
+                <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
+                <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </div>
             </div>
           </article>
 
           <article class="model-card model-card-spec">
             <div class="model-spec-head">
               <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
-              <span class="model-spec-cat">Llaveros y Clickers</span>
             </div>
             <div class="model-body">
+              <span class="model-spec-cat-inline">Llaveros y Clickers</span>
               <h3>Llaveros personalizados por lote</h3>
               <p>Nombre individual o logotipo en relieve + herraje</p>
-              <span class="model-spec-scale">Escalas 12–24 / 25–49 / 50–99 / 100+ u</span>
-              <a class="model-btn" href="#cotizar"><span>Cotizar lote</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <div class="model-spec-footer">
+                <span class="model-spec-scale">Escalas 12–24 / 25–49 / 50–99 / 100+ u</span>
+                <a class="model-btn" href="#cotizar"><span>Cotizar lote</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </div>
             </div>
           </article>
 
           <article class="model-card model-card-spec">
             <div class="model-spec-head">
               <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg></span>
-              <span class="model-spec-cat">Empresas</span>
             </div>
             <div class="model-body">
+              <span class="model-spec-cat-inline">Empresas</span>
               <h3>Señalética decorativa y displays de mostrador</h3>
               <p>Logotipo en relieve, horarios o placas de recepción</p>
-              <span class="model-spec-scale">Lotes B2B 20–100+ u o pieza de mostrador</span>
-              <a class="model-btn" href="#cotizar"><span>Cotizar empresa</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <div class="model-spec-footer">
+                <span class="model-spec-scale">Lotes B2B 20–100+ u o pieza de mostrador</span>
+                <a class="model-btn" href="#cotizar"><span>Cotizar empresa</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </div>
             </div>
           </article>
+        </div>
       </div>
     </section>
 
-    <!-- BANDA 5: CÓMO PEDIR (4 POSES + ESCALAS COMPACTAS) -->
-    <section class="section section-cream" id="como-pedir">
+    <!-- BANDA 4: PROCESO EN 4 PASOS (FRAMELESS EDITORIAL) -->
+    <section class="section section-lavender" id="como-pedir">
       <div class="container">
         <div class="section-head-compact">
           <h2>De tu idea al objeto en cuatro pasos</h2>
         </div>
 
-        <div class="steps-row" id="stepsRow">
-          <article class="step-card reveal-item">
-            <div class="step-visual">
-              <img src="assets/mascota-oficial/disenando-512.webp" alt="Mascota oficial de VICUNIA diseñando en una laptop" width="512" height="512" loading="lazy" decoding="async" />
+        <div class="steps-editorial">
+          <article class="step-editorial-item">
+            <div class="step-editorial-visual">
+              <img src="assets/mascota-oficial/disenando-512.webp" alt="Mascota oficial de VICUNIA diseñando tu pedido" width="512" height="512" loading="lazy" />
             </div>
             <span class="step-num">01</span>
             <h3>Eliges o envías tu idea</h3>
             <p>Diseñas tu Clicker en el Estudio 3D o nos mandas tu foto o logo.</p>
           </article>
 
-          <article class="step-card reveal-item">
-            <div class="step-visual">
-              <img src="assets/mascota-oficial/validando-512.webp" alt="Mascota oficial de VICUNIA validando los detalles y la fecha del pedido" width="512" height="512" loading="lazy" decoding="async" />
+          <article class="step-editorial-item">
+            <div class="step-editorial-visual">
+              <img src="assets/mascota-oficial/validando-512.webp" alt="Mascota oficial de VICUNIA validando el diseño" width="512" height="512" loading="lazy" />
             </div>
             <span class="step-num">02</span>
             <h3>Validamos fecha y detalle</h3>
             <p>Confirmamos colores, texto y reserva con 50% de adelanto.</p>
           </article>
 
-          <article class="step-card reveal-item">
-            <div class="step-visual">
-              <img src="assets/mascota-oficial/empacando-512.webp" alt="Mascota oficial de VICUNIA empacando un regalo" width="512" height="512" loading="lazy" decoding="async" />
+          <article class="step-editorial-item">
+            <div class="step-editorial-visual">
+              <img src="assets/mascota-oficial/empacando-512.webp" alt="Mascota oficial de VICUNIA empacando el pedido" width="512" height="512" loading="lazy" />
             </div>
             <span class="step-num">03</span>
             <h3>Fabricamos y empacamos</h3>
             <p>Control de relieve, encaje limpio y empaque cuidado.</p>
           </article>
 
-          <article class="step-card reveal-item">
-            <div class="step-visual">
-              <img src="assets/mascota-oficial/entregando-512.webp" alt="Mascota oficial de VICUNIA entregando un pedido" width="512" height="512" loading="lazy" decoding="async" />
+          <article class="step-editorial-item">
+            <div class="step-editorial-visual">
+              <img src="assets/mascota-oficial/entregando-512.webp" alt="Mascota oficial de VICUNIA entregando tu detalle" width="512" height="512" loading="lazy" />
             </div>
             <span class="step-num">04</span>
             <h3>Entregamos en Cajamarca</h3>
@@ -578,7 +580,7 @@
           </article>
         </div>
 
-        <div class="scales-strip reveal-item" aria-label="Escalas de volumen disponibles">
+        <div class="scales-strip" aria-label="Escalas de volumen disponibles">
           <span class="scales-title">Escalas por lote:</span>
           <div class="scales-chips">
             <span>1–11 u · Unidad</span>
@@ -592,33 +594,30 @@
       </div>
     </section>
 
-    <!-- BANDA 5.5: SOUVENIRS EN CAJAMARCA + PREGUNTAS FRECUENTES -->
+    <!-- BANDA 5: SOUVENIRS EN CELESTE + FAQ CON LÍNEAS FINAS -->
     <section class="section section-white" id="souvenirs-y-faq">
       <div class="container souvenirs-faq-layout">
-        <div class="souvenirs-summary-card">
-          <div class="souvenirs-summary-copy">
-            <h2>Souvenirs y diseños personalizados 3D en Cajamarca</h2>
-            <p class="section-lead-sub">
-              Creamos recuerdos personalizados con nombre, fecha y colores para tus eventos sin que necesites traer archivo STL.
-            </p>
-            <div class="souvenir-chip-row" aria-label="Ocasiones de souvenirs">
-              <a href="souvenirs" class="preset-link-chip">Bautizos</a>
-              <a href="souvenirs" class="preset-link-chip">Cumpleaños</a>
-              <a href="souvenirs" class="preset-link-chip">Primera Comunión</a>
-              <a href="souvenirs" class="preset-link-chip">Baby Shower y Graduaciones</a>
-            </div>
+        <div class="souvenirs-celeste-card">
+          <span class="celeste-tag">EVENTOS Y CELEBRACIONES</span>
+          <h2>Souvenirs y diseños personalizados 3D en Cajamarca</h2>
+          <p class="section-lead-sub">
+            Creamos recuerdos personalizados con nombre, fecha y colores para tus eventos sin que necesites traer archivo STL.
+          </p>
+          <div class="souvenir-chip-row" aria-label="Ocasiones de souvenirs">
+            <a href="souvenirs" class="preset-link-chip">Bautizos</a>
+            <a href="souvenirs" class="preset-link-chip">Cumpleaños</a>
+            <a href="souvenirs" class="preset-link-chip">Primera Comunión</a>
+            <a href="souvenirs" class="preset-link-chip">Baby Shower y Graduaciones</a>
           </div>
-          <div class="souvenirs-summary-action">
-            <a href="souvenirs" class="btn btn-primary">
-              <span>Ver souvenirs 3D</span>
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-            </a>
-          </div>
+          <a href="souvenirs" class="btn btn-primary">
+            <span>Ver souvenirs 3D</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
         </div>
 
         <div class="faq-block">
           <h3 class="faq-heading">Preguntas frecuentes</h3>
-          <div class="faq-list">
+          <div class="faq-list faq-list-clean">
             <details class="faq-item">
               <summary>
                 <span>¿Hacen diseños personalizados en 3D en Cajamarca aunque no tenga archivo STL?</span>
@@ -669,8 +668,7 @@
           </a>
         </div>
 
-        <form class="quote-form reveal-item" id="quoteForm">
-          <div class="rainbow-strip" aria-hidden="true"></div>
+        <form class="quote-form" id="quoteForm">
           <div class="quote-fields">
             <div class="form-grid-2">
               <div class="form-row">
@@ -777,7 +775,7 @@
     </div>
   </div>
 
-  <script type="module" src="landing.js?v=7"></script>
+  <script type="module" src="landing.js?v=8"></script>
   <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>

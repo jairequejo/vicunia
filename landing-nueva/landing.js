@@ -117,7 +117,7 @@ function initPromoDemoKeycaps() {
 
 initPromoDemoKeycaps();
 
-/* ---------------- Catálogo Curado (modelos.json) ---------------- */
+/* ---------------- Catálogo Curado Editorial V2 (modelos.json) ---------------- */
 const galleryGrid = document.getElementById("galleryGrid");
 const galleryFilters = document.getElementById("galleryFilters");
 const lineSelect = document.getElementById("lineSelect");
@@ -197,12 +197,12 @@ function renderGallery(category = "all") {
 
     if (hasPhoto) {
       const media = document.createElement("div");
-      media.className = "model-media";
+      const isClickerRender = item.piece === "clicker";
+      media.className = isClickerRender ? "model-media model-media-contain" : "model-media";
       const img = document.createElement("img");
       img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
       img.alt = item.nombre;
       img.loading = "lazy";
-      img.decoding = "async";
       if (item.width && item.height) {
         img.width = item.width;
         img.height = item.height;
@@ -213,40 +213,44 @@ function renderGallery(category = "all") {
       tag.className = "model-tag";
       tag.textContent = item.categoria;
       media.appendChild(tag);
-      card.appendChild(media);
+
+      const body = document.createElement("div");
+      body.className = "model-body";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.nombre;
+      const p = document.createElement("p");
+      p.textContent = item.personalizable || item.descripcion;
+      body.append(h3, p, buildActionControl(item));
+      card.append(media, body);
     } else {
       const specHead = document.createElement("div");
       specHead.className = "model-spec-head";
       const iconBox = document.createElement("span");
       iconBox.className = "model-spec-icon";
       iconBox.appendChild(makeSvg(GALLERY_ICONS[item.icono] || GALLERY_ICONS.sparkles, 22));
+      specHead.appendChild(iconBox);
+
+      const body = document.createElement("div");
+      body.className = "model-body";
       const cat = document.createElement("span");
-      cat.className = "model-spec-cat";
+      cat.className = "model-spec-cat-inline";
       cat.textContent = item.categoria;
-      specHead.append(iconBox, cat);
-      card.appendChild(specHead);
-    }
+      const h3 = document.createElement("h3");
+      h3.textContent = item.nombre;
+      const p = document.createElement("p");
+      p.textContent = item.personalizable || item.descripcion;
 
-    const body = document.createElement("div");
-    body.className = "model-body";
-
-    const h3 = document.createElement("h3");
-    h3.textContent = item.nombre;
-
-    const p = document.createElement("p");
-    p.textContent = item.personalizable || item.descripcion;
-
-    body.append(h3, p);
-
-    if (!hasPhoto && item.tiempo_aprox) {
+      const footer = document.createElement("div");
+      footer.className = "model-spec-footer";
       const scale = document.createElement("span");
       scale.className = "model-spec-scale";
-      scale.textContent = item.tiempo_aprox;
-      body.appendChild(scale);
+      scale.textContent = item.tiempo_aprox || "A pedido";
+      footer.append(scale, buildActionControl(item));
+
+      body.append(cat, h3, p, footer);
+      card.append(specHead, body);
     }
 
-    body.appendChild(buildActionControl(item));
-    card.appendChild(body);
     galleryGrid.appendChild(card);
   });
 }

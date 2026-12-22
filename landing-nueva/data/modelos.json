@@ -63,14 +63,14 @@
       "linea": "Vicunia Personas (B2C)",
       "familia": "Llaveros personalizados por lote",
       "piece": "clicker",
-      "imagen": "assets/og/og-clicker.jpg",
+      "imagen": "assets/fotos/clicker-3d-producto.webp",
       "icono": "layers",
       "archivo_3mf": "vicunia/clickers/clicker-teclas-nombre.3mf",
       "personalizable": "De 2 a 10 teclas, colores combinados y aro metálico",
       "tiempo_aprox": "Unidad o micro-lote 12–24 u",
       "descripcion": "Llavero táctil con switches mecánicos reales y letras en relieve para regalar o llevar en mochila y llaves.",
-      "width": 1200,
-      "height": 630
+      "width": 800,
+      "height": 640
     },
     {
       "id": "recuerdos-comunion-bautizo",
