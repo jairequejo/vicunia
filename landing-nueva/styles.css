@@ -115,8 +115,13 @@ p { text-wrap: pretty; }
 }
 
 .container {
-  width: min(1180px, calc(100% - 2rem));
+  width: min(1320px, calc(100% - 3rem));
   margin-inline: auto;
+}
+@media (max-width: 640px) {
+  .container {
+    width: calc(100% - 1.5rem);
+  }
 }
 
 /* Header */
@@ -4764,4 +4769,430 @@ p { text-wrap: pretty; }
   background: var(--cta-bg);
   border-color: var(--cta-bg);
   color: var(--blanco);
+}
+
+/* ==========================================================================
+   TALLER VIVO V4 (2026-12-22) — Widescreen 1320px + Hero Creator (IKEA Effect)
+   + Dark Workshop Controls & Cross-Sell + Before/After Slider
+   ========================================================================== */
+
+/* Hero framing refined for 1440x820 and 1920x1080 widescreen */
+.hero-v2 {
+  padding-top: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+.hero-v2-grid {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.hero-bento-v2 {
+  height: clamp(410px, 56vh, 515px);
+}
+
+/* Micro-creator box inside Hero (IKEA Effect from second 1) */
+.hero-creator-box {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: var(--space-4);
+  margin: var(--space-4) 0 var(--space-4);
+  max-width: 470px;
+  box-shadow: 0 10px 26px rgba(34, 36, 70, 0.06);
+}
+
+.hero-creator-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--texto-noche);
+  margin-bottom: var(--space-2);
+}
+
+.hero-creator-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-creator-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  border: 2px solid var(--borde);
+  background: var(--lavanda-suave);
+  color: var(--texto-noche);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+}
+
+.hero-creator-row input:focus {
+  border-color: var(--purpura);
+  background: var(--blanco);
+}
+
+.hero-creator-row input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hero-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--space-2);
+}
+
+.hero-sample-label {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+  margin-right: 0.15rem;
+}
+
+.hero-sample-chip {
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--lavanda-suave);
+  color: var(--texto-noche);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.hero-sample-chip:hover {
+  border-color: var(--lavanda);
+  background: var(--lavanda-claro);
+}
+
+.hero-sample-chip.is-active {
+  background: var(--texto-noche);
+  border-color: var(--texto-noche);
+  color: var(--blanco);
+}
+
+/* Dark Workshop Controls & Sound Toggle */
+.workshop-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--space-4);
+}
+
+.workshop-palette-btn {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(185, 167, 252, 0.38);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanco);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.workshop-palette-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--celeste);
+}
+
+.workshop-palette-btn.is-active {
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+  color: var(--texto-noche);
+}
+
+.workshop-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 228, 255, 0.45);
+  background: rgba(192, 228, 255, 0.12);
+  color: var(--celeste);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  margin-left: auto;
+}
+
+.workshop-sound-btn[aria-pressed="false"] {
+  border-color: rgba(185, 167, 252, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--lavanda-claro);
+}
+
+.workshop-hint {
+  margin: -0.55rem 0 var(--space-4);
+  font-size: 0.82rem;
+  color: var(--celeste);
+}
+
+/* Cross-sell strip in dark band */
+.cross-sell-strip {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(185, 167, 252, 0.22);
+}
+
+.cross-sell-heading {
+  margin: 0 0 var(--space-3);
+  font-size: 0.86rem;
+  color: var(--lavanda-claro);
+}
+
+.cross-sell-heading strong {
+  color: var(--amarillo);
+}
+
+.cross-sell-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cross-sell-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(185, 167, 252, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--blanco);
+  text-decoration: none;
+  min-height: 44px;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.cross-sell-card:hover {
+  background: rgba(192, 228, 255, 0.16);
+  border-color: var(--celeste);
+  transform: translateY(-2px);
+}
+
+.cross-sell-card strong {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--blanco);
+}
+
+.cross-sell-card span {
+  font-size: 0.74rem;
+  color: var(--lavanda-claro);
+}
+
+/* --- BANDA 3: COMPARADOR INTERACTIVO ANTES / DESPUÉS --- */
+.compare-section {
+  background: var(--lavanda-suave);
+  border-bottom: 1px solid var(--borde);
+  padding: clamp(3rem, 5vw, 4.75rem) 0;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.ba-slider {
+  --pos: 50%;
+  position: relative;
+  aspect-ratio: 4 / 3.9;
+  max-height: 520px;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  background: var(--lavanda-claro);
+  box-shadow: var(--shadow);
+  user-select: none;
+}
+
+.ba-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  pointer-events: none;
+}
+
+.ba-img-before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+.ba-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 3px;
+  background: var(--blanco);
+  box-shadow: 0 0 0 1px rgba(26, 28, 51, 0.2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ba-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--blanco);
+  border: 3px solid var(--blanco);
+  box-shadow: 0 10px 24px rgba(26, 28, 51, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.ba-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+}
+
+.ba-range:focus-visible + .ba-divider .ba-handle {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.ba-pill {
+  position: absolute;
+  bottom: 0.9rem;
+  z-index: 3;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(26, 28, 51, 0.88);
+  color: var(--blanco);
+  font-size: 0.76rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.ba-pill-left { left: 0.9rem; }
+.ba-pill-right { right: 0.9rem; }
+
+.ba-pet-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.compare-copy h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--texto-noche);
+  margin: 0 0 var(--space-3);
+}
+
+.compare-copy > p {
+  color: var(--texto-suave);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  max-width: 50ch;
+  margin: 0 0 var(--space-6);
+}
+
+.compare-bullets {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.compare-bullets li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  color: var(--texto-noche);
+  font-size: 0.94rem;
+}
+
+.compare-bullets .icon {
+  color: var(--acento-texto);
+}
+
+@media (max-width: 1024px) {
+  .compare-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  .cross-sell-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-creator-box {
+    max-width: 100%;
+    padding: var(--space-3);
+  }
+  .hero-sample-chip {
+    min-height: 40px;
+  }
+  .workshop-sound-btn {
+    margin-left: 0;
+  }
+  .ba-slider {
+    aspect-ratio: 4 / 4.2;
+  }
+}
+
+/* Cascade fix P0: keep Hero 1-column stack on tablet/mobile after widescreen 1320px override */
+@media (max-width: 960px) {
+  .hero-v2-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+  .hero-bento-v2 {
+    height: auto;
+    min-height: 360px;
+    grid-template-rows: 210px 180px;
+  }
+}
+@media (max-width: 640px) {
+  .hero-bento-v2 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 230px 160px;
+    gap: 8px;
+  }
 }

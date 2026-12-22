@@ -168,7 +168,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=33" />
   <link rel="stylesheet" href="imagery.css?v=6" />
 </head>
 <body class="landing-page">
@@ -234,13 +234,26 @@
             Convertimos tu foto, nombre o idea en figuras 3D de mascotas, clickers mecánicos y souvenirs a pedido.
           </p>
 
+          <div class="hero-creator-box" id="heroCreatorBox">
+            <label class="hero-creator-label" for="heroNameInput">Escribe un nombre y pruébalo al instante</label>
+            <div class="hero-creator-row">
+              <input id="heroNameInput" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Ej. Sofía, Mateo..." aria-label="Nombre para personalizar tu diseño 3D" />
+            </div>
+            <div class="hero-sample-chips" role="group" aria-label="Nombres de prueba rápida">
+              <span class="hero-sample-label">Prueba:</span>
+              <button type="button" class="hero-sample-chip" data-hero-sample="SOFIA" aria-pressed="false">Sofía</button>
+              <button type="button" class="hero-sample-chip" data-hero-sample="MATEO" aria-pressed="false">Mateo</button>
+              <button type="button" class="hero-sample-chip" data-hero-sample="LUNA" aria-pressed="false">Luna</button>
+            </div>
+          </div>
+
           <div class="hero-v2-actions">
-            <a href="clicker" class="btn btn-primary btn-lg">
+            <a href="clicker" class="btn btn-primary btn-lg" id="heroPrimaryCta">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-              <span>Diseñar Clicker 3D</span>
+              <span id="heroPrimaryCtaLabel">Diseñar Clicker 3D</span>
             </a>
-            <a href="#catalogo" class="btn btn-outline-dark btn-lg">
-              <span>Explorar catálogo</span>
+            <a href="#catalogo" class="btn btn-outline-dark btn-lg" id="heroSecondaryCta">
+              <span id="heroSecondaryCtaLabel">Explorar catálogo</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
           </div>
@@ -281,7 +294,7 @@
             </div>
             <div class="bento-clicker-meta">
               <div>
-                <strong>Clickers 2–10 teclas</strong>
+                <strong id="heroClickerLiveBadge">Clickers 2–10 teclas</strong>
                 <span>Estudio 3D vivo</span>
               </div>
               <span class="bento-arrow-badge" aria-hidden="true">
@@ -350,6 +363,17 @@
             Elige de 2 a 10 teclas con switches mecánicos reales, combina colores tecla por tecla, escúchalo sonar y compártelo por WhatsApp.
           </p>
 
+          <div class="workshop-controls" role="group" aria-label="Colores y sonido del Clicker de prueba">
+            <button type="button" class="workshop-palette-btn is-active" data-demo-palette="femenino" aria-pressed="true">Lavanda</button>
+            <button type="button" class="workshop-palette-btn" data-demo-palette="masculino" aria-pressed="false">Fuego</button>
+            <button type="button" class="workshop-palette-btn" data-demo-palette="neutro" aria-pressed="false">B&amp;N</button>
+            <button type="button" class="workshop-palette-btn" data-demo-palette="random" aria-pressed="false">Sorpresa</button>
+            <button type="button" class="workshop-sound-btn" id="demoSoundToggle" aria-pressed="true">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span id="demoSoundLabel">Sonido clic: Sí</span>
+            </button>
+          </div>
+
           <div class="demo-keycaps" id="demoKeycaps" aria-label="Vista previa interactiva de teclas Clicker">
             <button type="button" class="demo-key demo-key-rosa">V</button>
             <button type="button" class="demo-key demo-key-lavanda">I</button>
@@ -367,11 +391,27 @@
             </a>
           </div>
 
-          <div class="promo-presets-row">
-            <span class="micro-label">Prueba directo:</span>
-            <a href="clicker?word=SOFIA&amp;base=blanco&amp;caps=lila,celeste,amarillo-girasol" class="preset-link-chip">SOFIA · Femenino</a>
-            <a href="clicker?word=MATEO&amp;base=blanco&amp;caps=rojo,azul,verde" class="preset-link-chip">MATEO · Masculino</a>
-            <a href="clicker?word=AMOR&amp;base=blanco&amp;caps=negro,blanco" class="preset-link-chip">AMOR · Blanco y Negro</a>
+          <p class="workshop-hint">Toca cualquier tecla para escuchar el clic mecánico real.</p>
+          <div class="cross-sell-strip">
+            <p class="cross-sell-heading">Con <strong id="crossSellWord">VICUNIA</strong> también puedes crear:</p>
+            <div class="cross-sell-grid">
+              <a href="clicker" class="cross-sell-card" id="crossSellClicker">
+                <strong>Clicker 3D</strong>
+                <span>2–10 teclas con sonido</span>
+              </a>
+              <a href="personalizar?tipo=llavero" class="cross-sell-card" id="crossSellLlavero">
+                <strong>Llavero Sombra</strong>
+                <span>Contorno y ojal</span>
+              </a>
+              <a href="personalizar?tipo=lapiz" class="cross-sell-card" id="crossSellLapiz">
+                <strong>Lápiz Escolar</strong>
+                <span>Con nombre en relieve</span>
+              </a>
+              <a href="souvenirs" class="cross-sell-card">
+                <strong>Souvenirs</strong>
+                <span>Lotes para eventos</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -407,7 +447,54 @@
       </div>
     </section>
 
-    <!-- BANDA 3: CATÁLOGO EDITORIAL (4 fotos reales + 4 filas horizontales a pedido) -->
+    <!-- BANDA 3: COMPARADOR INTERACTIVO ANTES / DESPUÉS -->
+    <section class="compare-section" id="transformacion-3d" aria-labelledby="compareHeading">
+      <div class="container compare-grid">
+        <div class="compare-stage">
+          <div class="ba-slider" id="baSlider">
+            <img id="baAfterImg" class="ba-img ba-img-after" src="assets/fotos/estudio-perrito-dorado.webp" alt="Figura 3D física personalizada del perrito dorado terminada por VICUNIA" width="800" height="900" loading="lazy" />
+            <img id="baBeforeImg" class="ba-img ba-img-before" src="assets/fotos/real-golden.webp" alt="Fotografía real original del perrito dorado enviada por el cliente" width="1035" height="1280" loading="lazy" />
+            <input id="baRange" class="ba-range" type="range" min="5" max="95" value="50" aria-label="Comparar foto original con figura 3D física" />
+            <div class="ba-divider" aria-hidden="true">
+              <span class="ba-handle">&#8596;</span>
+            </div>
+            <span class="ba-pill ba-pill-left">Foto real</span>
+            <span class="ba-pill ba-pill-right">Figura 3D</span>
+          </div>
+          <div class="ba-pet-switch" role="group" aria-label="Elegir mascota para comparar">
+            <button type="button" class="filter-btn active" data-ba-pet="dorado" aria-pressed="true">Perrito dorado</button>
+            <button type="button" class="filter-btn" data-ba-pet="bicolor" aria-pressed="false">Perrito bicolor</button>
+          </div>
+        </div>
+
+        <div class="compare-copy">
+          <h2 id="compareHeading">De tu foto real a una figura física 3D</h2>
+          <p>
+            Desliza la barra para comparar la foto original con la pieza terminada. No necesitas archivo STL y te mostramos vista previa antes de fabricar.
+          </p>
+          <ul class="compare-bullets">
+            <li>
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Envías 1 o 2 fotos por WhatsApp</span>
+            </li>
+            <li>
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Conservamos manchas, orejas y expresión</span>
+            </li>
+            <li>
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Opción de nombre en la base para regalo</span>
+            </li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-lg" id="compareQuoteBtn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+            <span>Cotizar mi mascota</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDA 4: CATÁLOGO EDITORIAL (4 fotos reales + 4 filas horizontales a pedido) -->
     <section class="section section-white" id="catalogo">
       <div class="container">
         <div class="section-header-row">
@@ -756,7 +843,7 @@
     </div>
   </div>
 
-  <script type="module" src="landing.js?v=9"></script>
+  <script type="module" src="landing.js?v=10"></script>
   <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>

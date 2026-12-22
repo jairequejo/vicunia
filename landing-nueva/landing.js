@@ -1,5 +1,6 @@
 import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=7";
-import { getSavedName } from "./js/shared-name.js?v=2";
+import { sound } from "./js/clicker/sound.js";
+import { getSavedName, saveClientName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
 const MODELS_DATA_URL = "data/modelos.json";
@@ -56,38 +57,90 @@ if (navToggle && mainNav) {
   });
 }
 
-/* ---------------- Teclas táctiles de prueba en 1 fila (con caché y estilo) ---------------- */
+/* ---------------- Taller Vivo: Nombre reactivo + Paletas + Sonido mecánico + Cross-Sell ---------------- */
 const DEMO_STYLE_PALETTES = {
   femenino: ["lila", "celeste", "amarillo-girasol"],
   masculino: ["rojo", "azul", "verde"],
   neutro: ["negro", "blanco"],
 };
+const RANDOM_POOL = ["lila", "celeste", "amarillo-girasol", "rojo", "azul", "verde", "naranja", "fucsia"];
 
-function initPromoDemoKeycaps() {
-  const demoEl = document.getElementById("demoKeycaps");
-  if (!demoEl) return;
+const heroNameInput = document.getElementById("heroNameInput");
+const heroPrimaryCta = document.getElementById("heroPrimaryCta");
+const heroPrimaryCtaLabel = document.getElementById("heroPrimaryCtaLabel");
+const heroSecondaryCta = document.getElementById("heroSecondaryCta");
+const heroSecondaryCtaLabel = document.getElementById("heroSecondaryCtaLabel");
+const heroClickerLiveBadge = document.getElementById("heroClickerLiveBadge");
+const demoKeycapsEl = document.getElementById("demoKeycaps");
+const demoSoundToggle = document.getElementById("demoSoundToggle");
+const demoSoundLabel = document.getElementById("demoSoundLabel");
+const promoOpenStudioBtn = document.getElementById("promoOpenStudioBtn");
+const crossSellWord = document.getElementById("crossSellWord");
+const crossSellClicker = document.getElementById("crossSellClicker");
+const crossSellLlavero = document.getElementById("crossSellLlavero");
+const crossSellLapiz = document.getElementById("crossSellLapiz");
 
-  const savedRaw = getSavedName();
-  const normalizedSaved = normalizeWord(savedRaw);
-  const word = normalizedSaved.length >= 2 ? normalizedSaved : "VICUNIA";
-  const chars = Array.from(word).slice(0, 10);
+let liveSoundOn = true;
+let liveStyleKey = "femenino";
+try {
+  const savedStyle = localStorage.getItem("vicunia.styleProfile.v1") || "";
+  if (DEMO_STYLE_PALETTES[savedStyle]) liveStyleKey = savedStyle;
+} catch {
+  /* ignore */
+}
 
-  let styleKey = "";
+let customPaletteSeq = null;
+
+function activePalette() {
+  if (customPaletteSeq && customPaletteSeq.length) return customPaletteSeq;
+  return DEMO_STYLE_PALETTES[liveStyleKey] || DEMO_STYLE_PALETTES.femenino;
+}
+
+function getEffectiveWord() {
+  const raw = heroNameInput ? heroNameInput.value : getSavedName();
+  const norm = normalizeWord(raw);
+  return norm.length >= 2 ? norm.slice(0, 10) : "";
+}
+
+function getDisplayWord() {
+  return getEffectiveWord() || "VICUNIA";
+}
+
+function buildClickerUrl(word, palette) {
+  const params = new URLSearchParams();
+  if (word) params.set("word", word);
+  params.set("base", "blanco");
+  params.set("caps", palette.join(","));
+  return `clicker?${params.toString()}`;
+}
+
+function buildPersonalizarUrl(tipo, word) {
+  const params = new URLSearchParams();
+  params.set("tipo", tipo);
+  if (word) params.set("name", word);
+  return `personalizar?${params.toString()}`;
+}
+
+function playMechanicalClick() {
+  if (!liveSoundOn) return;
   try {
-    styleKey = localStorage.getItem("vicunia.styleProfile.v1") || "";
+    sound.setEnabled(true);
+    sound.play(0.95);
   } catch {
-    styleKey = "";
+    /* ignore audio errors in restricted/headless contexts */
   }
-  const styleKeys = Object.keys(DEMO_STYLE_PALETTES);
-  const chosenStyle = DEMO_STYLE_PALETTES[styleKey]
-    ? styleKey
-    : styleKeys[Math.floor(Math.random() * styleKeys.length)];
-  const palette = DEMO_STYLE_PALETTES[chosenStyle];
+}
 
-  demoEl.style.setProperty("--demo-count", String(chars.length));
-  demoEl.dataset.dense = chars.length >= 8 ? "true" : "false";
-  demoEl.setAttribute("aria-label", `Vista previa interactiva de Clicker ${word}`);
-  demoEl.innerHTML = "";
+function renderDemoKeycaps() {
+  if (!demoKeycapsEl) return;
+  const displayWord = getDisplayWord();
+  const chars = Array.from(displayWord).slice(0, 10);
+  const palette = activePalette();
+
+  demoKeycapsEl.style.setProperty("--demo-count", String(chars.length));
+  demoKeycapsEl.dataset.dense = chars.length >= 8 ? "true" : "false";
+  demoKeycapsEl.setAttribute("aria-label", `Vista previa interactiva de Clicker ${displayWord}`);
+  demoKeycapsEl.innerHTML = "";
 
   chars.forEach((ch, idx) => {
     const col = capColor(palette[idx % palette.length]);
@@ -96,7 +149,7 @@ function initPromoDemoKeycaps() {
     btn.type = "button";
     btn.className = "demo-key";
     btn.textContent = ch;
-    btn.setAttribute("aria-label", `Tecla ${ch}, color ${col.name}`);
+    btn.setAttribute("aria-label", `Tecla ${ch}, color ${col.name}. Toca para probar sonido.`);
     btn.style.background = col.hex;
     btn.style.color = ink;
     btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.35)" : "none";
@@ -104,18 +157,188 @@ function initPromoDemoKeycaps() {
       btn.classList.remove("is-pressed");
       void btn.offsetWidth;
       btn.classList.add("is-pressed");
+      playMechanicalClick();
       window.setTimeout(() => btn.classList.remove("is-pressed"), 180);
     });
-    demoEl.appendChild(btn);
+    demoKeycapsEl.appendChild(btn);
   });
-
-  if (normalizedSaved.length >= 2 && word !== "VICUNIA") {
-    const openBtn = document.getElementById("promoOpenStudioBtn");
-    if (openBtn) openBtn.href = `clicker?word=${encodeURIComponent(word)}`;
-  }
 }
 
-initPromoDemoKeycaps();
+function syncWorkshopUI({ persistName = false } = {}) {
+  const customWord = getEffectiveWord();
+  const displayWord = customWord || "VICUNIA";
+  const palette = activePalette();
+  const clickerHref = buildClickerUrl(customWord, palette);
+
+  if (persistName && customWord) {
+    saveClientName(customWord);
+  }
+
+  // Hero possessive CTAs (IKEA Effect)
+  if (heroPrimaryCta) heroPrimaryCta.href = clickerHref;
+  if (heroPrimaryCtaLabel) {
+    heroPrimaryCtaLabel.textContent = customWord ? `Ver «${customWord}» en 3D` : "Diseñar Clicker 3D";
+  }
+  if (heroSecondaryCta) {
+    heroSecondaryCta.href = customWord ? buildPersonalizarUrl("llavero", customWord) : "#catalogo";
+  }
+  if (heroSecondaryCtaLabel) {
+    heroSecondaryCtaLabel.textContent = customWord ? "Ver en llavero o lápiz" : "Explorar catálogo";
+  }
+  if (heroClickerLiveBadge) {
+    heroClickerLiveBadge.textContent = customWord
+      ? `${customWord} · ${customWord.length} teclas`
+      : "Clickers 2–10 teclas";
+  }
+
+  // Quick sample chip active state
+  document.querySelectorAll("[data-hero-sample]").forEach((chip) => {
+    const active = customWord !== "" && normalizeWord(chip.dataset.heroSample) === customWord;
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-pressed", String(active));
+  });
+
+  // Palette buttons active state
+  document.querySelectorAll("[data-demo-palette]").forEach((btn) => {
+    const key = btn.dataset.demoPalette || "";
+    const active = customPaletteSeq ? key === "random" : key === liveStyleKey;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  // Workshop studio CTA & cross-sell strip
+  if (promoOpenStudioBtn) promoOpenStudioBtn.href = clickerHref;
+  if (crossSellWord) crossSellWord.textContent = displayWord;
+  if (crossSellClicker) crossSellClicker.href = clickerHref;
+  if (crossSellLlavero) crossSellLlavero.href = buildPersonalizarUrl("llavero", customWord);
+  if (crossSellLapiz) crossSellLapiz.href = buildPersonalizarUrl("lapiz", customWord);
+
+  renderDemoKeycaps();
+}
+
+function initWorkshop() {
+  const saved = getSavedName();
+  const savedNorm = normalizeWord(saved);
+  if (heroNameInput && savedNorm.length >= 2 && savedNorm !== "VICUNIA") {
+    heroNameInput.value = savedNorm.slice(0, 10);
+  }
+
+  heroNameInput?.addEventListener("input", () => {
+    syncWorkshopUI({ persistName: true });
+  });
+
+  document.querySelectorAll("[data-hero-sample]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (!heroNameInput) return;
+      heroNameInput.value = chip.dataset.heroSample || "";
+      playMechanicalClick();
+      syncWorkshopUI({ persistName: true });
+    });
+  });
+
+  document.querySelectorAll("[data-demo-palette]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.demoPalette || "femenino";
+      if (key === "random") {
+        const shuffled = [...RANDOM_POOL].sort(() => Math.random() - 0.5);
+        customPaletteSeq = shuffled.slice(0, 4);
+      } else if (DEMO_STYLE_PALETTES[key]) {
+        customPaletteSeq = null;
+        liveStyleKey = key;
+        try {
+          localStorage.setItem("vicunia.styleProfile.v1", key);
+        } catch {
+          /* ignore */
+        }
+      }
+      playMechanicalClick();
+      syncWorkshopUI({ persistName: false });
+    });
+  });
+
+  demoSoundToggle?.addEventListener("click", () => {
+    liveSoundOn = !liveSoundOn;
+    sound.setEnabled(liveSoundOn);
+    demoSoundToggle.setAttribute("aria-pressed", String(liveSoundOn));
+    if (demoSoundLabel) {
+      demoSoundLabel.textContent = liveSoundOn ? "Sonido clic: Sí" : "Silenciado";
+    }
+    if (liveSoundOn) playMechanicalClick();
+  });
+
+  syncWorkshopUI({ persistName: false });
+}
+
+initWorkshop();
+
+/* ---------------- Comparador Antes / Después (De foto real a figura 3D) ---------------- */
+const BA_PETS = {
+  dorado: {
+    beforeSrc: "assets/fotos/real-golden.webp",
+    beforeAlt: "Fotografía real original del perrito dorado enviada por el cliente",
+    afterSrc: "assets/fotos/estudio-perrito-dorado.webp",
+    afterAlt: "Figura 3D física personalizada del perrito dorado terminada por VICUNIA",
+    label: "Perrito dorado",
+  },
+  bicolor: {
+    beforeSrc: "assets/fotos/real-blackwhite.webp",
+    beforeAlt: "Fotografía real original del perrito bicolor enviada por el cliente",
+    afterSrc: "assets/fotos/estudio-perrito-bicolor.webp",
+    afterAlt: "Figura 3D física personalizada del perrito bicolor terminada por VICUNIA",
+    label: "Perrito bicolor",
+  },
+};
+
+function initBeforeAfterSlider() {
+  const slider = document.getElementById("baSlider");
+  const range = document.getElementById("baRange");
+  const beforeImg = document.getElementById("baBeforeImg");
+  const afterImg = document.getElementById("baAfterImg");
+  const compareQuoteBtn = document.getElementById("compareQuoteBtn");
+  if (!slider || !range) return;
+
+  const setPos = (val) => {
+    const clamped = Math.max(5, Math.min(95, Number(val) || 50));
+    slider.style.setProperty("--pos", `${clamped}%`);
+    range.value = String(Math.round(clamped));
+  };
+
+  range.addEventListener("input", () => setPos(range.value));
+
+  document.querySelectorAll("[data-ba-pet]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const petKey = btn.dataset.baPet || "dorado";
+      const pet = BA_PETS[petKey];
+      if (!pet) return;
+      if (beforeImg) {
+        beforeImg.src = pet.beforeSrc;
+        beforeImg.alt = pet.beforeAlt;
+      }
+      if (afterImg) {
+        afterImg.src = pet.afterSrc;
+        afterImg.alt = pet.afterAlt;
+      }
+      document.querySelectorAll("[data-ba-pet]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      setPos(50);
+    });
+  });
+
+  compareQuoteBtn?.addEventListener("click", () => {
+    if (lineSelect) lineSelect.value = "Vicunia Personas (B2C)";
+    if (familySelect) familySelect.value = "Mascotas 3D desde foto";
+    if (detailsInput) {
+      detailsInput.value = "Quiero cotizar una figura 3D de mi mascota desde foto. ";
+    }
+    document.getElementById("cotizar")?.scrollIntoView({ behavior: "smooth" });
+    window.setTimeout(() => detailsInput?.focus(), 350);
+  });
+
+  setPos(range.value);
+}
 
 /* ---------------- Catálogo Curado Editorial V2 (modelos.json) ---------------- */
 const galleryGrid = document.getElementById("galleryGrid");
@@ -125,11 +348,13 @@ const familySelect = document.getElementById("familySelect");
 const detailsInput = document.getElementById("detailsInput");
 let loadedModels = [];
 
+initBeforeAfterSlider();
+
 function mapCategoryToQuote(item) {
   if (item.categoria === "Empresas") return "Señalética y displays para negocios";
   if (item.categoria === "Souvenirs y Eventos" || item.categoria === "Eventos y Primera Comunión") {
     const nameLower = (item.nombre || "").toLowerCase();
-    if (nameLower.includes("cumplea") || nameLower.includes("baby")) {
+    if (nameLower.includes("cumplea") || nameLower.includes("baby") || nameLower.includes("xv")) {
       return "Souvenirs de Cumpleaños / Baby Shower";
     }
     return "Souvenirs de Bautizo / Primera Comunión";
@@ -151,7 +376,8 @@ function buildActionControl(item) {
   if (item.piece === "clicker") {
     const a = document.createElement("a");
     a.className = "model-btn";
-    a.href = "clicker";
+    const word = getEffectiveWord();
+    a.href = buildClickerUrl(word, activePalette());
     a.innerHTML = "<span>Abrir Estudio 3D</span>";
     a.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
     return a;
@@ -199,7 +425,11 @@ function renderGallery(category = "all") {
       const media = document.createElement("div");
       const isClickerRender = item.piece === "clicker";
       const isSquare = item.width && item.height && item.width === item.height;
-      media.className = isClickerRender ? "model-media model-media-contain" : (isSquare ? "model-media model-media-square" : "model-media");
+      media.className = isClickerRender
+        ? "model-media model-media-contain"
+        : isSquare
+          ? "model-media model-media-square"
+          : "model-media";
       const img = document.createElement("img");
       img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
       img.alt = item.nombre;
@@ -327,7 +557,7 @@ window.addEventListener(
   { passive: true }
 );
 
-/* ---------------- Scroll Reveal Fallback (solo si no hay animation-timeline) ---------------- */
+/* ---------------- Scroll Reveal Fallback ---------------- */
 function initRevealFallback() {
   if (typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()")) return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
