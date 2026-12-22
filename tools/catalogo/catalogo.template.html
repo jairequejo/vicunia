@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo personalizado de VICUNIA | Cajamarca</title>
+  <meta name="description" content="Explora regalos, clickers, figuras, nombres y recuerdos de VICUNIA en Cajamarca. Elige colores y cotiza por WhatsApp.">
+  <meta name="theme-color" content="#B9A7FC">
+  <link rel="canonical" href="https://vicuniacax.com/catalogo">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:title" content="Encuentra un detalle muy tuyo · Catálogo VICUNIA">
+  <meta property="og:description" content="Regalos, nombres, figuras y recuerdos personalizados en Cajamarca. Elige tu favorito y cuéntanos cómo lo quieres.">
+  <meta property="og:url" content="https://vicuniacax.com/catalogo">
+  <meta property="og:image" content="https://vicuniacax.com/assets/catalogo/clickers-nombre-regalo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=36">
+  <link rel="stylesheet" href="catalogo.css?v=1">
+  <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png" sizes="180x180">
+</head>
+<body class="catalog-page">
+  <a class="skip-link" href="#productos">Ir a los productos</a>
+  <header class="catalog-header">
+    <div class="catalog-shell catalog-header-inner">
+      <a class="catalog-brand" href="./" aria-label="VICUNIA, inicio">
+        <img src="assets/brand/logo-512.png" alt="" width="44" height="44">
+        <strong>VICUNIA</strong>
+      </a>
+      <nav class="catalog-nav" aria-label="Navegación principal">
+        <a class="catalog-home-link" href="./">Inicio</a>
+        <a href="clicker">Diseña tu clicker</a>
+        <a class="catalog-whatsapp" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20vengo%20del%20cat%C3%A1logo." target="_blank" rel="noopener noreferrer">Hablemos</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="catalog-shell catalog-hero" aria-labelledby="catalogTitle">
+      <div>
+        <p class="catalog-eyebrow">CATÁLOGO VICUNIA · CAJAMARCA</p>
+        <h1 id="catalogTitle">Un detalle.<br>Muchas formas<br>de hacerlo <em>tuyo.</em></h1>
+        <p class="catalog-lead">Para esa persona, ese momento o ese nombre que lo cambia todo. Encuentra tu favorito y cuéntanos cómo lo quieres.</p>
+        <div class="catalog-hero-tags"><span>Con tu nombre</span><span>Desde tu foto</span><span>Para tu marca</span></div>
+      </div>
+      <div class="catalog-hero-art" aria-label="Ejemplos de diseños personalizados en 3D">
+        <img src="assets/catalogo/clickers-nombre-regalo.webp" alt="Vista 3D de un clicker de nombre con teclas lavanda y rosa" width="720" height="720" fetchpriority="high">
+        <img src="assets/catalogo/portalapiz-personalizado.webp" alt="Vista 3D de un portalápices con nombre" width="720" height="720">
+        <span class="catalog-hero-note">Un detalle tuyo, hecho en Cajamarca.</span>
+      </div>
+    </section>
+    <section class="catalog-section" id="productos" aria-label="Productos personalizados">
+      <div class="catalog-shell">
+        <div id="catalogControls" hidden>
+          <div class="catalog-controls-row">
+            <label class="catalog-field" for="catalogSearch">¿Qué detalle estás buscando?
+              <input id="catalogSearch" type="search" placeholder="Prueba con nombre, mascota, graduación…" autocomplete="off">
+            </label>
+            <label class="catalog-field" for="catalogAudience">Lo quiero para
+              <select id="catalogAudience"><option value="all">Cualquier ocasión</option><option value="personas">Regalar o celebrar</option><option value="empresas">Mi negocio o empresa</option></select>
+            </label>
+          </div>
+          <div class="catalog-categories" id="catalogCategories" role="group" aria-label="Filtrar por categoría"></div>
+        </div>
+        <div class="catalog-results">
+          <p id="catalogCount" role="status" aria-live="polite">{{COUNT}} detalles para hacer tuyos</p>
+          <button class="catalog-reset" id="catalogReset" type="button" hidden>Limpiar filtros</button>
+        </div>
+        <div class="catalog-grid" id="catalogoGrid">{{CARDS}}</div>
+        <div class="catalog-empty" id="catalogEmpty" hidden>
+          <h3>Busquemos tu detalle de otra forma.</h3>
+          <p>Prueba otra palabra o explora todas las categorías.</p>
+          <button class="catalog-action" id="emptyReset" type="button">Ver todo el catálogo</button>
+        </div>
+      </div>
+    </section>
+    <section class="catalog-process">
+      <div class="catalog-shell catalog-process-inner">
+        <div><h2>Lo elegimos contigo.</h2><p>Cuéntanos el nombre o la idea, la cantidad y cuándo lo necesitas. Coordinamos los colores, el acabado y la cotización antes de fabricar. Las vistas 3D son referenciales; el resultado se acuerda contigo.</p></div>
+        <a class="catalog-action" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20tengo%20una%20idea%20para%20personalizar." target="_blank" rel="noopener noreferrer">Tengo una idea</a>
+      </div>
+    </section>
+  </main>
+  <footer class="catalog-footer"><div class="catalog-shell catalog-footer-inner"><span><strong>VICUNIA</strong> · Un detalle tuyo, hecho en Cajamarca.</span><span><a href="https://www.instagram.com/vicuniacax/" target="_blank" rel="noopener noreferrer">@vicuniacax</a> · <a href="https://wa.me/51907677175">907 677 175</a></span></div></footer>
+  <dialog class="catalog-dialog" id="productDialog" aria-labelledby="detailTitle">
+    <button class="catalog-dialog-close" id="detailClose" type="button" aria-label="Cerrar detalle" autofocus>×</button>
+    <div class="catalog-dialog-inner">
+      <div class="catalog-detail-media" id="detailMedia"></div>
+      <div class="catalog-detail-copy">
+        <p class="catalog-category" id="detailCategory"></p><h2 id="detailTitle"></h2>
+        <p id="detailDescription"></p><h3>Hazlo tuyo</h3><p id="detailOptions"></p>
+        <p id="detailImageType"></p>
+        <div id="detailCommerce"></div>
+        <div class="catalog-card-actions"><a class="catalog-action" id="detailQuote" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp</a><a class="catalog-detail" id="detailDesign" hidden>Personalizar en 3D</a></div>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="js/catalogo.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+
+const db = new PGlite();
+const owner = "11111111-1111-4111-8111-111111111111";
+const outsider = "22222222-2222-4222-8222-222222222222";
+const unverified = "33333333-3333-4333-8333-333333333333";
+
+async function as(role, id = "") {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]);
+  await db.exec(`set role ${role}`);
+}
+
+before(async () => {
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth; create schema storage;
+    create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    grant usage on schema auth to anon, authenticated;
+    create table storage.buckets(id text primary key, name text, public boolean,
+      file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects(id bigint generated always as identity primary key,
+      bucket_id text, name text);
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to anon, authenticated;
+    grant select, insert, update, delete on storage.objects to anon, authenticated;
+    grant usage on sequence storage.objects_id_seq to anon, authenticated;
+    insert into auth.users values
+      ('${owner}', 'vicuniacax@gmail.com', now()),
+      ('${outsider}', 'otra-persona@example.invalid', now()),
+      ('${unverified}', 'vicuniacax@gmail.com', null);
+  `);
+  for (const name of ["setup_catalogo.sql", "actualizar_catalogo.sql", "ACTIVAR_PANEL_COMPLETO.sql"]) {
+    await db.exec(await readFile(new URL(`../../supabase/${name}`, import.meta.url), "utf8"));
+  }
+  await db.exec("insert into public.catalogo_modelos(id,nombre,categoria,publicado) values('borrador-privado','Borrador','Pruebas',false)");
+  await db.exec("insert into public.catalogo_colores(id,nombre,hex,emoji,activo) values('oculto','Oculto','#123456','🎨',false),('visible','Visible','#B9A7FC','💜',true)");
+});
+after(async () => { await db.close(); });
+
+test("visitante solo ve productos publicados y colores activos", async () => {
+  await as("anon");
+  assert.equal((await db.query("select * from public.catalogo_modelos where id='borrador-privado'")).rows.length, 0);
+  assert.equal((await db.query("select * from public.catalogo_colores")).rows.length, 18);
+  await assert.rejects(db.exec("insert into public.catalogo_modelos(id,nombre,categoria) values('ataque','No','No')"), /permission denied/);
+});
+
+test("tener una sesión no concede permisos de edición", async () => {
+  await as("authenticated", outsider);
+  assert.equal((await db.query("select public.vicunia_admin_status() as allowed")).rows[0].allowed, false);
+  await assert.rejects(db.exec("insert into public.catalogo_modelos(id,nombre,categoria) values('intruso','No','No')"), /row-level security/);
+  assert.equal((await db.query("update public.catalogo_modelos set nombre='Cambio' where id='clickers-nombre-regalo' returning id")).rows.length, 0);
+  await assert.rejects(db.exec("insert into public.catalogo_colores(id,nombre,hex) values('intruso','No','#FFFFFF')"), /row-level security/);
+});
+
+test("un correo no confirmado no accede al panel", async () => {
+  await as("authenticated", unverified);
+  assert.equal((await db.query("select public.vicunia_admin_status() as allowed")).rows[0].allowed, false);
+});
+
+test("metadatos editables no cambian la autorización", async () => {
+  await as("authenticated", outsider);
+  await db.query("select set_config('request.jwt.claims', $1, false)",
+    [JSON.stringify({ user_metadata: { role: "admin", email: "vicuniacax@gmail.com" } })]);
+  assert.equal((await db.query("select public.vicunia_admin_status() as allowed")).rows[0].allowed, false);
+  await assert.rejects(db.exec("select * from vicunia_private.admin_emails"), /permission denied/);
+});
+
+test("el administrador confirmado puede ver borradores, crear y editar", async () => {
+  await as("authenticated", owner);
+  assert.equal((await db.query("select public.vicunia_admin_status() as allowed")).rows[0].allowed, true);
+  assert.equal((await db.query("select * from public.catalogo_modelos where id='borrador-privado'")).rows.length, 1);
+  await db.exec("insert into public.catalogo_modelos(id,nombre,categoria,precio_pen) values('nuevo-admin','Nuevo','Pruebas',null)");
+  assert.equal((await db.query("update public.catalogo_modelos set precio_pen=12.50 where id='nuevo-admin' returning precio_pen")).rows[0].precio_pen, "12.50");
+  await assert.rejects(db.exec("update public.catalogo_modelos set precio_pen=-1 where id='nuevo-admin'"), /check constraint/);
+});
+
+test("el color admite HEX de seis dígitos y valida la disponibilidad", async () => {
+  await as("authenticated", owner);
+  await db.exec("insert into public.catalogo_colores(id,nombre,hex,emoji,disponibilidad) values('nuevo','Lavanda','#B9A7FC','💜','disponible')");
+  await assert.rejects(db.exec("update public.catalogo_colores set hex='red' where id='nuevo'"), /check constraint/);
+  await assert.rejects(db.exec("update public.catalogo_colores set disponibilidad='inventado' where id='nuevo'"), /check constraint/);
+});
+
+test("subir imágenes exige administrador y carpeta del catálogo", async () => {
+  await as("authenticated", outsider);
+  await assert.rejects(db.exec("insert into storage.objects(bucket_id,name) values('vicunia-catalogo','productos/foto.webp')"), /row-level security/);
+  await as("authenticated", owner);
+  await db.exec("insert into storage.objects(bucket_id,name) values('vicunia-catalogo','productos/foto.webp')");
+  await assert.rejects(db.exec("insert into storage.objects(bucket_id,name) values('otro-bucket','productos/foto.webp')"), /row-level security/);
+  await assert.rejects(db.exec("insert into storage.objects(bucket_id,name) values('vicunia-catalogo','otra-carpeta/foto.webp')"), /row-level security/);
+});
+
+test("nadie desde el panel puede borrar permanentemente productos", async () => {
+  await as("authenticated", owner);
+  await assert.rejects(db.exec("delete from public.catalogo_modelos where id='nuevo-admin'"), /permission denied/);
+});

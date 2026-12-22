@@ -1,0 +1,3 @@
+
+# Preserve meaningful whitespace inside the official generated SDK template literals.
+landing-nueva/vendor/supabase-2.121.0.js -whitespace

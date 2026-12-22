@@ -1,0 +1,197 @@
+[
+  {
+    "id": "02_sombrero_cajamarquino_v5",
+    "nombre": "Mini Sombrero Cajamarquino V5",
+    "estado": "incluido"
+  },
+  {
+    "id": "03_medalla_campeon_3_anos",
+    "nombre": "Medalla Infantil Campeón 3 Años",
+    "estado": "incluido"
+  },
+  {
+    "id": "04_recuerdo_mis_xv_margarita",
+    "nombre": "Recuerdo Mis XV Margarita",
+    "estado": "incluido"
+  },
+  {
+    "id": "06_angel_nombre_daniela",
+    "nombre": "Llavero Ángel con Nombre (Celeste)",
+    "estado": "incluido"
+  },
+  {
+    "id": "07_angel_bautizo_rosado",
+    "nombre": "Llavero Ángel de Bautizo (Rosado)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "08_birrete_prom_2026",
+    "nombre": "Llavero Birrete Promoción 2026",
+    "estado": "incluido"
+  },
+  {
+    "id": "09_silueta_personalizada_lavanda",
+    "nombre": "Silueta Personalizada Lavanda",
+    "estado": "incluido"
+  },
+  {
+    "id": "11_topper_lapiz_estefany",
+    "nombre": "Identificador de Lápiz (Rosado)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "12_topper_lapiz_suley",
+    "nombre": "Identificador de Lápiz (Naranja)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "13_estrella_navidad_nombre",
+    "nombre": "Estrella Navideña con Nombre",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "24_diablo_martin_60mm",
+    "nombre": "Diablo Martín 60mm Bicolor",
+    "estado": "incluido"
+  },
+  {
+    "id": "25_silueta_nino_celeste",
+    "nombre": "Silueta Niño Personalizada (Celeste)",
+    "estado": "incluido"
+  },
+  {
+    "id": "26_tarjeta_silabica_escolar",
+    "nombre": "Tarjeta Silábica Escolar",
+    "estado": "excluido_por_usuario"
+  },
+  {
+    "id": "30_llavero_ferreteria_pepe",
+    "nombre": "Llavero Marca (Ferretería Pepe)",
+    "estado": "excluido_por_usuario"
+  },
+  {
+    "id": "34_funko_jheral",
+    "nombre": "Figura Funko Personalizada (Jheral)",
+    "estado": "incluido"
+  },
+  {
+    "id": "35_chica_upn_figura",
+    "nombre": "Figura Chica UPN 15 cm",
+    "estado": "incluido"
+  },
+  {
+    "id": "36_figura_raimondi",
+    "nombre": "Figura Raimondi 15 cm",
+    "estado": "incluido"
+  },
+  {
+    "id": "37_figura_rosario",
+    "nombre": "Figura Rosario Personalizada",
+    "estado": "incluido"
+  },
+  {
+    "id": "38_figura_guillermo",
+    "nombre": "Figura Guillermo",
+    "estado": "incluido"
+  },
+  {
+    "id": "46_llavero_hello_kitty",
+    "nombre": "Llavero Hello Kitty (terceros)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "47_llavero_alianza_lima",
+    "nombre": "Llavero Alianza Lima (terceros)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "48_funko_personalizado_01",
+    "nombre": "Figura Funko 01",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "49_funko_kpop_set",
+    "nombre": "Funko K-Pop Set (terceros)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "51_funko_hulk",
+    "nombre": "Funko Hulk (terceros)",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "52_gnomo_navidad_v2",
+    "nombre": "Gnomo Navidad V2",
+    "estado": "excluido_por_usuario"
+  },
+  {
+    "id": "53_corona_loki",
+    "nombre": "Corona Loki 57cm (terceros)",
+    "estado": "excluido_por_usuario"
+  },
+  {
+    "id": "54_figura_oscar",
+    "nombre": "Figura Personalizada (Sr. Oscar)",
+    "estado": "incluido"
+  },
+  {
+    "id": "55_copa_aac_retonitos",
+    "nombre": "Llavero Equipo AAC Retoñitos",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "56_copa_alan_villaty",
+    "nombre": "Llavero Equipo Alan Villaty",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "57_copa_atletico_junior",
+    "nombre": "Llavero Equipo Atlético Junior",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "58_copa_efb_barcelona",
+    "nombre": "Llavero Equipo EFB Barcelona",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "59_copa_fc_estudiantes",
+    "nombre": "Llavero Equipo FC Estudiantes",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "60_copa_jr_stars",
+    "nombre": "Llavero Equipo JR Stars",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "61_copa_jv_cajamarca",
+    "nombre": "Llavero Equipo JV Cajamarca",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "62_copa_fc_sainthore",
+    "nombre": "Llavero Equipo FC Sainthore",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "63_copa_sport_junior",
+    "nombre": "Llavero Equipo Sport Junior",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "64_copa_sport_reyes",
+    "nombre": "Llavero Equipo Sport Reyes",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "65_copa_u_cajamarca",
+    "nombre": "Llavero Equipo U Cajamarca",
+    "estado": "revisar_seleccion_o_licencia"
+  },
+  {
+    "id": "66_copa_cajamarca_oficial",
+    "nombre": "Llavero Oficial Copa Cajamarca",
+    "estado": "revisar_seleccion_o_licencia"
+  }
+]

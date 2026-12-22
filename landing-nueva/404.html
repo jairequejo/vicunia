@@ -6,8 +6,7 @@
   <title>VICUNIA — Página no encontrada</title>
   <meta name="robots" content="noindex, follow" />
   <meta name="theme-color" content="#B9A7FC" />
-  <link rel="icon" href="assets/generated/vicunia-icon-limpio-64.png" type="image/png" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
   <script>
     (function () {
       var p = window.location.pathname;
@@ -16,7 +15,7 @@
         target = target.replace(/\/landing-nueva(?=\/|$)/, '') || '/';
       }
       target = target.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
-      if (/^\/(clicker|personalizar|souvenirs)\/$/.test(target)) {
+      if (/^\/(clicker|personalizar|souvenirs|catalogo|admin)\/$/.test(target)) {
         target = target.slice(0, -1);
       }
       if (target !== p) {
@@ -24,6 +23,9 @@
       }
     })();
   </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png" sizes="180x180">
 </head>
 <body>
   <main class="container" style="padding: 4rem 1rem; text-align: center; max-width: 560px;">

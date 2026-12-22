@@ -1,4 +1,4 @@
-import { FILAMENTS, capColor, colorEmoji, inkFor } from './js/clicker/palette.js?v=7';
+import { FILAMENTS, capColor, colorEmoji, inkFor, isValidColor, loadPalette, colorReference } from './js/clicker/palette.js?v=8';
 import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
@@ -121,18 +121,16 @@ function buildShareUrl() {
 
 function buildWhatsAppHref() {
   const meta = PIECE_META[state.piece];
-  const c1 = capColor(state.primaryId).name;
-  const c2 = capColor(state.secondaryId).name;
-  const em1 = colorEmoji(state.primaryId);
-  const em2 = colorEmoji(state.secondaryId);
+  const c1 = colorReference(capColor(state.primaryId));
+  const c2 = colorReference(capColor(state.secondaryId));
   const lines = [
     '✨ ¡Hola VICUNIA! Diseñé esta pieza en el Estudio 3D:',
     '',
     `${meta.emoji} *Producto:* ${meta.title}`,
     `🏷️ *Nombre:* ${state.name || 'VICUNIA'}`,
-    `🎨 *${meta.primaryLabel}:* ${em1} ${c1}`,
+    `🎨 *${meta.primaryLabel}:* ${c1}`,
     state.twoTone || state.piece === 'llavero'
-      ? `🌈 *${meta.secondaryLabel}:* ${em2} ${c2}`
+      ? `🎨 *${meta.secondaryLabel}:* ${c2}`
       : '🎨 *Acabado:* 1 solo color',
     state.piece === 'lapiz' && state.tube ? '🛠️ *Extra:* Con tubo de refuerzo' : null,
     '',
@@ -150,8 +148,9 @@ function renderSwatches() {
       btn.type = 'button';
       btn.className = 'swatch-btn';
       btn.dataset.color = f.id;
-      btn.setAttribute('aria-label', `Color ${f.name}`);
-      btn.title = f.name;
+      btn.setAttribute('aria-label', `Color ${colorReference(f)}`);
+      btn.title = colorReference(f);
+      btn.disabled = f.disponibilidad === 'agotado';
       const dot = document.createElement('span');
       dot.style.background = f.hex;
       btn.appendChild(dot);
@@ -177,6 +176,10 @@ function renderSwatches() {
 }
 
 function syncUI() {
+  const available = FILAMENTS.filter(color => color.disponibilidad !== 'agotado');
+  for (const key of ['primaryId', 'secondaryId']) {
+    if (available.length && !available.some(color => color.id === state[key]) && !/^#[0-9a-f]{6}$/i.test(state[key])) state[key] = available[0].id;
+  }
   const meta = PIECE_META[state.piece];
   const displayName = state.name || 'VICUNIA';
   const c1 = capColor(state.primaryId);
@@ -382,3 +385,10 @@ if (canvas) {
   });
   preview.init();
 }
+loadPalette().then((loaded) => {
+  if (!loaded) return;
+  const params = new URLSearchParams(location.search);
+  if (params.get('c1') && isValidColor(params.get('c1'))) state.primaryId = params.get('c1');
+  if (params.get('c2') && isValidColor(params.get('c2'))) state.secondaryId = params.get('c2');
+  renderSwatches(); syncUI();
+});

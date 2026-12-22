@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=8";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=9";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -10,7 +10,9 @@ import {
   isValidColor,
   normalizeChar,
   normalizeWord,
-} from "./js/clicker/palette.js?v=7";
+  loadPalette,
+  colorReference,
+} from "./js/clicker/palette.js?v=8";
 import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
@@ -546,7 +548,7 @@ function buildWhatsAppMessage() {
     const col = capColor(c.color);
     if (!seenColorIds.has(col.id)) {
       seenColorIds.add(col.id);
-      uniqueColors.push(`${colorEmoji(col.id)} ${col.name}`);
+      uniqueColors.push(colorReference(col));
     }
   });
 
@@ -559,7 +561,7 @@ function buildWhatsAppMessage() {
         ? `${SYMBOL_EMOJI[c.symbol] || "✨"} ${symbolName(c.symbol)}`
         : `*${c.char || "·"}*`;
       const inkHint = inkFor(col.hex) === "#1B1B1A" ? " (letra negra)" : "";
-      return `${num} ${val} → ${em} ${col.name}${inkHint}`;
+      return `${num} ${val} → ${colorReference(col)}${inkHint}`;
     })
     .join("\n");
 
@@ -571,7 +573,7 @@ function buildWhatsAppMessage() {
     "✨ ¡Hola VICUNIA! Diseñé mi Clicker 3D y quiero cotizarlo:",
     "",
     `🔤 *Texto (${state.slots} teclas):* ${palabra}`,
-    `🧱 *Base (cuerpo):* ${baseEmoji} ${baseObj.name}`,
+    `🧱 *Base (cuerpo):* ${colorReference(baseObj)}`,
     `🎨 *Colores de teclas:* ${uniqueColors.join(" · ")}`,
     "⌨️ *Detalle tecla por tecla:*",
     lineasTeclas,
@@ -679,6 +681,12 @@ function setActiveStep(step) {
 }
 
 function syncStudioUI() {
+  const available = FILAMENTS.filter(color => color.disponibilidad !== "agotado");
+  if (available.length) state.caps.forEach(cap => {
+    if (!available.some(color => color.id === cap.color) && !/^#[0-9a-f]{6}$/i.test(cap.color)) cap.color = available[0].id;
+  });
+  const bases = BASE_COLORS.filter(color => color.disponibilidad !== "agotado");
+  if (bases.length && !bases.some(color => color.id === state.baseColor)) state.baseColor = bases[0].id;
   const activeCap = state.caps[state.selectedSlot] || state.caps[0];
   const activeCapCol = capColor(activeCap.color);
   const base = baseColor(state.baseColor);
@@ -778,8 +786,9 @@ function buildStaticPalettes() {
       btn.type = "button";
       btn.className = "swatch-btn";
       btn.dataset.color = f.id;
-      btn.setAttribute("aria-label", `Color ${f.name}`);
-      btn.title = f.name;
+      btn.setAttribute("aria-label", `Color ${colorReference(f)}`);
+      btn.title = colorReference(f);
+      btn.disabled = f.disponibilidad === "agotado";
       const dot = document.createElement("span");
       dot.style.background = f.hex;
       btn.appendChild(dot);
@@ -805,13 +814,14 @@ function buildStaticPalettes() {
 
   if (baseColorsEl) {
     baseColorsEl.innerHTML = "";
-    FILAMENTS.forEach((b) => {
+    BASE_COLORS.forEach((b) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "swatch-btn";
       btn.dataset.base = b.id;
-      btn.setAttribute("aria-label", `Base ${b.name}`);
-      btn.title = b.name;
+      btn.setAttribute("aria-label", `Base ${colorReference(b)}`);
+      btn.title = colorReference(b);
+      btn.disabled = b.disponibilidad === "agotado";
       const dot = document.createElement("span");
       dot.style.background = b.hex;
       btn.appendChild(dot);
@@ -1694,3 +1704,4 @@ setupMobileSwipe();
 initMobileOnboarding();
 syncStudioUI();
 init3D();
+loadPalette().then((loaded) => { if (loaded) { buildStaticPalettes(); syncStudioUI(); } });

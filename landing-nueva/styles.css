@@ -5716,3 +5716,7 @@ p { text-wrap: pretty; }
     grid-template-columns: 1fr;
   }
 }
+
+.swatch-btn:disabled { opacity: .35; cursor: not-allowed; }
+.color-reference-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--texto-suave); }
+.curated-catalogue-link { display: flex; justify-content: center; margin-top: 24px; }

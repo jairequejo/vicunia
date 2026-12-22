@@ -1,12 +1,12 @@
+import { loadCatalogColors } from "../color-data.js?v=1";
+
 /**
- * Datos de producción del clicker.
- * La lista base son los filamentos que Vicunia tiene en carta; además se puede
- * elegir cualquier color con el selector, porque el filamento se pide por código.
+ * Carta de colores de los personalizadores de VICUNIA.
+ * Supabase proporciona los colores administrados y su disponibilidad.
+ * Los valores base son referencias para la vista previa cuando no hay conexión.
  */
 
-export const SHEET_ID = '18SaIP026gPdkxcBpeUq4QAwRZFLW80b3hhPBGzC5Nfg';
-export const SHEET_TAB = 'Colores';
-const SHEET_CACHE_KEY = 'vicunia.palette.v5';
+const FALLBACK_COLOR = { id: 'por-confirmar', name: 'Por confirmar', hex: '#F3F0E9', emoji: '🎨', finish: 'mate', disponibilidad: 'por_confirmar' };
 
 export const FILAMENTS = [
   { id: 'blanco', name: 'Blanco', hex: '#F3F0E9', finish: 'mate', emoji: '⚪' },
@@ -67,112 +67,33 @@ function rebuildMaps() {
 }
 
 function applyPaletteData(filaments, bases) {
-  if (!Array.isArray(filaments) || !filaments.length) return false;
+  if (!Array.isArray(filaments)) return false;
   FILAMENTS.splice(0, FILAMENTS.length, ...filaments);
-  if (Array.isArray(bases) && bases.length) {
+  if (Array.isArray(bases)) {
     BASE_COLORS.splice(0, BASE_COLORS.length, ...bases);
   }
   rebuildMaps();
   return true;
 }
 
-function parseCsvLine(line) {
-  const out = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ',' && !inQuotes) {
-      out.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  out.push(cur.trim());
-  return out;
-}
+let paletteLoadPromise = null;
 
-function parsePaletteCsv(csv) {
-  const lines = String(csv || '').split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return null;
-  const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-  const idx = (name) => headers.indexOf(name);
-  const iId = idx('id');
-  const iName = idx('nombre') >= 0 ? idx('nombre') : idx('name');
-  const iHex = idx('hex');
-  const iFinish = idx('acabado') >= 0 ? idx('acabado') : idx('finish');
-  const iBase = idx('en_base') >= 0 ? idx('en_base') : idx('base');
-  const iActive = idx('activo') >= 0 ? idx('activo') : idx('active');
-  if (iId < 0 || iName < 0 || iHex < 0) return null;
-
-  const truthy = (v) => /^(si|sí|true|1|yes|x)$/i.test(String(v || '').trim());
-  const filaments = [];
-  const bases = [];
-
-  for (let r = 1; r < lines.length; r += 1) {
-    const cols = parseCsvLine(lines[r]);
-    const id = (cols[iId] || '').trim().toLowerCase();
-    const name = (cols[iName] || '').trim();
-    const rawHex = (cols[iHex] || '').trim();
-    const hex = rawHex.startsWith('#') ? rawHex.toUpperCase() : `#${rawHex.toUpperCase()}`;
-    if (!id || !name || !HEX.test(hex)) continue;
-    const active = iActive < 0 ? true : truthy(cols[iActive]);
-    if (!active) continue;
-    const finish = (iFinish >= 0 && cols[iFinish] ? cols[iFinish] : 'mate').toLowerCase() === 'seda' ? 'seda' : 'mate';
-    const item = { id, name, hex, finish };
-    filaments.push(item);
-    if (iBase >= 0 && truthy(cols[iBase])) bases.push(item);
-  }
-  return filaments.length ? { filaments, bases } : null;
-}
-
-// Aplica caché local inmediata si existe
-try {
-  const cached = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem(SHEET_CACHE_KEY) || 'null') : null;
-  if (cached?.filaments?.length) applyPaletteData(cached.filaments, cached.bases);
-} catch {
-  /* sin caché */
-}
-
-let sheetLoadPromise = null;
-
-/** Carga los colores desde Google Sheets (CSV público) con caché y respaldo local. */
+/** La carta administrada en Supabase es la fuente de colores y disponibilidad. */
 export function loadPalette() {
-  if (sheetLoadPromise) return sheetLoadPromise;
-  sheetLoadPromise = (async () => {
-    if (!SHEET_ID || typeof fetch !== 'function') return false;
-    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}`;
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 7000) : 0;
-    try {
-      const res = await fetch(url, { signal: controller?.signal, cache: 'no-store' });
-      if (!res.ok) return false;
-      const text = await res.text();
-      if (text.trim().startsWith('<')) return false; // HTML de login si la hoja aún es privada
-      const parsed = parsePaletteCsv(text);
-      if (!parsed) return false;
-      applyPaletteData(parsed.filaments, parsed.bases);
-      try {
-        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(parsed));
-      } catch {
-        /* sin cuota */
-      }
-      return true;
-    } catch {
-      return false;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
+  if (paletteLoadPromise) return paletteLoadPromise;
+  paletteLoadPromise = (async () => {
+    const { colors, source } = await loadCatalogColors();
+    if (source !== 'supabase') return false;
+    const asFilament = (c) => ({ id: c.id, name: c.nombre, hex: c.hex, emoji: c.emoji,
+      finish: c.acabado, disponibilidad: c.disponibilidad });
+    return applyPaletteData(colors.map(asFilament), colors.filter(c => c.en_base).map(asFilament));
   })();
-  return sheetLoadPromise;
+  return paletteLoadPromise;
+}
+
+export function colorReference(color) {
+  const label = { disponible: 'Disponible', por_confirmar: 'Por confirmar', agotado: 'Agotado' };
+  return `${color.emoji || '🎨'} ${color.name} (${color.hex}) · ${label[color.disponibilidad] || 'Por confirmar'}`;
 }
 
 const custom = (hex) => ({
@@ -204,13 +125,13 @@ const LEGACY_ALIASES = {
 export function capColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
   const resolved = LEGACY_ALIASES[id] || id;
-  return CAP_BY_ID.get(resolved) || FILAMENTS[0];
+  return CAP_BY_ID.get(resolved) || FILAMENTS[0] || FALLBACK_COLOR;
 }
 
 export function baseColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
   const resolved = LEGACY_ALIASES[id] || id;
-  return BASE_BY_ID.get(resolved) || CAP_BY_ID.get(resolved) || BASE_COLORS[0];
+  return BASE_BY_ID.get(resolved) || CAP_BY_ID.get(resolved) || BASE_COLORS[0] || FALLBACK_COLOR;
 }
 
 export function isValidColor(id) {
