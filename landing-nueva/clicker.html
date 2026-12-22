@@ -75,26 +75,26 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "¿Cuántas teclas y colores puedo elegir en mi Clicker 3D?",
+            "name": "¿Cuántas teclas y colores puedo elegir?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Puedes armar tu Clicker 3D de 2 a 10 teclas con letras o símbolos, combinando entre 17 colores reales de filamento PLA tecla por tecla."
+              "text": "De 2 a 10 teclas con letras o símbolos y 17 colores PLA."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Los Clickers 3D usan switches mecánicos reales?",
+            "name": "¿Usa switches mecánicos reales?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Cada tecla lleva un switch mecánico real e incluye aro metálico para usarlo como llavero de llaves, mochila o detalle antiestrés."
+              "text": "Sí, cada tecla lleva switch real y aro metálico."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Se pueden pedir Clickers personalizados como souvenir de cumpleaños o evento?",
+            "name": "¿Hacen lotes para cumpleaños o eventos?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Trabajamos desde 1 unidad hasta lotes para cumpleaños, colegios y empresas en Cajamarca, coordinando por WhatsApp al 907 677 175."
+              "text": "Sí, desde 1 unidad hasta lotes en Cajamarca por WhatsApp al 907 677 175."
             }
           }
         ]
@@ -105,7 +105,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
   <script type="importmap">
   {
     "imports": {
@@ -190,11 +190,11 @@
               <span id="introKickerText">GUÍA RÁPIDA · 2 PASOS</span>
             </p>
             <h2 class="mobile-intro-title" id="introTitle">¡Armemos tu Clicker 3D!</h2>
-            <p class="mobile-intro-lead" id="introLead">Escribe el nombre y elige un estilo para preparar tu primera combinación al instante.</p>
+            <p class="mobile-intro-lead" id="introLead">Escribe un nombre y elige estilo.</p>
 
             <div class="intro-field">
               <div class="intro-label-row">
-                <label class="intro-label" for="introNameInput">1. ¿Qué nombre o palabra llevará?</label>
+                <label class="intro-label" for="introNameInput">1. Nombre o palabra</label>
                 <span class="intro-cached-pill" id="introCachedPill" hidden>Guardado</span>
               </div>
               <div class="name-input-wrap">
@@ -205,14 +205,13 @@
             </div>
 
             <div class="intro-field">
-              <span class="intro-label">2. Confirma el estilo para colores aleatorios</span>
+              <span class="intro-label">2. Estilo de colores</span>
               <div class="intro-gender-grid" role="group" aria-label="Estilo de colores aleatorios">
                 <button type="button" class="gender-card" data-style-profile="femenino" aria-pressed="false">
                   <span class="gender-icon-wrap gender-icon-fem">
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
                   </span>
                   <strong>Femenino</strong>
-                  <span>Lavanda, rosa, celeste y más</span>
                   <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-lila"></i><i class="gdot gdot-celeste"></i><i class="gdot gdot-mango"></i><i class="gdot gdot-rosa"></i></span>
                 </button>
                 <button type="button" class="gender-card" data-style-profile="masculino" aria-pressed="false">
@@ -220,7 +219,6 @@
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
                   </span>
                   <strong>Masculino</strong>
-                  <span>Rojo, azul, verde y más</span>
                   <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-rojo"></i><i class="gdot gdot-azul"></i><i class="gdot gdot-verde"></i></span>
                 </button>
                 <button type="button" class="gender-card active" data-style-profile="neutro" aria-pressed="true">
@@ -228,7 +226,6 @@
                     <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
                   </span>
                   <strong>Sin marcar</strong>
-                  <span>B&amp;N y todas las paletas</span>
                   <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-blanco"></i><i class="gdot gdot-negro"></i><i class="gdot gdot-lila"></i><i class="gdot gdot-azul"></i></span>
                 </button>
               </div>
@@ -238,7 +235,7 @@
               <span id="introStartLabel">Crear mi Clicker</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </button>
-            <button type="button" class="intro-skip-btn" id="introSkipBtn">Saltar e ir directo al editor</button>
+            <button type="button" class="intro-skip-btn" id="introSkipBtn">Saltar al editor</button>
           </div>
         </div>
       </div>
@@ -326,13 +323,11 @@
               </button>
             </div>
 
-            <p class="stage-tip">
-              Toca cualquier tecla directo en el 3D para probarla y editarla · Arrastra para girar
-            </p>
+            <p class="stage-tip">Toca una tecla para editar · Arrastra para girar</p>
             <div class="mobile-back-bar" id="mobileBackToEditBar">
               <button type="button" class="mobile-back-edit-btn" id="mobileBackEditBtn">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-                <span>Desliza aquí o toca para volver a editar</span>
+                <span>Volver a editar</span>
               </button>
             </div>
           </div>
@@ -341,10 +336,6 @@
         <!-- COLUMNA DERECHA: PANEL GUIADO DE 3 PASOS -->
         <div class="studio-panel">
           <div class="studio-panel-head">
-            <p class="studio-kicker">
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span>ESTUDIO 3D INTERACTIVO</span>
-            </p>
             <h1>Diseña tu Clicker 3D.</h1>
           </div>
 
@@ -539,9 +530,7 @@
       <div class="container">
         <div class="suggest-head">
           <div>
-            <span class="section-kicker">TU NOMBRE EN OTRAS PIEZAS 3D</span>
             <h2>También podemos hacer <span class="suggest-name-chip" id="suggestNameHeading">VICUNIA</span> en:</h2>
-            <p>Tu nombre se guarda automáticamente. Elige cualquiera para diseñarlo en 3D con colores y medidas reales.</p>
           </div>
           <a href="./#catalogo" class="btn btn-outline-dark btn-sm">
             <span>Ver catálogo completo</span>
@@ -564,7 +553,7 @@
             <div class="suggest-body">
               <span class="suggest-tag">Escolar · Pasador real</span>
               <h3>Nombre 3D para Lápiz</h3>
-              <p>Letras conectadas con túnel interno para cruzar lápices o colores sin que se pierdan.</p>
+              <p>Nombre con túnel para lápices escolares.</p>
               <span class="suggest-cta" id="suggestLapizCta">Diseñar «VICUNIA» en lápiz →</span>
             </div>
           </a>
@@ -583,7 +572,7 @@
             <div class="suggest-body">
               <span class="suggest-tag">Solo nombre + contorno sombra</span>
               <h3>Llavero 3D Personalizado</h3>
-              <p>Sin siluetas de relleno: tu nombre en relieve sobre su propia sombra redondeada y hueco para argolla.</p>
+              <p>Nombre en relieve con sombra y argolla.</p>
               <span class="suggest-cta" id="suggestLlaveroCta">Diseñar «VICUNIA» en llavero →</span>
             </div>
           </a>
@@ -607,7 +596,7 @@
             <div class="suggest-body">
               <span class="suggest-tag suggest-tag-clean"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Especial Navidad · Esfera 80 mm</span></span>
               <h3>Bola de Nieve con Nombre</h3>
-              <p>Esfera navideña calada de 80 mm con copos de nieve y tu nombre cruzando el centro, 1 o 2 colores.</p>
+              <p>Esfera navideña de 80 mm en 1 o 2 colores.</p>
               <span class="suggest-cta" id="suggestEsferaCta">Diseñar «VICUNIA» en bola de nieve →</span>
             </div>
           </a>
@@ -615,57 +604,45 @@
       </div>
     </section>
 
-    <!-- Guía y FAQ SEO del Estudio Clicker 3D -->
+    <!-- Guía y FAQ SEO compactos del Estudio Clicker 3D -->
     <section class="studio-info-section" aria-labelledby="clickerInfoHeading">
       <div class="container studio-info-grid">
         <div class="studio-info-copy">
-          <h2 id="clickerInfoHeading">Cómo es tu Clicker 3D personalizado en Cajamarca</h2>
-          <p>
-            Diseña tu llavero clicker sin enviar archivo STL: escribe tu nombre, combina colores reales de filamento y prueba cómo suena antes de pedirlo por WhatsApp.
-          </p>
-          <ul class="studio-spec-list">
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span><strong>2 a 10 teclas:</strong> letras o símbolos con aro metálico listo para llaves o mochila.</span>
-            </li>
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span><strong>17 colores de filamento:</strong> personaliza base y teclas por separado antes de fabricar.</span>
-            </li>
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span><strong>Unidad o lotes:</strong> ideal como regalo único o souvenir de cumpleaños y eventos.</span>
-            </li>
+          <h2 id="clickerInfoHeading">Detalles del Clicker 3D</h2>
+          <ul class="studio-spec-chips">
+            <li>2 a 10 teclas con switch real</li>
+            <li>17 colores PLA · sin archivo STL</li>
+            <li>Desde 1 u o lotes para eventos</li>
           </ul>
           <div class="studio-info-links">
-            <a href="personalizar" class="btn btn-outline-dark btn-sm">Ver Nombres 3D</a>
-            <a href="souvenirs" class="btn btn-outline-dark btn-sm">Ver souvenirs</a>
+            <a href="personalizar" class="btn btn-outline-dark btn-sm">Nombres 3D</a>
+            <a href="souvenirs" class="btn btn-outline-dark btn-sm">Souvenirs</a>
           </div>
         </div>
 
         <div class="studio-info-faq">
           <h3 class="faq-heading">Preguntas frecuentes</h3>
-          <div class="faq-list">
+          <div class="faq-list faq-list-clean">
             <details class="faq-item">
               <summary>
-                <span>¿Cuántas teclas y colores puedo elegir en mi Clicker 3D?</span>
+                <span>¿Cuántas teclas y colores puedo elegir?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>Puedes armar tu Clicker 3D de 2 a 10 teclas con letras o símbolos, combinando entre 17 colores reales de filamento PLA tecla por tecla.</p>
+              <p>De 2 a 10 teclas con letras o símbolos y 17 colores PLA.</p>
             </details>
             <details class="faq-item">
               <summary>
-                <span>¿Los Clickers 3D usan switches mecánicos reales?</span>
+                <span>¿Usa switches mecánicos reales?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>Sí. Cada tecla lleva un switch mecánico real e incluye aro metálico para usarlo como llavero de llaves, mochila o detalle antiestrés.</p>
+              <p>Sí, cada tecla lleva switch real y aro metálico.</p>
             </details>
             <details class="faq-item">
               <summary>
-                <span>¿Se pueden pedir Clickers personalizados como souvenir de cumpleaños o evento?</span>
+                <span>¿Hacen lotes para cumpleaños o eventos?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>Sí. Trabajamos desde 1 unidad hasta lotes para cumpleaños, colegios y empresas en Cajamarca, coordinando por WhatsApp al 907 677 175.</p>
+              <p>Sí, desde 1 unidad hasta lotes en Cajamarca por WhatsApp al 907 677 175.</p>
             </details>
           </div>
         </div>

@@ -75,26 +75,26 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "¿Qué piezas puedo personalizar con mi nombre en este estudio 3D?",
+            "name": "¿Qué piezas puedo personalizar aquí?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Puedes previsualizar en 3D hasta 16 caracteres en tres formatos: Llavero 3D con Sombra, Nombre 3D para Lápiz Escolar y Esfera de Nieve con Nombre."
+              "text": "Llavero 3D con Sombra, Nombre para Lápiz y Esfera de 80 mm (hasta 16 caracteres)."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Necesito archivo STL para pedir mi diseño?",
+            "name": "¿Necesito archivo STL?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Solo escribes el nombre, eliges 1 o 2 colores y envías tu diseño o captura PNG por WhatsApp al 907 677 175."
+              "text": "No. Escribes tu nombre, eliges colores y envías tu captura por WhatsApp al 907 677 175."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Sirven para recuerdos de bautizo, cumpleaños o campañas escolares en Cajamarca?",
+            "name": "¿Sirven para souvenirs en Cajamarca?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Preparamos piezas individuales y lotes ordenados para eventos, colegios y celebraciones en Cajamarca con revisión visual previa."
+              "text": "Sí, por unidad o en lotes para bautizos, cumpleaños y colegios."
             }
           }
         ]
@@ -105,7 +105,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
   <script type="importmap">
   {
     "imports": {
@@ -203,17 +203,13 @@
                 <span>Foto PNG</span>
               </button>
             </div>
-            <p class="stage-tip">Arrastra con el dedo o mouse para girar · Rueda o pellizco para acercar</p>
+            <p class="stage-tip">Arrastra para girar · Pellizca para acercar</p>
           </div>
         </div>
 
         <!-- DERECHA: SELECTOR DE PIEZA Y PERSONALIZACIÓN -->
         <div class="studio-panel">
           <div class="studio-panel-head">
-            <div class="studio-kicker">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span>OTRAS PIEZAS CON TU NOMBRE</span>
-            </div>
             <h1 id="multiHeading">Llavero 3D con Sombra</h1>
           </div>
 
@@ -225,7 +221,7 @@
 
           <div class="studio-block">
             <div class="keys-head">
-              <label class="micro-label" for="multiNameInput">Tu nombre (se guarda con el Clicker)</label>
+              <label class="micro-label" for="multiNameInput">Tu nombre</label>
               <span class="color-name-pill" id="multiPieceNote">Solo nombre + fondo sombra</span>
             </div>
             <div class="name-input-wrap">
@@ -298,57 +294,45 @@
       </div>
     </section>
 
-    <!-- Guía SEO de los 3 formatos y FAQ -->
+    <!-- Guía SEO compacta de los 3 formatos y FAQ -->
     <section class="studio-info-section" aria-labelledby="multiInfoHeading">
       <div class="container studio-info-grid">
         <div class="studio-info-copy">
-          <h2 id="multiInfoHeading">Tres piezas 3D con tu nombre hechas en Cajamarca</h2>
-          <p>
-            Escribe hasta 16 caracteres, alterna entre 1 o 2 colores de filamento, descarga tu vista previa en PNG y coordina tu pedido por WhatsApp sin archivo STL.
-          </p>
-          <ul class="studio-spec-list">
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span><strong>Llavero 3D con Sombra:</strong> nombre en relieve sobre contorno sólido con ojal, ideal para mochilas y souvenirs.</span>
-            </li>
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span><strong>Nombre 3D para Lápiz Escolar:</strong> se desliza en lápices estándar y admite tubo de refuerzo opcional.</span>
-            </li>
-            <li>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span><strong>Esfera de Nieve con Nombre:</strong> adorno calado de 80 mm en 1 o 2 colores para árbol, regalo o detalle de temporada.</span>
-            </li>
+          <h2 id="multiInfoHeading">Nombres 3D en Cajamarca</h2>
+          <ul class="studio-spec-chips">
+            <li>Llavero, Lápiz y Esfera (hasta 16 letras)</li>
+            <li>1 o 2 colores PLA · vista PNG</li>
+            <li>Sin archivo STL · unidad o lotes</li>
           </ul>
           <div class="studio-info-links">
-            <a href="souvenirs" class="btn btn-outline-dark btn-sm">Ver souvenirs</a>
-            <a href="clicker" class="btn btn-outline-dark btn-sm">Abrir Clicker 3D</a>
+            <a href="souvenirs" class="btn btn-outline-dark btn-sm">Souvenirs</a>
+            <a href="clicker" class="btn btn-outline-dark btn-sm">Clicker 3D</a>
           </div>
         </div>
 
         <div class="studio-info-faq">
           <h3 class="faq-heading">Preguntas frecuentes</h3>
-          <div class="faq-list">
+          <div class="faq-list faq-list-clean">
             <details class="faq-item">
               <summary>
-                <span>¿Qué piezas puedo personalizar con mi nombre en este estudio 3D?</span>
+                <span>¿Qué piezas puedo personalizar aquí?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>Puedes previsualizar en 3D hasta 16 caracteres en tres formatos: Llavero 3D con Sombra, Nombre 3D para Lápiz Escolar y Esfera de Nieve con Nombre.</p>
+              <p>Llavero 3D con Sombra, Nombre para Lápiz y Esfera de 80 mm (hasta 16 caracteres).</p>
             </details>
             <details class="faq-item">
               <summary>
-                <span>¿Necesito archivo STL para pedir mi diseño?</span>
+                <span>¿Necesito archivo STL?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>No. Solo escribes el nombre, eliges 1 o 2 colores y envías tu diseño o captura PNG por WhatsApp al 907 677 175.</p>
+              <p>No. Escribes tu nombre, eliges colores y envías tu captura por WhatsApp al 907 677 175.</p>
             </details>
             <details class="faq-item">
               <summary>
-                <span>¿Sirven para recuerdos de bautizo, cumpleaños o campañas escolares en Cajamarca?</span>
+                <span>¿Sirven para souvenirs en Cajamarca?</span>
                 <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
-              <p>Sí. Preparamos piezas individuales y lotes ordenados para eventos, colegios y celebraciones en Cajamarca con revisión visual previa.</p>
+              <p>Sí, por unidad o en lotes para bautizos, cumpleaños y colegios.</p>
             </details>
           </div>
         </div>
