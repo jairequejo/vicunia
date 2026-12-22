@@ -147,6 +147,44 @@ function setActiveCategoryFilter(cat) {
   renderGallery(cat);
 }
 
+function buildActionControl(item) {
+  if (item.piece === "clicker") {
+    const a = document.createElement("a");
+    a.className = "model-btn";
+    a.href = "clicker";
+    a.innerHTML = "<span>Abrir Estudio 3D</span>";
+    a.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
+    return a;
+  }
+  if (item.enlace) {
+    const a = document.createElement("a");
+    a.className = "model-btn";
+    a.href = item.enlace;
+    const span = document.createElement("span");
+    span.textContent = item.cta_label || "Ver detalles";
+    a.append(span, makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
+    return a;
+  }
+  const btn = document.createElement("button");
+  btn.className = "model-btn";
+  btn.type = "button";
+  const span = document.createElement("span");
+  span.textContent = item.cta_label || "Cotizar ahora";
+  btn.append(span, makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
+  btn.addEventListener("click", () => {
+    if (lineSelect) {
+      lineSelect.value = item.linea?.includes("Empresas")
+        ? "Vicunia Empresas (Lotes B2B)"
+        : "Vicunia Personas (B2C)";
+    }
+    if (familySelect) familySelect.value = mapCategoryToQuote(item);
+    if (detailsInput) detailsInput.value = `Me interesa: ${item.nombre}. `;
+    document.getElementById("cotizar")?.scrollIntoView({ behavior: "smooth" });
+    window.setTimeout(() => detailsInput?.focus(), 350);
+  });
+  return btn;
+}
+
 function renderGallery(category = "all") {
   if (!galleryGrid) return;
   const items = category === "all" ? loadedModels : loadedModels.filter((m) => m.categoria === category);
@@ -154,36 +192,40 @@ function renderGallery(category = "all") {
 
   items.forEach((item) => {
     const card = document.createElement("article");
-    card.className = "model-card";
+    const hasPhoto = Boolean(item.imagen);
+    card.className = hasPhoto ? "model-card model-card-photo" : "model-card model-card-spec";
 
-    const media = document.createElement("div");
-    media.className = "model-media";
-    if (item.imagen) {
+    if (hasPhoto) {
+      const media = document.createElement("div");
+      media.className = "model-media";
       const img = document.createElement("img");
       img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
       img.alt = item.nombre;
       img.loading = "lazy";
+      img.decoding = "async";
       if (item.width && item.height) {
         img.width = item.width;
         img.height = item.height;
       }
       media.appendChild(img);
-    } else {
-      const ph = document.createElement("div");
-      ph.className = "model-placeholder";
-      const iconBox = document.createElement("span");
-      iconBox.className = "placeholder-icon";
-      iconBox.appendChild(makeSvg(GALLERY_ICONS[item.icono] || GALLERY_ICONS.sparkles, 24));
-      const lbl = document.createElement("span");
-      lbl.textContent = item.categoria;
-      ph.append(iconBox, lbl);
-      media.appendChild(ph);
-    }
 
-    const tag = document.createElement("span");
-    tag.className = "model-tag";
-    tag.textContent = item.categoria;
-    media.appendChild(tag);
+      const tag = document.createElement("span");
+      tag.className = "model-tag";
+      tag.textContent = item.categoria;
+      media.appendChild(tag);
+      card.appendChild(media);
+    } else {
+      const specHead = document.createElement("div");
+      specHead.className = "model-spec-head";
+      const iconBox = document.createElement("span");
+      iconBox.className = "model-spec-icon";
+      iconBox.appendChild(makeSvg(GALLERY_ICONS[item.icono] || GALLERY_ICONS.sparkles, 22));
+      const cat = document.createElement("span");
+      cat.className = "model-spec-cat";
+      cat.textContent = item.categoria;
+      specHead.append(iconBox, cat);
+      card.appendChild(specHead);
+    }
 
     const body = document.createElement("div");
     body.className = "model-body";
@@ -194,29 +236,17 @@ function renderGallery(category = "all") {
     const p = document.createElement("p");
     p.textContent = item.personalizable || item.descripcion;
 
-    const bodyFooter = item.piece === "clicker" ? document.createElement("a") : document.createElement("button");
-    bodyFooter.className = "model-btn";
-    if (item.piece === "clicker") {
-      bodyFooter.href = "clicker";
-      bodyFooter.innerHTML = "<span>Abrir en Estudio 3D</span>";
-      bodyFooter.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
-    } else {
-      bodyFooter.type = "button";
-      bodyFooter.innerHTML = "<span>Cotizar</span>";
-      bodyFooter.appendChild(makeSvg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 15));
-      bodyFooter.addEventListener("click", () => {
-        if (lineSelect) {
-          lineSelect.value = item.linea?.includes("Empresas") ? "Vicunia Empresas (Lotes B2B)" : "Vicunia Personas (B2C)";
-        }
-        if (familySelect) familySelect.value = mapCategoryToQuote(item);
-        if (detailsInput) detailsInput.value = `Me interesa: ${item.nombre}. `;
-        document.getElementById("cotizar")?.scrollIntoView({ behavior: "smooth" });
-        window.setTimeout(() => detailsInput?.focus(), 350);
-      });
+    body.append(h3, p);
+
+    if (!hasPhoto && item.tiempo_aprox) {
+      const scale = document.createElement("span");
+      scale.className = "model-spec-scale";
+      scale.textContent = item.tiempo_aprox;
+      body.appendChild(scale);
     }
 
-    body.append(h3, p, bodyFooter);
-    card.append(media, body);
+    body.appendChild(buildActionControl(item));
+    card.appendChild(body);
     galleryGrid.appendChild(card);
   });
 }
@@ -249,8 +279,22 @@ async function loadGallery() {
 
 /* ---------------- Cotizador rápido WhatsApp ---------------- */
 const quoteForm = document.getElementById("quoteForm");
+const quoteFeedback = document.getElementById("quoteFeedback");
+function setQuoteFeedback(message, isError = false) {
+  if (!quoteFeedback) return;
+  quoteFeedback.hidden = false;
+  quoteFeedback.classList.toggle("is-error", isError);
+  quoteFeedback.textContent = message;
+}
+
 quoteForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  const desc = detailsInput?.value.trim() || "";
+  if (desc.length < 4) {
+    setQuoteFeedback("Escribe brevemente qué deseas personalizar antes de enviar.", true);
+    detailsInput?.focus();
+    return;
+  }
   const lines = [
     "Hola VICUNIA, quiero cotizar:",
     `- Línea: ${lineSelect?.value || "Vicunia Personas (B2C)"}`,
@@ -259,9 +303,13 @@ quoteForm?.addEventListener("submit", (e) => {
   ];
   const dateVal = document.getElementById("eventDate")?.value;
   if (dateVal) lines.push(`- Fecha estimada: ${dateVal}`);
-  const desc = detailsInput?.value.trim();
-  if (desc) lines.push(`- Detalle: ${desc}`);
-  window.open(`https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+  lines.push(`- Detalle: ${desc}`);
+  setQuoteFeedback("Abriendo WhatsApp con tu cotización lista…");
+  window.open(
+    `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
 });
 
 /* ---------------- Barra móvil al scrollear ---------------- */

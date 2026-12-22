@@ -1,38 +1,42 @@
 /* Landing narrative: introduction -> creation/catalogue -> ordering.
-   Backgrounds share their boundary color. Artwork belongs to its content block. */
-.landing-page {
-  --surface-order: #f6f3ff;
-  --surface-studio: #f3f0ff;
-  --line-soft: #e2daf4;
-  background: #fff;
+   Uses official VICUNIA tokens from styles.css (zero off-palette hexes). */
+.landing-page,
+.souvenirs-page {
+  --surface-order: var(--lavanda-suave);
+  --surface-studio: var(--lavanda-suave);
+  --line-soft: var(--borde);
+  background: var(--blanco);
 }
 
-.landing-page main > section { background-repeat: no-repeat; }
+.landing-page main > section,
+.souvenirs-page main > section { background-repeat: no-repeat; }
 
-/* Introduction fades into the same white used by category navigation. */
-.landing-page .brand-hero {
-  background: linear-gradient(180deg, #f0eaff 0%, #f8f6ff 65%, #fff 100%);
+/* Introduction fades cleanly into white for category dock / content. */
+.landing-page .brand-hero,
+.souvenirs-page .brand-hero {
+  background: linear-gradient(180deg, var(--lavanda-claro) 0%, var(--lavanda-suave) 58%, var(--blanco) 100%);
   border-bottom: 0;
 }
 
 .landing-page .hero-showcase-card {
-  box-shadow: 0 18px 40px rgb(64 43 119 / 10%);
+  box-shadow: 0 18px 40px rgb(34 36 70 / 10%);
 }
 
-.landing-page .brand-isotipo { object-fit: contain; }
+.landing-page .brand-isotipo,
+.souvenirs-page .brand-isotipo { object-fit: contain; }
 
 .landing-page .occasion-band {
-  background: #fff;
+  background: var(--blanco);
   border-bottom: 0;
-  padding-bottom: 2rem;
+  padding-bottom: var(--space-8);
 }
 
 /* The clicker has one contained workspace; its surroundings continue the page. */
 .landing-page .clicker-promo-section {
-  background: #fff;
+  background: var(--blanco);
   border-bottom: 0;
-  padding-top: 1rem;
-  padding-bottom: 3rem;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-12);
 }
 
 .landing-page .clicker-promo-card {
@@ -46,10 +50,10 @@
   position: relative;
   min-height: 360px;
   overflow: hidden;
-  background: #e6dffe;
-  border: 1px solid #d5cbfa;
+  background: var(--lavanda-claro);
+  border: 1px solid var(--borde);
   border-radius: 20px;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .landing-page .clicker-promo-visual img,
@@ -60,50 +64,57 @@
   object-fit: contain;
 }
 
-/* A quiet catalogue keeps the actual product photographs in focus. */
+/* A quiet catalogue keeps actual product photographs and spec cards legible. */
 .landing-page #catalogo {
-  background: #fff;
-  padding-top: 2rem;
+  background: var(--blanco);
+  padding-top: var(--space-10);
 }
 
 .landing-page .model-media:has(> img) { aspect-ratio: 4 / 4.2; }
 .landing-page .model-media img { object-position: center 44%; }
 
 /* Process and quote are one continuous ordering area, ending at the footer. */
-.landing-page #como-pedir {
-  background: linear-gradient(180deg, #fff 0, var(--surface-order) 128px);
+.landing-page #como-pedir,
+.souvenirs-page #como-pedir-souvenirs {
+  background: linear-gradient(180deg, var(--blanco) 0, var(--surface-order) 128px);
   border: 0;
-  padding-bottom: 1.5rem;
+  padding-bottom: var(--space-6);
 }
 
-.landing-page .step-card {
-  background: #fff;
+.landing-page .step-card,
+.souvenirs-page .step-card {
+  background: var(--blanco);
   border-color: var(--line-soft);
 }
 
-.landing-page .step-visual {
+.landing-page .step-visual,
+.souvenirs-page .step-visual {
   height: 168px;
   align-items: center;
 }
 
-.landing-page .step-visual img {
+.landing-page .step-visual img,
+.souvenirs-page .step-visual img {
   width: 160px;
   height: 160px;
   max-height: none;
   object-fit: contain;
 }
 
-.landing-page .scales-strip { border-color: var(--line-soft); }
+.landing-page .scales-strip,
+.souvenirs-page .scales-strip { border-color: var(--line-soft); }
 
-.landing-page #cotizar {
+.landing-page #cotizar,
+.souvenirs-page #cotizar-souvenirs {
   background: var(--surface-order);
   border: 0;
-  padding-top: 2rem;
+  padding-top: var(--space-10);
 }
 
-.landing-page .quote-form {
+.landing-page .quote-form,
+.souvenirs-page .quote-form {
   border-color: var(--line-soft);
-  box-shadow: 0 12px 30px rgb(64 43 119 / 7%);
+  box-shadow: 0 12px 30px rgb(34 36 70 / 7%);
 }
 
 @media (max-width: 680px) {
@@ -122,19 +133,19 @@
 /* Playback control stays available when automatic motion is disabled. */
 .landing-page .clicker-promo-visual {
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--space-3);
 }
 
 .landing-page .mascot-toggle {
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid #b9a7fc;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--lavanda);
   border-radius: 999px;
-  background: #fff;
-  color: #222446;
+  background: var(--blanco);
+  color: var(--texto);
   font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
-.landing-page .mascot-toggle:hover { background: #f3f0ff; }
+.landing-page .mascot-toggle:hover { background: var(--lavanda-suave); }

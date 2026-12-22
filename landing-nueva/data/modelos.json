@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "storage_base": "",
-  "_nota_fotos_pendientes": "Cuando guardes en assets/fotos/ las 4 fotos faltantes (foto-primera-comunion.jpg, foto-clickers-regalo.jpg, foto-llaveros-lote.jpg, foto-senaletica-negocio.jpg), reemplaza el campo 'imagen': null por su ruta 'assets/fotos/...'. Mientras tanto la galería usa únicamente las 5 fotos reales verificadas en disco.",
+  "_nota_fotos_pendientes": "Cuando guardes en assets/fotos/ las fotos faltantes (foto-primera-comunion.jpg, foto-llaveros-lote.jpg, foto-senaletica-negocio.jpg), reemplaza 'imagen': null por su ruta real. Mientras tanto, la galería usa fichas editoriales compactas sin recuadros vacíos, más las 4 imágenes reales verificadas.",
   "categorias": [
     "Mascotas y Regalos",
     "Souvenirs y Eventos",
@@ -57,6 +57,22 @@
       "descripcion": "Versión estilizada de gran expresión para cumpleaños, aniversarios y amantes de las mascotas."
     },
     {
+      "id": "clickers-nombre-regalo",
+      "nombre": "Clickers mecánicos con nombre",
+      "categoria": "Llaveros y Clickers",
+      "linea": "Vicunia Personas (B2C)",
+      "familia": "Llaveros personalizados por lote",
+      "piece": "clicker",
+      "imagen": "assets/og/og-clicker.jpg",
+      "icono": "layers",
+      "archivo_3mf": "vicunia/clickers/clicker-teclas-nombre.3mf",
+      "personalizable": "De 2 a 10 teclas, colores combinados y aro metálico",
+      "tiempo_aprox": "Unidad o micro-lote 12–24 u",
+      "descripcion": "Llavero táctil con switches mecánicos reales y letras en relieve para regalar o llevar en mochila y llaves.",
+      "width": 1200,
+      "height": 630
+    },
+    {
       "id": "recuerdos-comunion-bautizo",
       "nombre": "Souvenirs de Bautizo y Primera Comunión",
       "categoria": "Souvenirs y Eventos",
@@ -69,7 +85,9 @@
       "archivo_3mf": "vicunia/eventos/recuerdo-comunion-bautizo.3mf",
       "personalizable": "Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda",
       "tiempo_aprox": "Lotes 12–24 / 25–49 / 50–99 u",
-      "descripcion": "Souvenirs y recuerdos personalizados en 3D en Cajamarca para bautizo, primera comunión y confirmación, con presentación ordenada y vista previa."
+      "descripcion": "Souvenirs y recuerdos personalizados en 3D en Cajamarca para bautizo, primera comunión y confirmación, con presentación ordenada y vista previa.",
+      "enlace": "souvenirs",
+      "cta_label": "Ver souvenirs"
     },
     {
       "id": "souvenirs-cumpleanos-baby-shower",
@@ -82,22 +100,9 @@
       "icono": "sparkles",
       "personalizable": "Nombre del festejado, temática, fecha y colores a elección",
       "tiempo_aprox": "Lotes 12–24 / 25–49 / 50–99 u",
-      "descripcion": "Recuerdos y detalles personalizados en 3D para cumpleaños infantiles, baby shower y graduaciones en Cajamarca."
-    },
-    {
-      "id": "clickers-nombre-regalo",
-      "nombre": "Clickers mecánicos con nombre",
-      "categoria": "Llaveros y Clickers",
-      "linea": "Vicunia Personas (B2C)",
-      "familia": "Llaveros personalizados por lote",
-      "piece": "clicker",
-      "imagen": null,
-      "foto_pendiente": "assets/fotos/foto-clickers-regalo.jpg",
-      "icono": "layers",
-      "archivo_3mf": "vicunia/clickers/clicker-teclas-nombre.3mf",
-      "personalizable": "De 2 a 10 teclas, colores combinados y aro metálico",
-      "tiempo_aprox": "Unidad o micro-lote 12–24 u",
-      "descripcion": "Llavero táctil con switches mecánicos reales y letras en relieve para regalar o llevar en mochila y llaves."
+      "descripcion": "Recuerdos y detalles personalizados en 3D para cumpleaños infantiles, baby shower y graduaciones en Cajamarca.",
+      "enlace": "souvenirs",
+      "cta_label": "Ver souvenirs"
     },
     {
       "id": "llaveros-lote-personalizados",
@@ -112,7 +117,8 @@
       "archivo_3mf": "vicunia/llaveros/llavero-plantilla-lote.3mf",
       "personalizable": "Nombre individual o logotipo en relieve + herraje",
       "tiempo_aprox": "Escalas 12–24 / 25–49 / 50–99 / 100+ u",
-      "descripcion": "Plantillas circular, escudo o rectangular repetibles con acabado parejo para cumpleaños, colegios y campañas."
+      "descripcion": "Plantillas circular, escudo o rectangular repetibles con acabado parejo para cumpleaños, colegios y campañas.",
+      "cta_label": "Cotizar lote"
     },
     {
       "id": "senaletica-displays-empresas",
@@ -127,7 +133,8 @@
       "archivo_3mf": "vicunia/empresas/senaletica-mostrador-relieve.3mf",
       "personalizable": "Logotipo en relieve, horarios o placas de recepción",
       "tiempo_aprox": "Lotes B2B 20–100+ u o pieza de mostrador",
-      "descripcion": "Letreros de horarios, placas de puertas, nombres para lápices o recepción y displays visuales con la identidad de tu negocio."
+      "descripcion": "Letreros de horarios, placas de puertas, nombres para lápices o recepción y displays visuales con la identidad de tu negocio.",
+      "cta_label": "Cotizar empresa"
     }
   ]
 }

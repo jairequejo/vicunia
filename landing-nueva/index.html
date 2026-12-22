@@ -57,6 +57,12 @@
         "image": "https://vicuniacax.com/assets/og/og-landing.jpg?v=2",
         "description": "Un detalle tuyo, hecho en Cajamarca. Diseños personalizados en 3D sin archivo STL: souvenirs de bautizo, cumpleaños y primera comunión, figuras de mascotas desde foto, clickers mecánicos con nombre y lotes para empresas.",
         "telephone": "+51 907 677 175",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+51 907 677 175",
+          "contactType": "sales",
+          "availableLanguage": ["es"]
+        },
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Cajamarca",
@@ -107,6 +113,19 @@
         "publisher": { "@id": "https://vicuniacax.com/#business" }
       },
       {
+        "@type": "WebPage",
+        "@id": "https://vicuniacax.com/#webpage",
+        "url": "https://vicuniacax.com/",
+        "name": "VICUNIA Cajamarca — Diseños Personalizados 3D y Souvenirs",
+        "inLanguage": "es-PE",
+        "isPartOf": { "@id": "https://vicuniacax.com/#website" },
+        "about": { "@id": "https://vicuniacax.com/#business" },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://vicuniacax.com/assets/og/og-landing.jpg?v=2"
+        }
+      },
+      {
         "@type": "FAQPage",
         "mainEntity": [
           {
@@ -149,11 +168,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=25" />
-  <link rel="stylesheet" href="imagery.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="imagery.css?v=5" />
 </head>
 <body class="landing-page">
-  <a class="skip-link" href="#catalogo">Ir al catálogo</a>
+  <a class="skip-link" href="#main">Ir al contenido principal</a>
 
   <!-- Sprite SVG Lucide uniforme (24x24, stroke-width="1.8") -->
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -243,7 +262,7 @@
         <div class="brand-hero-visual">
           <div class="hero-showcase-card">
             <div class="rainbow-strip" aria-hidden="true"></div>
-            <div class="hero-photo-main">
+            <div class="hero-photo-main hero-photo-main-clean">
               <img
                 src="assets/fotos/mini-orange.webp"
                 alt="Figura 3D personalizada de mascota terminada por VICUNIA"
@@ -253,25 +272,24 @@
                 decoding="async"
               />
               <span class="hero-badge-mango">De foto real a figura 3D</span>
-
-              <div class="hero-before-inset">
-                <img
-                  src="assets/fotos/real-golden.webp"
-                  alt="Fotografía real de referencia de la mascota"
-                  width="1035"
-                  height="1280"
-                />
-                <span>Tu foto real</span>
+            </div>
+            <div class="hero-compare-strip" aria-label="Comparativa de foto real a acabado físico 3D">
+              <div class="hero-compare-item">
+                <img src="assets/fotos/real-golden.webp" alt="Fotografía real de referencia de la mascota" width="1035" height="1280" decoding="async" />
+                <div class="hero-compare-meta">
+                  <strong>Tu foto real</strong>
+                  <span>Envías por WhatsApp</span>
+                </div>
               </div>
-
-              <div class="hero-mini-inset">
-                <img
-                  src="assets/fotos/mini-blackwhite.webp"
-                  alt="Retrato 3D de mascota bicolor"
-                  width="960"
-                  height="1280"
-                />
-                <span>Acabado físico</span>
+              <span class="hero-compare-arrow" aria-hidden="true">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow-right"/></svg>
+              </span>
+              <div class="hero-compare-item">
+                <img src="assets/fotos/mini-blackwhite.webp" alt="Retrato 3D físico de mascota bicolor" width="960" height="1280" decoding="async" />
+                <div class="hero-compare-meta">
+                  <strong>Acabado físico</strong>
+                  <span>Revisión previa</span>
+                </div>
               </div>
             </div>
           </div>
@@ -351,7 +369,7 @@
             <div class="promo-actions">
               <a href="clicker" class="btn btn-primary" id="promoOpenStudioBtn">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-                <span>Abrir Estudio 3D de Clickers</span>
+                <span>Abrir Estudio 3D</span>
               </a>
             </div>
 
@@ -401,7 +419,6 @@
       <div class="container">
         <div class="section-header-row">
           <div>
-            <span class="section-kicker">CATÁLOGO CAJAMARCA</span>
             <h2>Todo lo que personalizamos a pedido</h2>
           </div>
           <div class="filter-bar" id="galleryFilters" role="tablist" aria-label="Filtrar catálogo">
@@ -414,93 +431,105 @@
         </div>
 
         <div class="gallery-grid" id="galleryGrid" aria-live="polite">
-          <article class="model-card">
+          <article class="model-card model-card-photo">
             <div class="model-media">
-              <img src="assets/fotos/mini-orange.webp" alt="Figura personalizada de mascota desde foto" width="1100" height="1467" loading="lazy" />
+              <img src="assets/fotos/mini-orange.webp" alt="Figura personalizada de mascota desde foto" width="1100" height="1467" loading="lazy" decoding="async" />
               <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
               <h3>Figura personalizada de mascota desde foto</h3>
               <p>Modelado fiel a tu foto real + nombre opcional</p>
-              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="model-btn" href="#cotizar"><span>Cotizar ahora</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
 
-          <article class="model-card">
+          <article class="model-card model-card-photo">
             <div class="model-media">
-              <div class="model-placeholder">
-                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
-                <span>Souvenirs y Eventos</span>
-              </div>
-              <span class="model-tag">Souvenirs y Eventos</span>
+              <img src="assets/fotos/mini-blackwhite.webp" alt="Retrato 3D de mascota bicolor" width="960" height="1280" loading="lazy" decoding="async" />
+              <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
-              <h3>Souvenirs de Bautizo y Primera Comunión</h3>
-              <p>Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda</p>
-              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <h3>Retrato 3D de mascota bicolor</h3>
+              <p>Postura sentada + detalle de expresión y colores</p>
+              <a class="model-btn" href="#cotizar"><span>Cotizar ahora</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
 
-          <article class="model-card">
+          <article class="model-card model-card-photo">
             <div class="model-media">
-              <div class="model-placeholder">
-                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
-                <span>Souvenirs y Eventos</span>
-              </div>
-              <span class="model-tag">Souvenirs y Eventos</span>
+              <img src="assets/fotos/mini-yellow.webp" alt="Miniatura estilizada de mascota" width="1100" height="1467" loading="lazy" decoding="async" />
+              <span class="model-tag">Mascotas y Regalos</span>
             </div>
             <div class="model-body">
-              <h3>Souvenirs de Cumpleaños y Baby Shower</h3>
-              <p>Nombre del festejado, temática, fecha y colores a elección</p>
-              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <h3>Miniatura estilizada de mascota</h3>
+              <p>Paleta de pelaje, pose y nombre en base</p>
+              <a class="model-btn" href="#cotizar"><span>Cotizar ahora</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
 
-          <article class="model-card">
+          <article class="model-card model-card-photo">
             <div class="model-media">
-              <div class="model-placeholder">
-                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
-                <span>Llaveros y Clickers</span>
-              </div>
+              <img src="assets/og/og-clicker.jpg" alt="Clickers mecánicos con nombre en 3D" width="1200" height="630" loading="lazy" decoding="async" />
               <span class="model-tag">Llaveros y Clickers</span>
             </div>
             <div class="model-body">
               <h3>Clickers mecánicos con nombre</h3>
               <p>De 2 a 10 teclas, colores combinados y aro metálico</p>
-              <a class="model-btn" href="clicker"><span>Abrir en Estudio 3D</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="model-btn" href="clicker"><span>Abrir Estudio 3D</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
 
-          <article class="model-card">
-            <div class="model-media">
-              <div class="model-placeholder">
-                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
-                <span>Llaveros y Clickers</span>
-              </div>
-              <span class="model-tag">Llaveros y Clickers</span>
+          <article class="model-card model-card-spec">
+            <div class="model-spec-head">
+              <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+              <span class="model-spec-cat">Souvenirs y Eventos</span>
+            </div>
+            <div class="model-body">
+              <h3>Souvenirs de Bautizo y Primera Comunión</h3>
+              <p>Nombre, fecha, símbolo y tono crema, blanco, celeste o lavanda</p>
+              <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
+              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card model-card-spec">
+            <div class="model-spec-head">
+              <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+              <span class="model-spec-cat">Souvenirs y Eventos</span>
+            </div>
+            <div class="model-body">
+              <h3>Souvenirs de Cumpleaños y Baby Shower</h3>
+              <p>Nombre del festejado, temática, fecha y colores a elección</p>
+              <span class="model-spec-scale">Lotes 12–24 / 25–49 / 50–99 u</span>
+              <a class="model-btn" href="souvenirs"><span>Ver souvenirs</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="model-card model-card-spec">
+            <div class="model-spec-head">
+              <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></span>
+              <span class="model-spec-cat">Llaveros y Clickers</span>
             </div>
             <div class="model-body">
               <h3>Llaveros personalizados por lote</h3>
               <p>Nombre individual o logotipo en relieve + herraje</p>
-              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <span class="model-spec-scale">Escalas 12–24 / 25–49 / 50–99 / 100+ u</span>
+              <a class="model-btn" href="#cotizar"><span>Cotizar lote</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
 
-          <article class="model-card">
-            <div class="model-media">
-              <div class="model-placeholder">
-                <span class="placeholder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg></span>
-                <span>Empresas</span>
-              </div>
-              <span class="model-tag">Empresas</span>
+          <article class="model-card model-card-spec">
+            <div class="model-spec-head">
+              <span class="model-spec-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg></span>
+              <span class="model-spec-cat">Empresas</span>
             </div>
             <div class="model-body">
               <h3>Señalética decorativa y displays de mostrador</h3>
               <p>Logotipo en relieve, horarios o placas de recepción</p>
-              <a class="model-btn" href="#cotizar"><span>Cotizar</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <span class="model-spec-scale">Lotes B2B 20–100+ u o pieza de mostrador</span>
+              <a class="model-btn" href="#cotizar"><span>Cotizar empresa</span><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </article>
-        </div>
       </div>
     </section>
 
@@ -508,7 +537,6 @@
     <section class="section section-cream" id="como-pedir">
       <div class="container">
         <div class="section-head-compact">
-          <span class="section-kicker">PROCESO CLARO</span>
           <h2>De tu idea al objeto en cuatro pasos</h2>
         </div>
 
@@ -566,10 +594,9 @@
 
     <!-- BANDA 5.5: SOUVENIRS EN CAJAMARCA + PREGUNTAS FRECUENTES -->
     <section class="section section-white" id="souvenirs-y-faq">
-      <div class="container">
+      <div class="container souvenirs-faq-layout">
         <div class="souvenirs-summary-card">
           <div class="souvenirs-summary-copy">
-            <span class="section-kicker">EVENTOS Y CELEBRACIONES</span>
             <h2>Souvenirs y diseños personalizados 3D en Cajamarca</h2>
             <p class="section-lead-sub">
               Creamos recuerdos personalizados con nombre, fecha y colores para tus eventos sin que necesites traer archivo STL.
@@ -583,7 +610,7 @@
           </div>
           <div class="souvenirs-summary-action">
             <a href="souvenirs" class="btn btn-primary">
-              <span>Ver catálogo de souvenirs y eventos</span>
+              <span>Ver souvenirs 3D</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
           </div>
@@ -632,7 +659,6 @@
     <section class="section section-lavender" id="cotizar">
       <div class="container quote-layout">
         <div class="quote-copy">
-          <span class="section-kicker">SOUVENIRS · MASCOTAS · DISEÑOS 3D · EMPRESAS</span>
           <h2>¿Buscas recuerdos, figuras o lotes corporativos?</h2>
           <p>
             Escríbenos qué necesitas y te respondemos directo por WhatsApp con tiempos y cotización real según cantidad.
@@ -690,8 +716,9 @@
 
             <button type="submit" class="btn btn-primary btn-block">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
-              <span>Cotizar por WhatsApp (907 677 175)</span>
+              <span>Cotizar por WhatsApp</span>
             </button>
+            <p class="quote-feedback" id="quoteFeedback" role="status" aria-live="polite" hidden></p>
           </div>
         </form>
       </div>
@@ -750,7 +777,7 @@
     </div>
   </div>
 
-  <script type="module" src="landing.js?v=6"></script>
+  <script type="module" src="landing.js?v=7"></script>
   <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>
