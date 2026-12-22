@@ -168,7 +168,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
   <link rel="stylesheet" href="imagery.css?v=6" />
 </head>
 <body class="landing-page">
@@ -231,32 +231,26 @@
 
           <h1>Un detalle tuyo, hecho en Cajamarca.</h1>
           <p class="hero-v2-lead">
-            Convertimos tu foto, nombre o idea en figuras 3D de mascotas, clickers mecánicos y souvenirs a pedido.
+            Figuras 3D de tu mascota desde foto, souvenirs de bautizo y cumpleaños, clickers con tu nombre y lotes a pedido.
           </p>
 
-          <div class="hero-creator-box" id="heroCreatorBox">
-            <label class="hero-creator-label" for="heroNameInput">Escribe un nombre y pruébalo al instante</label>
-            <div class="hero-creator-row">
-              <input id="heroNameInput" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Ej. Sofía, Mateo..." aria-label="Nombre para personalizar tu diseño 3D" />
-            </div>
-            <div class="hero-sample-chips" role="group" aria-label="Nombres de prueba rápida">
-              <span class="hero-sample-label">Prueba:</span>
-              <button type="button" class="hero-sample-chip" data-hero-sample="SOFIA" aria-pressed="false">Sofía</button>
-              <button type="button" class="hero-sample-chip" data-hero-sample="MATEO" aria-pressed="false">Mateo</button>
-              <button type="button" class="hero-sample-chip" data-hero-sample="LUNA" aria-pressed="false">Luna</button>
-            </div>
-          </div>
-
           <div class="hero-v2-actions">
-            <a href="clicker" class="btn btn-primary btn-lg" id="heroPrimaryCta">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-              <span id="heroPrimaryCtaLabel">Diseñar Clicker 3D</span>
-            </a>
-            <a href="#catalogo" class="btn btn-outline-dark btn-lg" id="heroSecondaryCta">
-              <span id="heroSecondaryCtaLabel">Explorar catálogo</span>
+            <a href="#catalogo" class="btn btn-primary btn-lg" id="heroPrimaryCta">
+              <span id="heroPrimaryCtaLabel">Explorar catálogo</span>
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
+            <a href="souvenirs" class="btn btn-outline-dark btn-lg" id="heroSecondaryCta">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
+              <span id="heroSecondaryCtaLabel">Souvenirs y eventos</span>
+            </a>
           </div>
+
+          <nav class="hero-quick-links" aria-label="Ir directo a una línea">
+            <a href="#transformacion-3d" class="hero-quick-pill">Mascotas 3D</a>
+            <a href="souvenirs" class="hero-quick-pill">Souvenirs</a>
+            <a href="#estudio-clicker" class="hero-quick-pill">Clicker 3D</a>
+            <a href="#cotizar" class="hero-quick-pill">Empresas</a>
+          </nav>
         </div>
 
         <div class="hero-bento-v2" aria-label="Galería destacada de VICUNIA">
@@ -363,6 +357,19 @@
             Elige de 2 a 10 teclas con switches mecánicos reales, combina colores tecla por tecla, escúchalo sonar y compártelo por WhatsApp.
           </p>
 
+          <div class="workshop-creator-box" id="heroCreatorBox">
+            <label class="hero-creator-label" for="heroNameInput">Escribe un nombre y pruébalo en las teclas:</label>
+            <div class="hero-creator-row">
+              <input id="heroNameInput" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Ej. Sofía, Mateo..." aria-label="Nombre para personalizar tu Clicker 3D" />
+            </div>
+            <div class="hero-sample-chips" role="group" aria-label="Nombres de prueba rápida">
+              <span class="hero-sample-label">Prueba:</span>
+              <button type="button" class="hero-sample-chip" data-hero-sample="SOFIA" aria-pressed="false">Sofía</button>
+              <button type="button" class="hero-sample-chip" data-hero-sample="MATEO" aria-pressed="false">Mateo</button>
+              <button type="button" class="hero-sample-chip" data-hero-sample="LUNA" aria-pressed="false">Luna</button>
+            </div>
+          </div>
+
           <div class="workshop-controls" role="group" aria-label="Colores y sonido del Clicker de prueba">
             <button type="button" class="workshop-palette-btn is-active" data-demo-palette="femenino" aria-pressed="true">Lavanda</button>
             <button type="button" class="workshop-palette-btn" data-demo-palette="masculino" aria-pressed="false">Fuego</button>
@@ -387,7 +394,7 @@
           <div class="promo-actions">
             <a href="clicker" class="btn btn-primary btn-lg" id="promoOpenStudioBtn">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-              <span>Abrir Estudio 3D</span>
+              <span id="promoOpenStudioLabel">Abrir Estudio 3D</span>
             </a>
           </div>
 
@@ -835,7 +842,7 @@
   <!-- Barra móvil rápida -->
   <div class="mobile-wa-bar" id="mobileWaBar" aria-label="Acceso rápido">
     <div class="mobile-bar-grid">
-      <a href="clicker" class="btn btn-outline-dark btn-sm">Estudio 3D</a>
+      <a href="#catalogo" class="btn btn-outline-dark btn-sm">Catálogo</a>
       <a href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
         <span>WhatsApp</span>
@@ -843,7 +850,7 @@
     </div>
   </div>
 
-  <script type="module" src="landing.js?v=10"></script>
+  <script type="module" src="landing.js?v=11"></script>
   <script type="module" src="mascot-motion.js?v=2"></script>
 </body>
 </html>

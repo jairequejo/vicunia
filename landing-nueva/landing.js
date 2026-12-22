@@ -75,6 +75,7 @@ const demoKeycapsEl = document.getElementById("demoKeycaps");
 const demoSoundToggle = document.getElementById("demoSoundToggle");
 const demoSoundLabel = document.getElementById("demoSoundLabel");
 const promoOpenStudioBtn = document.getElementById("promoOpenStudioBtn");
+const promoOpenStudioLabel = document.getElementById("promoOpenStudioLabel");
 const crossSellWord = document.getElementById("crossSellWord");
 const crossSellClicker = document.getElementById("crossSellClicker");
 const crossSellLlavero = document.getElementById("crossSellLlavero");
@@ -174,21 +175,14 @@ function syncWorkshopUI({ persistName = false } = {}) {
     saveClientName(customWord);
   }
 
-  // Hero possessive CTAs (IKEA Effect)
-  if (heroPrimaryCta) heroPrimaryCta.href = clickerHref;
-  if (heroPrimaryCtaLabel) {
-    heroPrimaryCtaLabel.textContent = customWord ? `Ver «${customWord}» en 3D` : "Diseñar Clicker 3D";
-  }
-  if (heroSecondaryCta) {
-    heroSecondaryCta.href = customWord ? buildPersonalizarUrl("llavero", customWord) : "#catalogo";
-  }
-  if (heroSecondaryCtaLabel) {
-    heroSecondaryCtaLabel.textContent = customWord ? "Ver en llavero o lápiz" : "Explorar catálogo";
-  }
+  // Hero CTAs stay focused on full store (#catalogo & souvenirs); update Clicker badge & studio band CTA
   if (heroClickerLiveBadge) {
     heroClickerLiveBadge.textContent = customWord
       ? `${customWord} · ${customWord.length} teclas`
       : "Clickers 2–10 teclas";
+  }
+  if (promoOpenStudioLabel) {
+    promoOpenStudioLabel.textContent = customWord ? `Ver «${customWord}» en Estudio 3D` : "Abrir Estudio 3D";
   }
 
   // Quick sample chip active state
