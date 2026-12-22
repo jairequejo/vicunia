@@ -4686,3 +4686,82 @@ p { text-wrap: pretty; }
     padding: var(--space-6);
   }
 }
+
+/* ==========================================================================
+   MEDIA CONCORDANCE V3 (2026-12-22) — Studio photos across Home & Souvenirs
+   ========================================================================== */
+.bento-tile-souvenir > img {
+  object-position: center 45%;
+}
+
+.landing-page #catalogo .model-card-photo .model-media-square img {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.souvenirs-hero-bento {
+  height: clamp(320px, 42vh, 410px);
+}
+
+.souvenirs-hero-bento .bento-tile-main > img {
+  object-position: center 45%;
+}
+
+.souvenir-card-media {
+  aspect-ratio: 4 / 3.4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--lavanda-suave);
+  border: 1px solid var(--borde);
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.souvenir-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+}
+
+.souvenirs-page .souvenirs-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.souvenirs-page .souvenir-card,
+.souvenirs-page .souvenir-card-featured {
+  grid-column: span 1;
+  padding: var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .souvenirs-page .souvenirs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .souvenirs-hero-bento {
+    height: auto;
+  }
+  .souvenirs-page .souvenirs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Micro-polish Media V3: high-contrast scrim on pastel/text souvenir hero tiles + crisp featured button */
+.bento-tile-souvenir .bento-tile-scrim {
+  padding: 0.55rem 0.75rem;
+  background: rgba(26, 28, 51, 0.88);
+}
+
+.souvenirs-page .souvenir-card-featured .model-btn {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+}
+.souvenirs-page .souvenir-card-featured .model-btn:hover {
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--blanco);
+}

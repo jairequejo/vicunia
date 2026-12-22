@@ -156,7 +156,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=31" />
   <link rel="stylesheet" href="imagery.css?v=6" />
 </head>
 <body class="souvenirs-page">
@@ -259,25 +259,50 @@
           </ul>
         </div>
 
-        <div class="brand-hero-visual">
-          <div class="souvenirs-hero-card">
-            <div class="rainbow-strip" aria-hidden="true"></div>
-            <div class="souvenirs-hero-inner">
-              <img
-                src="assets/mascota-oficial/empacando-512.webp"
-                alt="Mascota oficial de VICUNIA empacando souvenirs personalizados para eventos"
-                width="512"
-                height="512"
-                fetchpriority="high"
-                decoding="async"
-              />
-              <div class="souvenirs-hero-caption">
-                <span class="hero-badge-inline">Pedidos por evento</span>
-                <strong>Presentación ordenada para tus invitados</strong>
-                <p>Lotes parejos con relieve limpio, nombre y fecha listos para entregar en Cajamarca.</p>
-              </div>
+        <div class="hero-bento-v2 souvenirs-hero-bento" aria-label="Ejemplos reales de souvenirs personalizados">
+          <a href="#ocasiones-souvenirs" class="bento-tile bento-tile-main">
+            <img
+              src="assets/fotos/souvenir-bautizo-angel.webp"
+              alt="Souvenir de bautizo en 3D con ángel, nombre y fecha"
+              width="800"
+              height="800"
+              fetchpriority="high"
+            />
+            <div class="bento-tile-scrim">
+              <span class="bento-caption-stack">
+                <strong>Bautizo y Comunión</strong>
+                <span>Con nombre y fecha</span>
+              </span>
             </div>
-          </div>
+          </a>
+          <a href="#ocasiones-souvenirs" class="bento-tile bento-tile-photo bento-tile-souvenir">
+            <img
+              src="assets/fotos/souvenir-xv-margarita.webp"
+              alt="Recuerdo personalizado Mis XV años en forma de margarita"
+              width="800"
+              height="800"
+            />
+            <div class="bento-tile-scrim">
+              <span class="bento-caption-stack">
+                <strong>Cumpleaños y XV</strong>
+                <span>Colores a elección</span>
+              </span>
+            </div>
+          </a>
+          <a href="#ocasiones-souvenirs" class="bento-tile bento-tile-photo bento-tile-souvenir">
+            <img
+              src="assets/fotos/souvenir-graduacion-birrete.webp"
+              alt="Llavero birrete de graduación personalizado Prom 2026"
+              width="800"
+              height="800"
+            />
+            <div class="bento-tile-scrim">
+              <span class="bento-caption-stack">
+                <strong>Graduaciones</strong>
+                <span>Por lote o unidad</span>
+              </span>
+            </div>
+          </a>
         </div>
       </div>
     </section>
@@ -298,6 +323,7 @@
               </span>
               <span class="souvenir-scale-tag">Más pedido · 12–99 u</span>
             </div>
+            <div class="souvenir-card-media"><img src="assets/fotos/souvenir-bautizo-angel.webp" alt="Souvenir de bautizo en 3D con forma de ángel" width="800" height="800" loading="lazy" /></div>
             <h3>Souvenirs de Bautizo</h3>
             <p>Llaveros, símbolos y recuerdos en relieve con el nombre del bebé y la fecha del bautizo en tonos pastel, lavanda, celeste o blanco.</p>
             <button type="button" class="model-btn" data-select-event="Bautizo">
@@ -313,6 +339,7 @@
               </span>
               <span class="souvenir-scale-tag">Con nombre · 12–99 u</span>
             </div>
+            <div class="souvenir-card-media"><img src="assets/fotos/souvenir-xv-margarita.webp" alt="Recuerdo personalizado de cumpleaños y XV años en 3D" width="800" height="800" loading="lazy" /></div>
             <h3>Souvenirs de Cumpleaños</h3>
             <p>Recuerdos temáticos, clickers mecánicos con nombre, nombres 3D para lápiz y sorpresas en los colores favoritos del festejado.</p>
             <button type="button" class="model-btn" data-select-event="Cumpleaños">
@@ -325,6 +352,7 @@
             <span class="occasion-icon occasion-icon-celeste">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-heart"/></svg>
             </span>
+            <div class="souvenir-card-media"><img src="assets/fotos/souvenir-comunion-angel.webp" alt="Recuerdo de primera comunión ángel celeste con nombre" width="800" height="800" loading="lazy" /></div>
             <h3>Recuerdos de Primera Comunión y Confirmación</h3>
             <p>Piezas en relieve con nombre, fecha y símbolo religioso en lotes ordenados con acabado limpio y presentación pareja.</p>
             <button type="button" class="model-btn" data-select-event="Primera Comunión / Confirmación">
@@ -337,6 +365,7 @@
             <span class="occasion-icon occasion-icon-mango">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
             </span>
+            <div class="souvenir-card-media"><img src="assets/fotos/souvenir-baby-silueta.webp" alt="Souvenir silueta celeste personalizada para baby shower" width="800" height="800" loading="lazy" /></div>
             <h3>Souvenirs de Baby Shower y Nacimiento</h3>
             <p>Detalles personalizados en lavanda, celeste, crema y amarillo mango con el nombre del bebé y mensaje de bienvenida.</p>
             <button type="button" class="model-btn" data-select-event="Baby Shower / Nacimiento">
@@ -349,6 +378,7 @@
             <span class="occasion-icon occasion-icon-lavanda">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-award"/></svg>
             </span>
+            <div class="souvenir-card-media"><img src="assets/fotos/souvenir-graduacion-birrete.webp" alt="Llavero birrete de graduación personalizado en 3D" width="800" height="800" loading="lazy" /></div>
             <h3>Graduaciones y Promociones</h3>
             <p>Llaveros por lote con año de promoción, nombre individual o insignia para colegios, institutos y universidades en Cajamarca.</p>
             <button type="button" class="model-btn" data-select-event="Graduación / Promoción">
@@ -361,6 +391,7 @@
             <span class="occasion-icon occasion-icon-celeste">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-store"/></svg>
             </span>
+            <div class="souvenir-card-media"><img src="assets/fotos/empresa-llavero-logo.webp" alt="Llavero personalizado con logotipo en relieve para empresas" width="800" height="800" loading="lazy" /></div>
             <h3>Bodas, Aniversarios y Empresas</h3>
             <p>Recuerdos con iniciales y fecha para celebraciones especiales, o lotes corporativos de 20–100+ u con logotipo en relieve.</p>
             <button type="button" class="model-btn" data-select-event="Boda / Aniversario / Evento corporativo">

@@ -198,7 +198,8 @@ function renderGallery(category = "all") {
     if (hasPhoto) {
       const media = document.createElement("div");
       const isClickerRender = item.piece === "clicker";
-      media.className = isClickerRender ? "model-media model-media-contain" : "model-media";
+      const isSquare = item.width && item.height && item.width === item.height;
+      media.className = isClickerRender ? "model-media model-media-contain" : (isSquare ? "model-media model-media-square" : "model-media");
       const img = document.createElement("img");
       img.src = STORAGE_BASE ? `${STORAGE_BASE.replace(/\/$/, "")}/${item.imagen}` : item.imagen;
       img.alt = item.nombre;
