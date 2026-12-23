@@ -1,4 +1,4 @@
-import { MATERIAL_MAX, STOCK_STATES } from "./filament-data.js?v=2";
+import { MATERIAL_MAX, STOCK_STATES } from "./filament-data.js?v=3";
 
 export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const PRODUCT_TYPES = ["clicker", "llavero", "lapiz", "esfera", "figura", "recuerdo", "empresa", "regalo"];

@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="VICUNIA Admin">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="admin.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=9">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/admin-pwa-180.png" sizes="180x180">
@@ -112,7 +112,7 @@
               <label><input type="radio" name="colorStock" value="agotado"><span>Agotado</span></label>
               <label><input type="radio" name="colorStock" value="por_confirmar"><span>No sé</span></label>
             </div></fieldset>
-            <div class="admin-grid"><label>Material<select id="colorMaterial"></select></label><label>Marca<input id="colorBrand" list="brandOptions" maxlength="60" placeholder="Ej. Bambu Lab"></label></div><label id="newMaterialField" hidden>Nombre del material nuevo<input id="colorMaterialNew" maxlength="40" placeholder="Ej. PLA Galaxy" autocomplete="off"><span class="admin-help">Si el nombre incluye «PLA», también saldrá en los clickers.</span></label><datalist id="brandOptions"></datalist>
+            <div class="admin-grid"><label>Material<select id="colorMaterial"></select></label><label>Marca<input id="colorBrand" list="brandOptions" maxlength="60" placeholder="Ej. Bambu Lab"></label></div><div class="admin-filter-chips admin-brand-chips" id="brandChips" role="group" aria-label="Marcas guardadas" hidden></div><datalist id="brandOptions"></datalist>
             <label class="admin-check admin-check-card"><input id="colorActive" type="checkbox"><span>Mostrar este color en la web<small>Si lo desmarcas, el cliente no puede elegirlo.</small></span></label>
             <details class="admin-more"><summary>Más opciones</summary><div>
               <label>Nota interna<input id="colorStockNote" maxlength="200" placeholder="Ej. Rollo nuevo 1 kg"><span class="admin-help">Marca, stock y nota son para el taller; no se muestran al cliente.</span></label>
@@ -153,6 +153,15 @@
       <button class="admin-primary admin-save" id="labUse" type="button" disabled>Usar este color</button>
     </div>
   </dialog>
+  <dialog class="admin-confirm admin-types" id="typeDialog" aria-labelledby="typeTitle">
+    <h2 id="typeTitle">Tipo de filamento</h2>
+    <div class="admin-filter-chips" id="typeFamilies" role="group" aria-label="Material"></div>
+    <div class="admin-type-list" id="typeList" role="group" aria-label="Tipos"></div>
+    <p class="admin-help" id="typeHelp">Todos los tipos de PLA salen en los clickers.</p>
+    <form id="typeForm" novalidate><label for="typeNew" id="typeNewLabel"></label><div class="admin-type-new"><input id="typeNew" maxlength="36" autocomplete="off" enterkeyhint="done"><button class="admin-primary" type="submit">Agregar</button></div></form>
+    <p class="admin-form-status" id="typeStatus" role="alert" hidden></p>
+    <button class="admin-secondary" id="typeCancel" type="button">Cancelar</button>
+  </dialog>
   <dialog class="admin-confirm" id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteText">
     <span class="admin-confirm-swatch" id="deleteSwatch"></span><h2 id="deleteTitle"></h2><p id="deleteText"></p>
     <p class="admin-form-status" id="deleteStatus" role="alert" hidden></p>
@@ -161,6 +170,6 @@
     <button class="admin-secondary" id="deleteCancel" type="button" autofocus>Cancelar</button>
   </dialog>
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden><span id="toastText"></span><button id="toastUndo" type="button">Deshacer</button></div>
-  <script type="module" src="js/admin.js?v=8"></script>
+  <script type="module" src="js/admin.js?v=9"></script>
 </body>
 </html>

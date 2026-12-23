@@ -1,8 +1,8 @@
 import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, deleteColor, uploadProductImage, importProducts } from "./admin-api.js?v=3";
 import { CATEGORIES, designHref } from "./catalog-utils.js?v=1";
-import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=3";
-import { STOCK_LABELS, materialOf, materialOptions, normalizeMaterial, stockOf } from "./filament-data.js?v=2";
-import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=4";
+import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=4";
+import { STOCK_LABELS, MATERIAL_MAX, FAMILIES as MATERIAL_FAMILIES, BASE_MATERIALS, familyLabel, familyOf, typesOf, composeMaterial, brandsOf, normalizeBrand, materialOf, normalizeMaterial, stockOf } from "./filament-data.js?v=3";
+import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=5";
 import { suggestName } from "./color-lab.js?v=1";
 import { setupColorLab } from "./color-lab-ui.js?v=1";
 import { registerAdminServiceWorker, setupInstallButton, setupConnectionBanner } from "./admin-pwa.js?v=1";
@@ -71,7 +71,7 @@ function colorFieldFor(text) {
     [/disponibilidad/i, "colorAvailability"], [/acabado/i, "colorFinish"], [/posición/i, "colorOrder"],
     [/material/i, "colorMaterial"], [/nota/i, "colorStockNote"], [/stock/i, "colorStock"], [/marca/i, "colorBrand"]];
   const id = map.find(([pattern]) => pattern.test(text))?.[1] || null;
-  return id === "colorMaterial" && $("colorMaterial").value === NEW_MATERIAL ? "colorMaterialNew" : id;
+  return id;
 }
 function setStock(value) { $("colorForm").elements.colorStock.value = value; }
 function setEditing(open) {
@@ -81,24 +81,67 @@ function setEditing(open) {
 function setValue(id, value) { $(id).value = value ?? ""; }
 function options(id, values) { $(id).replaceChildren(...values.map(value => { const o = node("option", "", value); o.value = value; return o; })); }
 options("productFamily", FAMILIES); options("productType", PRODUCT_TYPES); options("categoryOptions", CATEGORIES);
-const NEW_MATERIAL = "__nuevo__";
-function fillMaterials(selected = "PLA") {
-  const values = materialOptions(state.colors);
-  options("colorMaterial", values);
-  const add = node("option", "", "Agregar otro material…"); add.value = NEW_MATERIAL; $("colorMaterial").append(add);
-  $("colorMaterial").value = normalizeMaterial(selected, state.colors);
-  syncNewMaterial();
+/* Marcas: se recuerdan al guardar y la última llega puesta en el siguiente filamento. */
+const BRANDS_KEY = "vicunia.admin.marcas.v1";
+function recentBrands() {
+  try { const saved = JSON.parse(localStorage.getItem(BRANDS_KEY)); return Array.isArray(saved) ? brandsOf([], saved) : []; } catch { return []; }
 }
-function syncNewMaterial() {
-  const adding = $("colorMaterial").value === NEW_MATERIAL;
-  $("newMaterialField").hidden = !adding; if (!adding) $("colorMaterialNew").value = "";
+const knownBrands = () => brandsOf(state.colors, recentBrands());
+function rememberBrand(brand) {
+  if (!brand) return;
+  try { localStorage.setItem(BRANDS_KEY, JSON.stringify(brandsOf([], [brand, ...recentBrands()]).slice(0, 20))); } catch { /* sin almacenamiento, quedan las de la carta */ }
 }
-function chosenMaterial() {
-  return $("colorMaterial").value === NEW_MATERIAL ? normalizeMaterial($("colorMaterialNew").value, state.colors) : $("colorMaterial").value;
+function setBrand(value) {
+  $("colorBrand").value = value;
+  const brands = knownBrands();
+  $("brandOptions").replaceChildren(...brands.map(brand => { const o = document.createElement("option"); o.value = brand; return o; }));
+  $("brandChips").hidden = !brands.length;
+  $("brandChips").replaceChildren(...brands.slice(0, 8).map(brand => {
+    const chip = node("button", "admin-chip", brand); chip.type = "button";
+    chip.addEventListener("click", () => { $("colorBrand").value = brand; $("colorBrand").dispatchEvent(new Event("input", { bubbles: true })); });
+    return chip;
+  }));
+  markBrand();
+}
+function markBrand() {
+  const current = normalizeBrand($("colorBrand").value).toLowerCase();
+  $("brandChips").querySelectorAll("button").forEach(chip => chip.setAttribute("aria-pressed", String(chip.textContent.toLowerCase() === current)));
+}
+
+/* Material: cuatro básicos en el combo; los tipos de cada uno viven en «Más opciones». */
+const MORE_MATERIALS = "__mas__";
+let typeFamily = "PLA";
+function setMaterial(value) {
+  const select = $("colorMaterial"), material = normalizeMaterial(value, state.colors);
+  options("colorMaterial", BASE_MATERIALS.includes(material) ? BASE_MATERIALS : [material, ...BASE_MATERIALS]);
+  const more = node("option", "", "Más opciones…"); more.value = MORE_MATERIALS; select.append(more);
+  select.value = select.dataset.value = material;
+}
+function renderTypes() {
+  const current = $("colorMaterial").dataset.value;
+  $("typeFamilies").replaceChildren(...MATERIAL_FAMILIES.map(family => {
+    const button = node("button", "admin-chip", familyLabel(family)); button.type = "button";
+    button.setAttribute("aria-pressed", String(family === typeFamily));
+    button.addEventListener("click", () => { typeFamily = family; $("typeNew").value = ""; showFormStatus("typeStatus"); renderTypes(); $("typeFamilies").querySelector('[aria-pressed="true"]').focus(); });
+    return button;
+  }));
+  $("typeList").replaceChildren(...typesOf(typeFamily, state.colors).map(type => {
+    const button = node("button", "admin-type", type === "OTRO" ? "Otro" : type === typeFamily ? `${type} normal` : type); button.type = "button";
+    button.setAttribute("aria-pressed", String(type === current));
+    button.addEventListener("click", () => pickType(type));
+    return button;
+  }));
+  $("typeNewLabel").textContent = typeFamily === "OTRO" ? "Agregar otro material" : `Agregar otro tipo de ${typeFamily}`;
+  $("typeNew").placeholder = typeFamily === "OTRO" ? "Ej. HIPS" : `Ej. ${typeFamily} Pastel`;
+  $("typeHelp").hidden = typeFamily !== "PLA";
+}
+function pickType(type) {
+  setMaterial(type); $("typeDialog").close();
+  $("colorMaterial").dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 function hideWorkspace() {
-  state.dirty = false; for (const id of ["colorLab", "deleteDialog"]) if ($(id).open) $(id).close();
+  state.dirty = false; for (const id of ["colorLab", "deleteDialog", "typeDialog"]) if ($(id).open) $(id).close();
   $("workspace").hidden = true; $("signOut").hidden = true;
   state.products = []; state.colors = []; state.selected = null;
   setEditing(false);
@@ -232,7 +275,7 @@ function renderDashboard() {
   const maxMaterial = Math.max(1, ...materials.map(m => s.byMaterial[m]));
   $("dashMaterials").replaceChildren(...(materials.length ? materials.map(m => {
     const c = s.byMaterialStock[m];
-    return barRow(m, s.byMaterial[m], maxMaterial, `${c.en_stock} con stock, ${c.bajo} con poco, ${c.agotado} agotados`);
+    return barRow(familyLabel(m), s.byMaterial[m], maxMaterial, `${c.en_stock} con stock, ${c.bajo} con poco, ${c.agotado} agotados`);
   }) : [node("p", "admin-help", "Todavía no hay filamentos.")]));
 
   const categories = Object.entries(s.byCategory).sort((a, b) => b[1] - a[1]);
@@ -261,11 +304,11 @@ function buildFilters() {
     return chip;
   }));
   const selectKey = colors ? "material" : "category";
-  const values = colors ? materialOptions(state.colors).filter(m => state.colors.some(c => materialOf(c).toLowerCase() === m.toLowerCase()))
+  const values = colors ? MATERIAL_FAMILIES.filter(family => state.colors.some(c => familyOf(materialOf(c)) === family))
     : [...new Set(state.products.map(p => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   const select = document.createElement("select");
   select.setAttribute("aria-label", colors ? "Material" : "Categoría");
-  select.append(...[["all", colors ? "Todos los materiales" : "Todas las categorías"], ...values.map(v => [v, v])].map(([value, text]) => {
+  select.append(...[["all", colors ? "Todos los materiales" : "Todas las categorías"], ...values.map(v => [v, colors ? familyLabel(v) : v])].map(([value, text]) => {
     const option = node("option", "", text); option.value = value; return option;
   }));
   if (!values.includes(state.filters[selectKey])) state.filters[selectKey] = "all";
@@ -521,11 +564,10 @@ function editItem(item = null) {
     setValue("colorName", item?.nombre); setValue("colorId", item?.id); setValue("colorEmoji", item?.emoji || "🎨");
     setValue("colorAvailability", item?.disponibilidad || "por_confirmar"); setValue("colorFinish", item?.acabado || "mate");
     setValue("colorOrder", item?.orden ?? Math.max(-1, ...state.colors.map(c=>c.orden)) + 1);
-    fillMaterials(item ? materialOf(item) : "PLA");
+    setMaterial(item ? materialOf(item) : "PLA");
     $("deleteColor").hidden = !item;
-    setValue("colorBrand", item?.marca || "");
+    setBrand(item ? item.marca || "" : recentBrands()[0] || "");
     setStock(item ? stockOf(item) : "en_stock");
-    $("brandOptions").replaceChildren(...[...new Set(state.colors.map(c => c.marca?.trim()).filter(Boolean))].map(brand => { const o = document.createElement("option"); o.value = brand; return o; }));
     setValue("colorStockNote", item?.stock_nota || "");
     $("colorBase").checked = !!item?.en_base; $("colorActive").checked = item?.activo ?? true;
     $("colorId").disabled = !!item; updateColorSample(item?.hex || "#B9A7FC");
@@ -543,7 +585,7 @@ function editItem(item = null) {
 
 /** Tras guardar: en celular vuelve a la lista; en escritorio sigue en el editor. */
 function afterSave(statusId, item, text) {
-  state.dirty = false;
+  state.dirty = false; buildFilters();
   if (narrowScreen()) { toast(text); leaveEditor(); return; }
   editItem(item); showFormStatus(statusId, text, "success");
 }
@@ -617,7 +659,20 @@ $("productsTab").addEventListener("click", () => selectTab("products"));
 $("colorsTab").addEventListener("click", () => selectTab("colors"));
 $("dashNewProduct").addEventListener("click", () => { selectTab("products"); editItem(); });
 $("dashPhoto").addEventListener("click", () => { selectTab("colors"); editItem(); colorLab.open(); });
-$("colorMaterial").addEventListener("change", () => { syncNewMaterial(); if (!$("newMaterialField").hidden) $("colorMaterialNew").focus(); });
+$("colorMaterial").addEventListener("change", () => {
+  const select = $("colorMaterial");
+  if (select.value !== MORE_MATERIALS) { setMaterial(select.value); return; }
+  select.value = select.dataset.value; typeFamily = familyOf(select.value);
+  $("typeNew").value = ""; showFormStatus("typeStatus"); renderTypes(); $("typeDialog").showModal();
+});
+$("colorBrand").addEventListener("input", markBrand);
+$("typeForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const type = composeMaterial(typeFamily, $("typeNew").value, state.colors);
+  if (!type || type.length > MATERIAL_MAX) { showFormStatus("typeStatus", type ? "Usa un nombre más corto." : "Escribe el nombre del tipo.", "error"); $("typeNew").focus(); return; }
+  pickType(type);
+});
+$("typeCancel").addEventListener("click", () => $("typeDialog").close());
 $("deleteColor").addEventListener("click", () => {
   const color = state.selected; if (!color) return;
   const used = state.products.filter(p => (p.color_ids || []).includes(color.id)).length;
@@ -734,9 +789,9 @@ $("colorForm").addEventListener("submit", async event => {
       emoji: $("colorEmoji").value.trim(), hex: $("colorHex").value.trim(), acabado: $("colorFinish").value,
       disponibilidad: $("colorAvailability").value, en_base: $("colorBase").checked,
       activo: $("colorActive").checked, orden: Number($("colorOrder").value),
-      material: chosenMaterial(), marca: $("colorBrand").value,
+      material: $("colorMaterial").dataset.value, marca: normalizeBrand($("colorBrand").value, knownBrands()),
       stock: $("colorForm").elements.colorStock.value, stock_nota: $("colorStockNote").value });
-    await saveColor(color, state.isNew); await refreshData();
+    await saveColor(color, state.isNew); rememberBrand(color.marca); await refreshData();
     afterSave("colorStatus", state.colors.find(item=>item.id === color.id), `${color.nombre} guardado.`);
   } catch (error) {
     const fieldId = colorFieldFor(error.message);

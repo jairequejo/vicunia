@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { summarizeCatalog, stockTone, filterColorRows, countColorRows, filterProductRows, countProductRows } from "../../landing-nueva/js/admin-dashboard.js";
-import { isClickerReady, materialOf, stockOf, MATERIALS, isPla, materialOptions, normalizeMaterial } from "../../landing-nueva/js/filament-data.js";
+import { isClickerReady, materialOf, stockOf, FAMILIES, isPla, familyOf, typesOf, composeMaterial, normalizeMaterial, brandsOf, normalizeBrand } from "../../landing-nueva/js/filament-data.js";
 
 const colors = [
   { id: "pla-ok", nombre: "PLA listo", hex: "#B9A7FC", disponibilidad: "disponible", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
@@ -11,7 +11,7 @@ const colors = [
   { id: "pla-oculto", nombre: "Oculto", hex: "#222446", disponibilidad: "disponible", activo: false, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
   { id: "pla-publico-agotado", nombre: "Público agotado", hex: "#4F4B73", disponibilidad: "agotado", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
 ];
-const none = Object.fromEntries(MATERIALS.map((m) => [m, 0]));
+const none = Object.fromEntries(FAMILIES.map((m) => [m, 0]));
 const products = [
   { id: "a", nombre: "A", categoria: "Llaveros y clickers", publicado: true, precio_pen: 12 },
   { id: "b", nombre: "B", categoria: "Navidad", publicado: false, precio_pen: null },
@@ -90,18 +90,37 @@ test("los productos se filtran por estado, precio, categoría y texto", () => {
   assert.deepEqual(filterProductRows(null), []);
 });
 
-test("los materiales nuevos se cuentan, se filtran y la familia PLA sale en clickers", () => {
+test("cada tipo se cuenta y se filtra dentro de su material", () => {
   const base = colors[0];
-  const rows = [{ ...base, id: "h", material: "Hyper PLA" }, { ...base, id: "g", material: "PLA Galaxy" }, { ...base, id: "g2", material: "pla galaxy" }, { ...base, id: "n", material: "Nylon" }];
-  assert.deepEqual(rows.map(isPla), [true, true, true, false]);
+  const rows = [["h", "Hyper PLA"], ["g", "PLA Arcoíris"], ["cf", "PLA-CF"], ["p", "PETG HF"], ["n", "Nylon"]].map(([id, material]) => ({ ...base, id, material }));
+  assert.deepEqual(rows.map((r) => familyOf(r.material)), ["PLA", "PLA", "PLA", "PETG", "OTRO"]);
   assert.equal(isPla({ material: "Plastico" }), false);
-  assert.deepEqual(materialOptions(rows).slice(MATERIALS.length), ["PLA Galaxy", "Nylon"]);
-  assert.equal(normalizeMaterial("  hyper   pla "), "Hyper PLA");
-  assert.equal(normalizeMaterial("NYLON", rows), "Nylon");
   const s = summarizeCatalog([], rows);
-  assert.equal(s.byMaterial["PLA Galaxy"], 2);
-  assert.equal(s.byMaterialStock["Hyper PLA"].en_stock, 1);
-  assert.deepEqual(s.clickerReady.map((c) => c.id), ["h", "g", "g2"]);
-  assert.deepEqual(filterColorRows(rows, { material: "PLA Galaxy" }).map((c) => c.id), ["g", "g2"]);
-  assert.equal(countColorRows(rows).material.Nylon, 1);
+  assert.deepEqual([s.byMaterial.PLA, s.byMaterial.PETG, s.byMaterial.OTRO], [3, 1, 1]);
+  assert.equal(s.byMaterialStock.PLA.en_stock, 3);
+  assert.deepEqual(s.clickerReady.map((c) => c.id), ["h", "g", "cf"]);
+  assert.deepEqual(filterColorRows(rows, { material: "PLA" }).map((c) => c.id), ["h", "g", "cf"]);
+  assert.deepEqual(filterColorRows(rows, { query: "hyper" }).map((c) => c.id), ["h"]);
+});
+
+test("los tipos escritos quedan dentro de su material y no se repiten", () => {
+  const rows = [{ material: "PLA Arcoíris" }, { material: "pla arcoíris" }];
+  assert.equal(typesOf("PLA", rows).filter((t) => /arco/i.test(t)).length, 1);
+  assert.ok(!typesOf("PETG", rows).some((t) => /arco/i.test(t)));
+  assert.equal(composeMaterial("PLA", " pastel "), "PLA pastel");
+  assert.equal(composeMaterial("PLA", "hyper  pla"), "Hyper PLA");
+  assert.equal(composeMaterial("PLA", "arcoíris", rows), "PLA Arcoíris");
+  assert.equal(composeMaterial("PLA", "PETG Mate"), "PETG Mate");
+  assert.equal(composeMaterial("OTRO", "HIPS"), "HIPS");
+  assert.equal(composeMaterial("PLA", "  "), "");
+  assert.equal(normalizeMaterial("NYLON"), "Nylon");
+});
+
+test("las marcas se recuerdan sin repetirse y conservan su forma", () => {
+  const rows = [{ marca: "Bambu Lab" }, { marca: "eSun" }, { marca: " bambu lab " }, { marca: "" }, {}];
+  const brands = brandsOf(rows, ["eSun", "Creality", 7]);
+  assert.deepEqual(brands, ["eSun", "Creality", "Bambu Lab"]);
+  assert.equal(normalizeBrand("BAMBU  LAB", brands), "Bambu Lab");
+  assert.equal(normalizeBrand(" Sunlu ", brands), "Sunlu");
+  assert.equal(normalizeBrand("", brands), "");
 });
