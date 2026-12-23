@@ -25,7 +25,9 @@ test("el color guarda material, marca y stock interno del taller",()=>{
   assert.equal(full.stock,"bajo"); assert.equal(full.stock_nota,"Tramo final");
   const defaults=validateColor(color);
   assert.equal(defaults.material,"PLA"); assert.equal(defaults.stock,"por_confirmar"); assert.equal(defaults.marca,"");
-  assert.throws(()=>validateColor({...color,material:"Madera"}));
+  assert.equal(validateColor({...color,material:" Hyper PLA "}).material,"Hyper PLA");
+  assert.throws(()=>validateColor({...color,material:"  "}));
+  assert.throws(()=>validateColor({...color,material:"x".repeat(41)}));
   assert.throws(()=>validateColor({...color,stock:"mucho"}));
   assert.throws(()=>validateColor({...color,marca:"x".repeat(61)}));
   assert.throws(()=>validateColor({...color,stock_nota:"x".repeat(201)}));

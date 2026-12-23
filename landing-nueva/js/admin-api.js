@@ -34,7 +34,16 @@ export async function saveColor(color, isNew) {
   const query = isNew ? adminClient.from("catalogo_colores").insert(color)
     : adminClient.from("catalogo_colores").update(color).eq("id", color.id);
   const { data, error } = await query.select("id").single();
-  if (error || !data) throw new Error(error?.code === "23505" ? "Ya existe ese código de color." : "No se pudo guardar el color. Revisa tus permisos y la conexión.");
+  if (error || !data) throw new Error(error?.code === "23514" && /material/.test(error.message || "") ? NEEDS_SQL : error?.code === "23505" ? "Ya existe ese código de color." : "No se pudo guardar el color. Revisa tus permisos y la conexión.");
+}
+
+const NEEDS_SQL = "Falta activar esta función: ejecuta MATERIALES_Y_BORRAR_FILAMENTOS.sql en el SQL Editor de Supabase.";
+
+/** Borrado definitivo. La base solo lo permite a la cuenta administradora. */
+export async function deleteColor(id) {
+  const { data, error } = await adminClient.from("catalogo_colores").delete().eq("id", id).select("id");
+  if (error?.code === "42501") throw new Error(NEEDS_SQL);
+  if (error || !data?.length) throw new Error("No se pudo borrar el filamento. Revisa tu conexión y recarga el panel.");
 }
 
 /** Cambios de un toque desde la lista: envía solo los campos indicados. */

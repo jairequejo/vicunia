@@ -1,8 +1,8 @@
-import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, uploadProductImage, importProducts } from "./admin-api.js?v=2";
+import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, deleteColor, uploadProductImage, importProducts } from "./admin-api.js?v=3";
 import { CATEGORIES, designHref } from "./catalog-utils.js?v=1";
-import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=2";
-import { MATERIALS, STOCK_LABELS, materialOf, stockOf } from "./filament-data.js?v=1";
-import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=3";
+import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=3";
+import { STOCK_LABELS, materialOf, materialOptions, normalizeMaterial, stockOf } from "./filament-data.js?v=2";
+import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=4";
 import { suggestName } from "./color-lab.js?v=1";
 import { setupColorLab } from "./color-lab-ui.js?v=1";
 import { registerAdminServiceWorker, setupInstallButton, setupConnectionBanner } from "./admin-pwa.js?v=1";
@@ -70,7 +70,8 @@ function colorFieldFor(text) {
   const map = [[/hexadecimal/i, "colorHex"], [/código/i, "colorId"], [/nombre/i, "colorName"], [/emoji/i, "colorEmoji"],
     [/disponibilidad/i, "colorAvailability"], [/acabado/i, "colorFinish"], [/posición/i, "colorOrder"],
     [/material/i, "colorMaterial"], [/nota/i, "colorStockNote"], [/stock/i, "colorStock"], [/marca/i, "colorBrand"]];
-  return map.find(([pattern]) => pattern.test(text))?.[1] || null;
+  const id = map.find(([pattern]) => pattern.test(text))?.[1] || null;
+  return id === "colorMaterial" && $("colorMaterial").value === NEW_MATERIAL ? "colorMaterialNew" : id;
 }
 function setStock(value) { $("colorForm").elements.colorStock.value = value; }
 function setEditing(open) {
@@ -79,10 +80,25 @@ function setEditing(open) {
 }
 function setValue(id, value) { $(id).value = value ?? ""; }
 function options(id, values) { $(id).replaceChildren(...values.map(value => { const o = node("option", "", value); o.value = value; return o; })); }
-options("productFamily", FAMILIES); options("productType", PRODUCT_TYPES); options("categoryOptions", CATEGORIES); options("colorMaterial", MATERIALS);
+options("productFamily", FAMILIES); options("productType", PRODUCT_TYPES); options("categoryOptions", CATEGORIES);
+const NEW_MATERIAL = "__nuevo__";
+function fillMaterials(selected = "PLA") {
+  const values = materialOptions(state.colors);
+  options("colorMaterial", values);
+  const add = node("option", "", "Agregar otro material…"); add.value = NEW_MATERIAL; $("colorMaterial").append(add);
+  $("colorMaterial").value = normalizeMaterial(selected, state.colors);
+  syncNewMaterial();
+}
+function syncNewMaterial() {
+  const adding = $("colorMaterial").value === NEW_MATERIAL;
+  $("newMaterialField").hidden = !adding; if (!adding) $("colorMaterialNew").value = "";
+}
+function chosenMaterial() {
+  return $("colorMaterial").value === NEW_MATERIAL ? normalizeMaterial($("colorMaterialNew").value, state.colors) : $("colorMaterial").value;
+}
 
 function hideWorkspace() {
-  state.dirty = false; if ($("colorLab").open) $("colorLab").close();
+  state.dirty = false; for (const id of ["colorLab", "deleteDialog"]) if ($(id).open) $(id).close();
   $("workspace").hidden = true; $("signOut").hidden = true;
   state.products = []; state.colors = []; state.selected = null;
   setEditing(false);
@@ -188,7 +204,7 @@ function renderDashboard() {
   );
 
   const alerts = [];
-  if (!s.clickerReady.length) alerts.push({ tone: "danger", title: "El clicker no tiene colores para ofrecer", detail: "Marca con «Hay» algún filamento PLA visible.", go: go("colors", { material: "PLA" }) });
+  if (!s.clickerReady.length) alerts.push({ tone: "danger", title: "El clicker no tiene colores para ofrecer", detail: "Marca con «Hay» algún filamento PLA visible.", go: go("colors") });
   if (s.outOfStock.length) alerts.push({ tone: "danger", title: `Reponer agotados (${s.outOfStock.length})`, detail: namesOf(s.outOfStock), go: go("colors", { stock: "agotado" }) });
   if (s.lowStock.length) alerts.push({ tone: "warn", title: `Queda poco (${s.lowStock.length})`, detail: namesOf(s.lowStock), go: go("colors", { stock: "bajo" }) });
   if (s.pendingStock.length) alerts.push({ title: `Falta decir si hay stock (${s.pendingStock.length})`, detail: "Se marca con un toque en la lista.", go: go("colors", { stock: "por_confirmar" }) });
@@ -212,7 +228,7 @@ function renderDashboard() {
     return chip;
   }) : [node("p", "admin-help", "Ninguno por ahora.")]));
 
-  const materials = MATERIALS.filter(m => s.byMaterial[m]);
+  const materials = Object.keys(s.byMaterial).filter(m => s.byMaterial[m]);
   const maxMaterial = Math.max(1, ...materials.map(m => s.byMaterial[m]));
   $("dashMaterials").replaceChildren(...(materials.length ? materials.map(m => {
     const c = s.byMaterialStock[m];
@@ -245,7 +261,7 @@ function buildFilters() {
     return chip;
   }));
   const selectKey = colors ? "material" : "category";
-  const values = colors ? MATERIALS.filter(m => state.colors.some(c => materialOf(c) === m))
+  const values = colors ? materialOptions(state.colors).filter(m => state.colors.some(c => materialOf(c).toLowerCase() === m.toLowerCase()))
     : [...new Set(state.products.map(p => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   const select = document.createElement("select");
   select.setAttribute("aria-label", colors ? "Material" : "Categoría");
@@ -505,7 +521,8 @@ function editItem(item = null) {
     setValue("colorName", item?.nombre); setValue("colorId", item?.id); setValue("colorEmoji", item?.emoji || "🎨");
     setValue("colorAvailability", item?.disponibilidad || "por_confirmar"); setValue("colorFinish", item?.acabado || "mate");
     setValue("colorOrder", item?.orden ?? Math.max(-1, ...state.colors.map(c=>c.orden)) + 1);
-    setValue("colorMaterial", item ? materialOf(item) : "PLA");
+    fillMaterials(item ? materialOf(item) : "PLA");
+    $("deleteColor").hidden = !item;
     setValue("colorBrand", item?.marca || "");
     setStock(item ? stockOf(item) : "en_stock");
     $("brandOptions").replaceChildren(...[...new Set(state.colors.map(c => c.marca?.trim()).filter(Boolean))].map(brand => { const o = document.createElement("option"); o.value = brand; return o; }));
@@ -600,6 +617,34 @@ $("productsTab").addEventListener("click", () => selectTab("products"));
 $("colorsTab").addEventListener("click", () => selectTab("colors"));
 $("dashNewProduct").addEventListener("click", () => { selectTab("products"); editItem(); });
 $("dashPhoto").addEventListener("click", () => { selectTab("colors"); editItem(); colorLab.open(); });
+$("colorMaterial").addEventListener("change", () => { syncNewMaterial(); if (!$("newMaterialField").hidden) $("colorMaterialNew").focus(); });
+$("deleteColor").addEventListener("click", () => {
+  const color = state.selected; if (!color) return;
+  const used = state.products.filter(p => (p.color_ids || []).includes(color.id)).length;
+  $("deleteTitle").textContent = `¿Borrar «${color.nombre}» para siempre?`;
+  $("deleteText").textContent = `No se puede deshacer.${used ? ` También dejará de ofrecerse en ${used} ${used === 1 ? "producto" : "productos"}.` : ""}`;
+  $("deleteSwatch").style.backgroundColor = HEX_COLOR.test(color.hex) ? color.hex : "";
+  showFormStatus("deleteStatus"); $("deleteHide").hidden = !color.activo;
+  $("deleteDialog").dataset.id = color.id; $("deleteDialog").showModal();
+});
+$("deleteCancel").addEventListener("click", () => $("deleteDialog").close());
+$("deleteHide").addEventListener("click", async () => {
+  const id = $("deleteDialog").dataset.id; $("deleteDialog").close();
+  await quickSave("color", id, { activo: false }, "Filamento oculto en la web.");
+  if (state.selected?.id === id) $("colorActive").checked = !!state.colors.find(c => c.id === id)?.activo;
+});
+$("deleteConfirm").addEventListener("click", async () => {
+  const id = $("deleteDialog").dataset.id, color = state.colors.find(c => c.id === id); if (!color) return;
+  $("deleteConfirm").disabled = true; showFormStatus("deleteStatus");
+  try {
+    await deleteColor(id);
+    state.colors = state.colors.filter(c => c.id !== id);
+    state.products.forEach(p => { p.color_ids = (p.color_ids || []).filter(colorId => colorId !== id); });
+    state.dirty = false; $("deleteDialog").close();
+    syncHeadingActions(); buildFilters(); leaveEditor(); toast(`${color.nombre} se borró.`);
+  } catch (error) { showFormStatus("deleteStatus", error.message, "error"); }
+  finally { $("deleteConfirm").disabled = false; }
+});
 $("colorPhoto").addEventListener("click", () => colorLab.open(state.selected?.id));
 $("toastUndo").addEventListener("click", () => { const undo = toastUndo; $("adminToast").hidden = true; toastUndo = null; undo?.(); });
 $("productColors").addEventListener("change", updateColorCount);
@@ -689,7 +734,7 @@ $("colorForm").addEventListener("submit", async event => {
       emoji: $("colorEmoji").value.trim(), hex: $("colorHex").value.trim(), acabado: $("colorFinish").value,
       disponibilidad: $("colorAvailability").value, en_base: $("colorBase").checked,
       activo: $("colorActive").checked, orden: Number($("colorOrder").value),
-      material: $("colorMaterial").value, marca: $("colorBrand").value,
+      material: chosenMaterial(), marca: $("colorBrand").value,
       stock: $("colorForm").elements.colorStock.value, stock_nota: $("colorStockNote").value });
     await saveColor(color, state.isNew); await refreshData();
     afterSave("colorStatus", state.colors.find(item=>item.id === color.id), `${color.nombre} guardado.`);

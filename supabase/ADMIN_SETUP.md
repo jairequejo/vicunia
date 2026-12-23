@@ -176,4 +176,7 @@ requieren que Jair elija su contraseña; no se han simulado como verificados.
 - **Stock en un toque:** en «Filamentos», pulsa Hay, Poco o Agotado. Se guarda al instante y puedes deshacerlo.
 - **Publicar en un toque:** en «Productos», usa el interruptor de cada fila.
 - **Leer color con foto:** pon el filamento sobre una hoja blanca, con luz de ventana y sin flash. Toca primero la hoja y después el filamento. La foto se lee en el dispositivo y no se sube.
+- **Materiales:** elige Hyper PLA, PLA Lite y otros, o pulsa «Agregar otro material…» y escríbelo. Todo nombre con «PLA» sale en los clickers.
+- **Borrar un filamento:** ábrelo y pulsa «Borrar filamento». Es definitivo; para retirarlo por un tiempo, ocúltalo.
+- Materiales nuevos y borrado necesitan ejecutar una vez `MATERIALES_Y_BORRAR_FILAMENTOS.sql` en Supabase.
 - El HEX leído es una buena aproximación, no una medición de laboratorio. En sedas, brillantes y translúcidos conviene revisarlo a ojo.

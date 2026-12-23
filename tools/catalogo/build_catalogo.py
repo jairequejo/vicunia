@@ -1,8 +1,6 @@
 """Prepara el catálogo sin precios desde muestras y vistas 3D existentes."""
 import json
 import subprocess
-from html import escape
-from urllib.parse import quote
 from pathlib import Path
 from PIL import Image
 
@@ -211,35 +209,8 @@ sql += 'select categoria, count(*) as productos from public.catalogo_modelos whe
 (ROOT / 'supabase/actualizar_catalogo.sql').write_text(sql)
 Path('/mnt/c/Users/Jair/Downloads/VICUNIA_ACTUALIZAR_CATALOGO.sql').write_text(sql)
 
-def card_html(p, home=False):
-    c = 'model' if home else 'catalog'
-    media = (f'<img class="catalog-image" src="{escape(p["imagen"])}" '
-             f'alt="{escape(p["nombre"])} · {escape(p["tipo_imagen"])}" '
-             f'width="{p["width"]}" height="{p["height"]}" loading="lazy" decoding="async">'
-             if p['imagen'] else '<div class="catalog-placeholder"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16v12H4zM3 4h18v4H3zM12 4v16"/></svg>Diseño por encargo</div>')
-    if not home: media += f'<span class="catalog-image-type">{escape(p["tipo_imagen"])}</span>'
-    href = p['url_destino'] or ('https://wa.me/51907677175?text=' +
-        quote(f'Hola VICUNIA, quiero cotizar: {p["nombre"]}. Cantidad: . Fecha: .'))
-    target = '' if p['url_destino'] else ' target="_blank" rel="noopener noreferrer"'
-    label = 'Personalizar' if p['url_destino'] else 'Cotizar'
-    return (f'<article class="{c}-card" id="producto-{p["id"]}" data-product-id="{p["id"]}">'
-            f'<div class="{c}-media">{media}</div><div class="{c}-card-body model-body">'
-            f'<p class="catalog-category">{escape(p["categoria"])}</p>'
-            f'<h3 class="catalog-product-name">{escape(p["nombre"])}</h3>'
-            f'<p class="catalog-options">{escape(p["personalizable"])}</p>'
-            f'<a class="{"model-btn" if home else "catalog-action"}" href="{escape(href)}"{target}>{label}</a>'
-            '</div></article>')
-
-template = (ROOT / 'tools/catalogo/catalogo.template.html').read_text()
-structured = {'@context': 'https://schema.org', '@type': 'ItemList',
-    'name': 'Catálogo VICUNIA', 'numberOfItems': len(products), 'itemListElement': [
-        {'@type': 'ListItem', 'position': i+1, 'name': p['nombre'],
-         'url': f'https://vicuniacax.com/catalogo#producto-{p["id"]}'}
-        for i, p in enumerate(products)]}
-page = template.replace('{{COUNT}}', str(len(products)))
-page = page.replace('{{CARDS}}', '\n'.join(card_html(p) for p in products))
-page = page.replace('{{STRUCTURED_DATA}}', json.dumps(structured, ensure_ascii=False))
-(WEB / 'catalogo.html').write_text(page)
+# La página estática usa la misma vista que el navegador (landing-nueva/js/catalog-view.js).
+subprocess.run(['node', str(ROOT / 'tools/catalogo/render_catalogo.mjs')], check=True)
 
 sitemap = WEB / 'sitemap.xml'
 xml = sitemap.read_text()

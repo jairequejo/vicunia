@@ -34,7 +34,7 @@ const mixed=[
   {...rows[0],id:"pla-ok",material:"PLA",stock:"en_stock",en_base:true},
   {...rows[0],id:"petg-ok",material:"PETG",stock:"en_stock",en_base:false},
   {...rows[0],id:"abs-ok",material:"ABS",stock:"en_stock",en_base:false},
-  {...rows[0],id:"pla-bajo",material:"PLA",stock:"bajo",en_base:false},
+  {...rows[0],id:"pla-bajo",material:"Hyper PLA",stock:"bajo",en_base:false},
   {...rows[0],id:"pla-agotado",material:"PLA",stock:"agotado",en_base:true},
   {...rows[0],id:"sin-material",material:undefined,stock:undefined,en_base:false},
 ];

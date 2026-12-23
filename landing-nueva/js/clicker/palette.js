@@ -1,5 +1,5 @@
-import { loadCatalogColors } from "../color-data.js?v=3";
-import { materialOf, stockOf } from "../filament-data.js?v=1";
+import { loadCatalogColors } from "../color-data.js?v=4";
+import { materialOf, stockOf, isPla } from "../filament-data.js?v=2";
 
 /**
  * Carta de colores de los personalizadores de VICUNIA.
@@ -81,7 +81,7 @@ const paletteLoads = new Map();
 
 /**
  * La carta administrada en Supabase es la fuente de colores y disponibilidad.
- * `material: 'PLA'` deja solo filamentos PLA (regla de los clickers).
+ * `material: 'PLA'` deja solo la familia PLA: Hyper PLA, PLA Lite, etc. (regla de los clickers).
  * Los colores sin stock en el taller se retiran de la carta pública.
  */
 export function loadPalette({ material = null } = {}) {
@@ -90,7 +90,7 @@ export function loadPalette({ material = null } = {}) {
   const promise = (async () => {
     const { colors, source } = await loadCatalogColors();
     if (source !== 'supabase') return false;
-    const usable = colors.filter(c => stockOf(c) !== 'agotado' && (!material || materialOf(c) === material));
+    const usable = colors.filter(c => stockOf(c) !== 'agotado' && (!material || (material === 'PLA' ? isPla(c) : materialOf(c) === material)));
     const asFilament = (c) => ({ id: c.id, name: c.nombre, hex: c.hex, emoji: c.emoji,
       finish: c.acabado, disponibilidad: c.disponibilidad, material: materialOf(c), stock: stockOf(c) });
     return applyPaletteData(usable.map(asFilament), usable.filter(c => c.en_base).map(asFilament));

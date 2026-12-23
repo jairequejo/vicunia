@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=36">
-  <link rel="stylesheet" href="catalogo.css?v=1">
+  <link rel="stylesheet" href="catalogo.css?v=3">
   <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
@@ -39,65 +39,64 @@
     </div>
   </header>
   <main>
-    <section class="catalog-shell catalog-hero" aria-labelledby="catalogTitle">
-      <div>
-        <p class="catalog-eyebrow">CATÁLOGO VICUNIA · CAJAMARCA</p>
-        <h1 id="catalogTitle">Un detalle.<br>Muchas formas<br>de hacerlo <em>tuyo.</em></h1>
-        <p class="catalog-lead">Para esa persona, ese momento o ese nombre que lo cambia todo. Encuentra tu favorito y cuéntanos cómo lo quieres.</p>
-        <div class="catalog-hero-tags"><span>Con tu nombre</span><span>Desde tu foto</span><span>Para tu marca</span></div>
-      </div>
-      <div class="catalog-hero-art" aria-label="Ejemplos de diseños personalizados en 3D">
-        <img src="assets/catalogo/clickers-nombre-regalo.webp" alt="Vista 3D de un clicker de nombre con teclas lavanda y rosa" width="720" height="720" fetchpriority="high">
-        <img src="assets/catalogo/portalapiz-personalizado.webp" alt="Vista 3D de un portalápices con nombre" width="720" height="720">
-        <span class="catalog-hero-note">Un detalle tuyo, hecho en Cajamarca.</span>
-      </div>
-    </section>
-    <section class="catalog-section" id="productos" aria-label="Productos personalizados">
-      <div class="catalog-shell">
-        <div id="catalogControls" hidden>
-          <div class="catalog-controls-row">
-            <label class="catalog-field" for="catalogSearch">¿Qué detalle estás buscando?
-              <input id="catalogSearch" type="search" placeholder="Prueba con nombre, mascota, graduación…" autocomplete="off">
-            </label>
-            <label class="catalog-field" for="catalogAudience">Lo quiero para
-              <select id="catalogAudience"><option value="all">Cualquier ocasión</option><option value="personas">Regalar o celebrar</option><option value="empresas">Mi negocio o empresa</option></select>
-            </label>
-          </div>
-          <div class="catalog-categories" id="catalogCategories" role="group" aria-label="Filtrar por categoría"></div>
+    <section class="catalog-hero" aria-labelledby="catalogTitle">
+      <div class="catalog-shell catalog-hero-inner">
+        <div class="catalog-hero-copy">
+          <h1 id="catalogTitle">Un detalle con su nombre</h1>
+          <p>Escríbelo y mira cómo queda. Después elige tu favorito del catálogo.</p>
+          <form id="nameForm" class="catalog-name">
+            <label for="catalogName">¿Para quién es?</label>
+            <input id="catalogName" type="text" maxlength="16" placeholder="Camila" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+          </form>
         </div>
-        <div class="catalog-results">
-          <p id="catalogCount" role="status" aria-live="polite">{{COUNT}} detalles para hacer tuyos</p>
-          <button class="catalog-reset" id="catalogReset" type="button" hidden>Limpiar filtros</button>
-        </div>
-        <div class="catalog-grid" id="catalogoGrid">{{CARDS}}</div>
-        <div class="catalog-empty" id="catalogEmpty" hidden>
-          <h3>Busquemos tu detalle de otra forma.</h3>
-          <p>Prueba otra palabra o explora todas las categorías.</p>
-          <button class="catalog-action" id="emptyReset" type="button">Ver todo el catálogo</button>
+        <div class="catalog-hero-art">
+          <div class="catalog-keys-wrap"><i class="catalog-ring" aria-hidden="true"></i><div class="catalog-keys" id="nameKeys" role="img" aria-label="Clicker con el nombre Camila" style="--n:6"><b>C</b><b>A</b><b>M</b><b>I</b><b>L</b><b>A</b></div></div>
+          <p class="catalog-try">Pruébalo en 3D: <a href="clicker" data-name-link="clicker">clicker</a> <a href="personalizar?tipo=llavero" data-name-link="personalizar?tipo=llavero">llavero</a> <a href="personalizar?tipo=lapiz" data-name-link="personalizar?tipo=lapiz">lápiz</a></p>
         </div>
       </div>
     </section>
+    <div id="productos">
+      <div id="catalogControls" hidden>
+        <div class="catalog-bar"><div class="catalog-shell catalog-chips" id="catalogCategories" role="group" aria-label="Filtrar por categoría"></div></div>
+        <div class="catalog-shell catalog-controls-row">
+          <label class="catalog-field is-search" for="catalogSearch">Buscar<input id="catalogSearch" type="search" placeholder="Nombre, mascota, graduación…" autocomplete="off" enterkeyhint="search"></label>
+          <label class="catalog-field" for="catalogAudience">Para<select id="catalogAudience"><option value="all">Cualquier ocasión</option><option value="personas">Regalar o celebrar</option><option value="empresas">Mi negocio</option></select></label>
+          <label class="catalog-field" for="catalogKind">Imágenes<select id="catalogKind"><option value="all">Todas</option></select></label>
+        </div>
+        <div class="catalog-shell catalog-figure-filters" id="figureFilters" hidden>
+          <div class="catalog-chips" id="catalogStyles" role="group" aria-label="Estilo de figura"></div>
+          <div class="catalog-chips" id="catalogFinishes" role="group" aria-label="Acabado de figura"></div>
+        </div>
+      </div>
+      <div class="catalog-shell catalog-results"><p id="catalogCount" role="status" aria-live="polite">{{COUNT}} detalles</p><button class="catalog-reset" id="catalogReset" type="button" hidden>Ver todo</button></div>
+      <div id="catalogoGrid">{{CATALOG}}</div>
+      <div class="catalog-shell"><div class="catalog-empty" id="catalogEmpty" hidden><h2>No encontramos eso, pero quizá lo podemos hacer.</h2><p>Prueba con otra palabra o cuéntanos tu idea por WhatsApp.</p><button class="catalog-primary" id="emptyReset" type="button">Ver todo el catálogo</button></div></div>
+    </div>
+    <aside class="catalog-crochet" aria-labelledby="crochetTitle">
+      <div class="catalog-shell catalog-crochet-inner">
+        <img src="assets/fotos/estudio-ramo-lavanda.webp" alt="Ramo de flores a crochet en tonos lavanda" width="800" height="900" loading="lazy" decoding="async">
+        <div><h2 id="crochetTitle">Flores y detalles tejidos a mano</h2><p>Ramos, flores sueltas y amigurumis a crochet, tejidos a mano en Cajamarca. Se hacen por encargo: coordinamos colores, tamaño y fecha.</p><a class="catalog-primary" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20consultar%20por%20flores%20y%20detalles%20a%20crochet." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
+      </div>
+    </aside>
     <section class="catalog-process">
-      <div class="catalog-shell catalog-process-inner">
-        <div><h2>Lo elegimos contigo.</h2><p>Cuéntanos el nombre o la idea, la cantidad y cuándo lo necesitas. Coordinamos los colores, el acabado y la cotización antes de fabricar. Las vistas 3D son referenciales; el resultado se acuerda contigo.</p></div>
-        <a class="catalog-action" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20tengo%20una%20idea%20para%20personalizar." target="_blank" rel="noopener noreferrer">Tengo una idea</a>
-      </div>
+      <div class="catalog-shell catalog-process-inner"><div><h2>¿Tienes otra idea?</h2><p>Cuéntanos qué quieres, cuántos y para cuándo. Acordamos colores, acabado y precio antes de fabricar. Las vistas 3D son de muestra.</p></div><a class="catalog-primary" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20tengo%20una%20idea%20para%20personalizar." target="_blank" rel="noopener noreferrer">Contar mi idea</a></div>
     </section>
   </main>
   <footer class="catalog-footer"><div class="catalog-shell catalog-footer-inner"><span><strong>VICUNIA</strong> · Un detalle tuyo, hecho en Cajamarca.</span><span><a href="https://www.instagram.com/vicuniacax/" target="_blank" rel="noopener noreferrer">@vicuniacax</a> · <a href="https://wa.me/51907677175">907 677 175</a></span></div></footer>
   <dialog class="catalog-dialog" id="productDialog" aria-labelledby="detailTitle">
-    <button class="catalog-dialog-close" id="detailClose" type="button" aria-label="Cerrar detalle" autofocus>×</button>
+    <button class="catalog-dialog-close" id="detailClose" type="button" aria-label="Cerrar detalle" autofocus><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="catalog-dialog-inner">
       <div class="catalog-detail-media" id="detailMedia"></div>
       <div class="catalog-detail-copy">
-        <p class="catalog-category" id="detailCategory"></p><h2 id="detailTitle"></h2>
-        <p id="detailDescription"></p><h3>Hazlo tuyo</h3><p id="detailOptions"></p>
-        <p id="detailImageType"></p>
+        <div id="detailBadges"></div><h2 id="detailTitle"></h2><p id="detailDescription"></p>
         <div id="detailCommerce"></div>
-        <div class="catalog-card-actions"><a class="catalog-action" id="detailQuote" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp</a><a class="catalog-detail" id="detailDesign" hidden>Personalizar en 3D</a></div>
+        <h3>Qué puedes personalizar</h3><p id="detailOptions"></p>
+        <div id="detailFinishBlock" hidden><h3>Acabado</h3><p id="detailFinish"></p></div>
+        <h3>Sobre la imagen</h3><p id="detailImageType"></p>
+        <div class="catalog-detail-actions"><a class="catalog-primary" id="detailQuote" target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a><a class="catalog-secondary" id="detailDesign" hidden>Diseñar en 3D</a></div>
       </div>
     </div>
   </dialog>
-  <script type="module" src="js/catalogo.js?v=2"></script>
+  <script type="module" src="js/catalogo.js?v=4"></script>
 </body>
 </html>

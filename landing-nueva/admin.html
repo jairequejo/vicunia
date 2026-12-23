@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="VICUNIA Admin">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="admin.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=8">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/admin-pwa-180.png" sizes="180x180">
@@ -59,7 +59,7 @@
         <div class="dash-grid" id="dashStats"></div>
         <div class="dash-columns">
           <section class="dash-card" aria-labelledby="dashAlertsTitle"><h2 id="dashAlertsTitle">Qué falta atender</h2><div id="dashAlerts"></div></section>
-          <section class="dash-card" aria-labelledby="dashClickerTitle"><h2 id="dashClickerTitle">Colores que el cliente ve en el clicker</h2><p class="admin-help">PLA visibles que no están agotados.</p><div id="dashClicker" class="dash-chips"></div></section>
+          <section class="dash-card" aria-labelledby="dashClickerTitle"><h2 id="dashClickerTitle">Colores que el cliente ve en el clicker</h2><p class="admin-help">Familia PLA, visibles y no agotados.</p><div id="dashClicker" class="dash-chips"></div></section>
           <section class="dash-card" aria-labelledby="dashMaterialsTitle"><h2 id="dashMaterialsTitle">Filamentos por material</h2><div id="dashMaterials" class="dash-bars"></div></section>
           <section class="dash-card" aria-labelledby="dashCategoriesTitle"><h2 id="dashCategoriesTitle">Productos por categoría</h2><div id="dashCategories" class="dash-bars"></div></section>
         </div>
@@ -112,7 +112,7 @@
               <label><input type="radio" name="colorStock" value="agotado"><span>Agotado</span></label>
               <label><input type="radio" name="colorStock" value="por_confirmar"><span>No sé</span></label>
             </div></fieldset>
-            <div class="admin-grid"><label>Material<select id="colorMaterial"></select></label><label>Marca<input id="colorBrand" list="brandOptions" maxlength="60" placeholder="Ej. Bambu Lab"></label></div><datalist id="brandOptions"></datalist>
+            <div class="admin-grid"><label>Material<select id="colorMaterial"></select></label><label>Marca<input id="colorBrand" list="brandOptions" maxlength="60" placeholder="Ej. Bambu Lab"></label></div><label id="newMaterialField" hidden>Nombre del material nuevo<input id="colorMaterialNew" maxlength="40" placeholder="Ej. PLA Galaxy" autocomplete="off"><span class="admin-help">Si el nombre incluye «PLA», también saldrá en los clickers.</span></label><datalist id="brandOptions"></datalist>
             <label class="admin-check admin-check-card"><input id="colorActive" type="checkbox"><span>Mostrar este color en la web<small>Si lo desmarcas, el cliente no puede elegirlo.</small></span></label>
             <details class="admin-more"><summary>Más opciones</summary><div>
               <label>Nota interna<input id="colorStockNote" maxlength="200" placeholder="Ej. Rollo nuevo 1 kg"><span class="admin-help">Marca, stock y nota son para el taller; no se muestran al cliente.</span></label>
@@ -121,6 +121,7 @@
               <div class="admin-grid"><label>Emoji<input id="colorEmoji" required maxlength="16" placeholder="💜"></label><label>Posición en la carta<input id="colorOrder" type="number" inputmode="numeric" min="0" step="1" required></label></div>
               <label>Código<input id="colorId" required maxlength="90" autocapitalize="none" spellcheck="false"><span class="admin-help">Se crea solo y no cambia al editar.</span></label>
             </div></details>
+            <button class="admin-danger" id="deleteColor" type="button" hidden>Borrar filamento</button>
             <div class="admin-save-bar">
               <p class="admin-form-status" id="colorStatus" role="status" aria-live="polite" hidden></p>
               <button class="admin-primary admin-save" type="submit">Guardar filamento</button>
@@ -152,7 +153,14 @@
       <button class="admin-primary admin-save" id="labUse" type="button" disabled>Usar este color</button>
     </div>
   </dialog>
+  <dialog class="admin-confirm" id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteText">
+    <span class="admin-confirm-swatch" id="deleteSwatch"></span><h2 id="deleteTitle"></h2><p id="deleteText"></p>
+    <p class="admin-form-status" id="deleteStatus" role="alert" hidden></p>
+    <button class="admin-primary" id="deleteConfirm" type="button">Borrar para siempre</button>
+    <button class="admin-secondary" id="deleteHide" type="button">Solo ocultarlo de la web</button>
+    <button class="admin-secondary" id="deleteCancel" type="button" autofocus>Cancelar</button>
+  </dialog>
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden><span id="toastText"></span><button id="toastUndo" type="button">Deshacer</button></div>
-  <script type="module" src="js/admin.js?v=7"></script>
+  <script type="module" src="js/admin.js?v=8"></script>
 </body>
 </html>

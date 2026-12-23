@@ -59,6 +59,11 @@ const server = http.createServer(async (req,res)=>{
         if(!row) return json(res,404,{message:"Missing"});
         Object.assign(row,input); return json(res,200,{id:row.id});
       }
+      if(req.method==="DELETE" && table==="catalogo_colores") {
+        const id=url.searchParams.get("id")?.replace(/^eq\./,"");
+        const index=collection.findIndex(p=>p.id===id);
+        return json(res,200,index<0?[]:collection.splice(index,1).map(row=>({id:row.id})));
+      }
       return json(res,405,{});
     }
     if(url.pathname.startsWith("/storage/v1/object/")) {
@@ -81,9 +86,10 @@ const server = http.createServer(async (req,res)=>{
     const target=path.resolve(root,name);
     if(!target.startsWith(root+path.sep)) return json(res,403,{});
     let content=await readFile(target);
-    if(name==="js/catalog-config.js") content=Buffer.from(content.toString().replace("https://idrcidmbmwndrdjspgpb.supabase.co","http://localhost:8768"));
+    if(name==="js/catalog-config.js") content=Buffer.from(content.toString().replace("https://idrcidmbmwndrdjspgpb.supabase.co",`http://localhost:${port}`));
     if(name==="admin.html") content=Buffer.from(content.toString().replace('<main>', '<main><p class="admin-message">VISTA DE PRUEBAS LOCAL · Los cambios aquí no modifican Supabase.</p>'));
     res.writeHead(200,{"Content-Type":mime[path.extname(target)]||"application/octet-stream","Cache-Control":"no-store"}); res.end(content);
   } catch { json(res,404,{message:"No encontrado"}); }
 });
-server.listen(8768,"0.0.0.0",()=>console.log("Pruebas locales: http://localhost:8768/admin.html · preview-admin@example.invalid / prueba-local-1234"));
+const port=Number(process.env.PORT)||8768;
+server.listen(port,"0.0.0.0",()=>console.log(`Pruebas locales: http://localhost:${port}/admin.html · preview-admin@example.invalid / prueba-local-1234`));

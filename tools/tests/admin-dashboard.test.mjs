@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { summarizeCatalog, stockTone, filterColorRows, countColorRows, filterProductRows, countProductRows } from "../../landing-nueva/js/admin-dashboard.js";
-import { isClickerReady, materialOf, stockOf } from "../../landing-nueva/js/filament-data.js";
+import { isClickerReady, materialOf, stockOf, MATERIALS, isPla, materialOptions, normalizeMaterial } from "../../landing-nueva/js/filament-data.js";
 
 const colors = [
   { id: "pla-ok", nombre: "PLA listo", hex: "#B9A7FC", disponibilidad: "disponible", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
@@ -11,6 +11,7 @@ const colors = [
   { id: "pla-oculto", nombre: "Oculto", hex: "#222446", disponibilidad: "disponible", activo: false, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
   { id: "pla-publico-agotado", nombre: "Público agotado", hex: "#4F4B73", disponibilidad: "agotado", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
 ];
+const none = Object.fromEntries(MATERIALS.map((m) => [m, 0]));
 const products = [
   { id: "a", nombre: "A", categoria: "Llaveros y clickers", publicado: true, precio_pen: 12 },
   { id: "b", nombre: "B", categoria: "Navidad", publicado: false, precio_pen: null },
@@ -75,9 +76,9 @@ test("los filtros de colores combinan material, stock y texto", () => {
 
 test("los filtros muestran conteos reales por material y stock", () => {
   const counts = countColorRows(colors);
-  assert.deepEqual(counts.material, { all: 6, PLA: 5, PETG: 1, ABS: 0, TPU: 0, OTRO: 0 });
+  assert.deepEqual(counts.material, { all: 6, ...none, PLA: 5, PETG: 1 });
   assert.deepEqual(counts.stock, { all: 6, clicker: 2, en_stock: 4, bajo: 1, agotado: 1, por_confirmar: 0 });
-  assert.deepEqual(countColorRows([]).material, { all: 0, PLA: 0, PETG: 0, ABS: 0, TPU: 0, OTRO: 0 });
+  assert.deepEqual(countColorRows([]).material, { all: 0, ...none });
 });
 
 test("los productos se filtran por estado, precio, categoría y texto", () => {
@@ -87,4 +88,20 @@ test("los productos se filtran por estado, precio, categoría y texto", () => {
   assert.deepEqual(ids({ status: "noprice", category: "Navidad" }), ["b", "c"]);
   assert.deepEqual(ids({ query: "clickers llaveros" }), ["a"]);
   assert.deepEqual(filterProductRows(null), []);
+});
+
+test("los materiales nuevos se cuentan, se filtran y la familia PLA sale en clickers", () => {
+  const base = colors[0];
+  const rows = [{ ...base, id: "h", material: "Hyper PLA" }, { ...base, id: "g", material: "PLA Galaxy" }, { ...base, id: "g2", material: "pla galaxy" }, { ...base, id: "n", material: "Nylon" }];
+  assert.deepEqual(rows.map(isPla), [true, true, true, false]);
+  assert.equal(isPla({ material: "Plastico" }), false);
+  assert.deepEqual(materialOptions(rows).slice(MATERIALS.length), ["PLA Galaxy", "Nylon"]);
+  assert.equal(normalizeMaterial("  hyper   pla "), "Hyper PLA");
+  assert.equal(normalizeMaterial("NYLON", rows), "Nylon");
+  const s = summarizeCatalog([], rows);
+  assert.equal(s.byMaterial["PLA Galaxy"], 2);
+  assert.equal(s.byMaterialStock["Hyper PLA"].en_stock, 1);
+  assert.deepEqual(s.clickerReady.map((c) => c.id), ["h", "g", "g2"]);
+  assert.deepEqual(filterColorRows(rows, { material: "PLA Galaxy" }).map((c) => c.id), ["g", "g2"]);
+  assert.equal(countColorRows(rows).material.Nylon, 1);
 });

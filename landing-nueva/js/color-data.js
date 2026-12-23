@@ -1,5 +1,5 @@
 import { catalogConfig } from "./catalog-config.js?v=1";
-import { MATERIALS, STOCK_STATES } from "./filament-data.js?v=1";
+import { STOCK_STATES } from "./filament-data.js?v=2";
 
 const FULL_SELECT = "id,nombre,hex,emoji,acabado,disponibilidad,en_base,orden,activo,material,stock";
 const LEGACY_SELECT = "id,nombre,hex,emoji,acabado,disponibilidad,en_base,orden,activo";
@@ -8,7 +8,7 @@ export function isCatalogColor(color) {
   return color && typeof color.id === "string" && typeof color.nombre === "string" &&
     /^#[0-9a-f]{6}$/i.test(color.hex) && typeof color.emoji === "string" &&
     ["disponible", "por_confirmar", "agotado"].includes(color.disponibilidad) &&
-    (color.material == null || MATERIALS.includes(color.material)) &&
+    (color.material == null || typeof color.material === "string") &&
     (color.stock == null || STOCK_STATES.includes(color.stock));
 }
 

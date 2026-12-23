@@ -1,4 +1,4 @@
-import { MATERIALS, STOCK_STATES } from "./filament-data.js?v=1";
+import { MATERIAL_MAX, STOCK_STATES } from "./filament-data.js?v=2";
 
 export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const PRODUCT_TYPES = ["clicker", "llavero", "lapiz", "esfera", "figura", "recuerdo", "empresa", "regalo"];
@@ -45,8 +45,8 @@ export function validateColor(input) {
   if (!["disponible", "por_confirmar", "agotado"].includes(input.disponibilidad)) throw new Error("Revisa la disponibilidad.");
   if (!["mate", "seda"].includes(input.acabado)) throw new Error("Revisa el acabado.");
   if (!Number.isInteger(input.orden) || input.orden < 0) throw new Error("Revisa la posición del color.");
-  const material = input.material == null ? "PLA" : input.material;
-  if (!MATERIALS.includes(material)) throw new Error("El material debe ser PLA, PETG, ABS, TPU u OTRO.");
+  const material = input.material == null ? "PLA" : String(input.material).trim();
+  if (!material || material.length > MATERIAL_MAX) throw new Error(`Escribe el material, con hasta ${MATERIAL_MAX} caracteres.`);
   const stock = input.stock == null ? "por_confirmar" : input.stock;
   if (!STOCK_STATES.includes(stock)) throw new Error("Revisa el stock del taller.");
   const marca = typeof input.marca === "string" ? input.marca.trim() : "";
