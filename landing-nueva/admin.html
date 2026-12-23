@@ -1,36 +1,81 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Panel privado de VICUNIA para administrar productos, precios opcionales, imágenes y colores.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Panel privado de VICUNIA para administrar productos, precios opcionales, imágenes, colores y stock de filamentos.">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: blob: data:; connect-src 'self' https://idrcidmbmwndrdjspgpb.supabase.co; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: blob: data:; connect-src 'self' https://idrcidmbmwndrdjspgpb.supabase.co; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#B9A7FC"><title>Administración | VICUNIA</title>
+  <meta name="application-name" content="VICUNIA Admin">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="VICUNIA Admin">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=1">
+  <link rel="manifest" href="admin.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=3">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
-  <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="/assets/brand/admin-pwa-180.png" sizes="180x180">
 </head>
 <body class="admin-page">
-  <header class="admin-header"><a class="admin-brand" href="./"><img src="assets/brand/logo-512.png" alt="" width="40" height="40"><strong>VICUNIA</strong><span>Estudio de catálogo</span></a><div><a href="catalogo" target="_blank" rel="noopener">Ver catálogo</a><button id="signOut" class="admin-text-button" type="button" hidden>Cerrar sesión</button></div></header>
+  <header class="admin-header">
+    <a class="admin-brand" href="./"><img src="assets/brand/logo-512.png" alt="" width="40" height="40"><strong>VICUNIA</strong><span>Estudio de catálogo</span></a>
+    <div><a href="catalogo" target="_blank" rel="noopener">Ver catálogo</a><button id="signOut" class="admin-text-button" type="button" hidden>Cerrar sesión</button></div>
+  </header>
   <main>
+    <p class="admin-offline" id="offlineBanner" role="status" hidden>Sin conexión. Puedes abrir el panel, pero para entrar o guardar cambios necesitas internet.</p>
     <p class="admin-message" id="adminMessage" role="status" aria-live="polite">Comprobando acceso…</p>
+
     <section class="admin-login" id="loginView" hidden aria-labelledby="loginTitle">
-      <div class="admin-welcome"><img src="assets/brand/logo-512.png" alt="Símbolo oficial de VICUNIA" width="160" height="160"><p class="admin-eyebrow">Tu marca, a tu manera</p><h1>Tu catálogo.<br>Tu toque personal.</h1><p>Organiza tus diseños, combina colores y prepara cada detalle desde un solo lugar.</p></div>
+      <div class="admin-welcome"><img src="assets/brand/logo-512.png" alt="Símbolo oficial de VICUNIA" width="160" height="160"><p class="admin-eyebrow">Tu marca, a tu manera</p><h1>Tu catálogo.<br>Tu toque personal.</h1><p>Organiza tus diseños, combina colores y controla tu stock desde un solo lugar.</p></div>
       <div class="admin-login-form"><p class="admin-eyebrow">Acceso privado</p><h2 id="loginTitle">Bienvenido a tu estudio</h2><p>Ingresa con tu correo autorizado para administrar VICUNIA.</p>
         <form id="loginForm"><label>Correo<input name="email" id="loginEmail" type="email" required autocomplete="username"></label><label>Contraseña<input name="password" id="loginPassword" type="password" required autocomplete="current-password"></label><button class="admin-primary" id="loginSubmit" type="submit">Entrar al panel</button></form>
         <div class="admin-login-links"><button class="admin-text-button" id="toggleSignup" type="button">Crear acceso</button><button class="admin-text-button" id="resetPassword" type="button">Recuperar contraseña</button></div>
         <p class="admin-help">Crear una cuenta no concede permisos de administración. El correo autorizado debe estar confirmado.</p>
       </div>
     </section>
+
     <section class="admin-recovery" id="recoveryView" hidden><h1>Elige tu nueva contraseña</h1><form id="recoveryForm"><label>Nueva contraseña<input id="newPassword" type="password" autocomplete="new-password" minlength="10" required></label><button class="admin-primary" type="submit">Guardar contraseña</button></form></section>
+
     <section class="admin-workspace" id="workspace" hidden>
-      <div class="admin-heading"><div><p class="admin-eyebrow">Estudio VICUNIA</p><h1>Catálogo de VICUNIA</h1><p id="adminSummary">Tu catálogo de productos y colores.</p></div><div class="admin-heading-actions"><button class="admin-text-button" id="importPortada" type="button" hidden>Importar productos de la portada</button><button class="admin-primary" id="newItem" type="button">Nuevo producto</button></div></div>
-      <div class="admin-tabs" role="group" aria-label="Área de administración"><button id="productsTab" type="button" aria-pressed="true">Productos</button><button id="colorsTab" type="button" aria-pressed="false">Colores y filamentos</button></div>
-      <div class="admin-columns">
-        <section class="admin-library" aria-labelledby="libraryTitle"><div class="admin-library-top"><h2 id="libraryTitle">Tus productos</h2><label class="sr-only" for="adminSearch">Buscar en el panel</label><input id="adminSearch" type="search" placeholder="Buscar por nombre o categoría…"></div><div id="adminList" class="admin-list"></div></section>
-        <section class="admin-editor" aria-labelledby="editorTitle"><div class="admin-editor-top"><p class="admin-eyebrow" id="editorKicker">Editar producto</p><h2 id="editorTitle">Elige un producto</h2><p class="admin-help" id="editorHint">Selecciona un producto o crea uno nuevo para comenzar.</p></div>
+      <div class="admin-heading">
+        <div><p class="admin-eyebrow">Estudio VICUNIA</p><h1>Catálogo de VICUNIA</h1><p id="adminSummary">Tu catálogo de productos y colores.</p></div>
+        <div class="admin-heading-actions"><button class="admin-text-button" id="importPortada" type="button" hidden>Importar productos de la portada</button><button class="admin-primary" id="newItem" type="button">Nuevo producto</button></div>
+      </div>
+
+      <div class="admin-tabs" role="group" aria-label="Área de administración">
+        <button id="dashboardTab" type="button" aria-pressed="true">Inicio</button>
+        <button id="productsTab" type="button" aria-pressed="false">Productos</button>
+        <button id="colorsTab" type="button" aria-pressed="false">Colores y filamentos</button>
+      </div>
+
+      <section class="admin-dashboard" id="dashboardView" aria-labelledby="dashboardTitle">
+        <div class="dash-top">
+          <div><h2 id="dashboardTitle">Resumen del taller</h2><p class="admin-help">Productos, carta de colores y filamentos en un vistazo.</p></div>
+          <div class="dash-actions">
+            <button class="admin-primary" id="dashNewProduct" type="button">Nuevo producto</button>
+            <button class="admin-secondary" id="dashNewColor" type="button">Nuevo color y filamento</button>
+            <button class="admin-secondary" id="installApp" type="button" hidden>Instalar app</button>
+          </div>
+        </div>
+        <div class="dash-grid" id="dashStats"></div>
+        <div class="dash-columns">
+          <section class="dash-card" aria-labelledby="dashMaterialsTitle"><h3 id="dashMaterialsTitle">Filamentos por material</h3><div id="dashMaterials" class="dash-bars"></div></section>
+          <section class="dash-card" aria-labelledby="dashStockTitle"><h3 id="dashStockTitle">Stock del taller</h3><div id="dashStock" class="dash-stock"></div></section>
+          <section class="dash-card" aria-labelledby="dashAlertsTitle"><h3 id="dashAlertsTitle">Atención</h3><div id="dashAlerts"></div></section>
+          <section class="dash-card" aria-labelledby="dashClickerTitle"><h3 id="dashClickerTitle">Listos para clicker</h3><p class="admin-help">Solo colores PLA activos, con stock y disponibilidad pública.</p><div id="dashClicker" class="dash-chips"></div></section>
+          <section class="dash-card dash-wide" aria-labelledby="dashCategoriesTitle"><h3 id="dashCategoriesTitle">Productos por categoría</h3><div id="dashCategories" class="dash-bars"></div></section>
+        </div>
+      </section>
+
+      <div class="admin-columns" id="adminColumns">
+        <section class="admin-library" aria-labelledby="libraryTitle">
+          <div class="admin-library-top"><h2 id="libraryTitle">Tus productos</h2><label class="sr-only" for="adminSearch">Buscar en el panel</label><input id="adminSearch" type="search" placeholder="Buscar por nombre o categoría…"></div>
+          <div id="adminList" class="admin-list"></div>
+        </section>
+        <section class="admin-editor" aria-labelledby="editorTitle">
+          <div class="admin-editor-top"><p class="admin-eyebrow" id="editorKicker">Editar producto</p><h2 id="editorTitle">Elige un producto</h2><p class="admin-help" id="editorHint">Selecciona un producto o crea uno nuevo para comenzar.</p></div>
           <form id="productForm" hidden>
             <div class="admin-grid"><label>Nombre del producto<input id="productName" required maxlength="160"></label><label>Emoji referencial<input id="productEmoji" maxlength="16" placeholder="🎁"></label></div>
             <label>Código del producto<input id="productId" required pattern="[a-z0-9][a-z0-9-]{0,89}" maxlength="90"><span class="admin-help">Identificador único. Se conserva al editar.</span></label>
@@ -40,7 +85,7 @@
             <label>Qué puede personalizarse<textarea id="productOptions" rows="2" maxlength="700" required></textarea></label>
             <div class="admin-grid"><label>Precio en soles · opcional<input id="productPrice" type="text" inputmode="decimal" placeholder="Sin precio: cotizar"><span class="admin-help">Importe por unidad. Vacío mantiene el producto sin precio público.</span></label><label class="admin-check"><input id="productPriceFrom" type="checkbox"> Mostrar como «Desde»</label></div>
             <fieldset class="admin-fieldset"><legend>Imagen del producto</legend><div class="admin-image-preview" id="productImagePreview"></div><label>Subir imagen pública<input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="admin-help">JPG, PNG o WebP · hasta 5 MB. Usa fotos destinadas al catálogo público.</span></label><label>O usar una dirección de imagen<input id="productImage" type="text" placeholder="https://… o assets/…"></label><label>Tipo de imagen<select id="productImageType"><option>Foto de muestra</option><option>Vista 3D referencial</option><option>Imagen referencial</option><option>Por encargo</option></select></label></fieldset>
-            <fieldset class="admin-fieldset"><legend>Colores que ofrece este producto</legend><p class="admin-help">Selecciona los colores de su carta. La disponibilidad se administra en «Colores y filamentos».</p><div class="admin-color-choices" id="productColors"></div></fieldset>
+            <fieldset class="admin-fieldset"><legend>Colores que ofrece este producto</legend><p class="admin-help">Selecciona los colores de su carta. La disponibilidad se administra en «Colores y filamentos». Los clickers solo muestran colores PLA con stock.</p><div class="admin-color-choices" id="productColors"></div></fieldset>
             <div class="admin-grid"><label>Personalizador<select id="productDestination"><option value="">Solo cotización por WhatsApp</option><option value="clicker">Clicker 3D</option><option value="personalizar?tipo=llavero">Llavero con nombre</option><option value="personalizar?tipo=lapiz">Nombre para lápiz</option><option value="personalizar?tipo=esfera">Esfera con nombre</option></select></label><label>Posición en el catálogo<input id="productOrder" type="number" min="0" step="1" required></label></div>
             <label>Etiquetas · separadas por comas<input id="productTags" maxlength="500" placeholder="nombre, regalo, cumpleaños"></label>
             <label class="admin-check"><input id="productPublished" type="checkbox"> Publicado en el catálogo</label><p class="admin-help">Desmarca para archivarlo sin borrar sus datos.</p>
@@ -51,13 +96,21 @@
             <label>Código del color<input id="colorId" required pattern="[a-z0-9][a-z0-9-]{0,89}" maxlength="90"></label>
             <div class="admin-hex-row"><label>Selector visual<input id="colorPicker" type="color" value="#B9A7FC"></label><label>Código hexadecimal<input id="colorHex" required pattern="#[0-9a-fA-F]{6}" maxlength="7" value="#B9A7FC" spellcheck="false"></label><span class="admin-swatch-large" id="colorSample" aria-label="Vista del color"></span></div>
             <p class="admin-help">El HEX y el emoji son referencias en pantalla; el filamento físico puede variar.</p>
-            <div class="admin-grid"><label>Disponibilidad<select id="colorAvailability"><option value="por_confirmar">Por confirmar</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label><label>Acabado<select id="colorFinish"><option value="mate">Mate</option><option value="seda">Seda</option></select></label></div>
-            <label>Posición en la carta<input id="colorOrder" type="number" min="0" step="1" required></label>
+            <fieldset class="admin-fieldset">
+              <legend>Filamento en el taller</legend>
+              <div class="admin-grid"><label>Material<select id="colorMaterial"></select></label><label>Marca del filamento<input id="colorBrand" maxlength="60" placeholder="Ej. Bambu Lab, eSun, Sunlu"></label></div>
+              <div class="admin-grid"><label>Stock en taller<select id="colorStock"><option value="por_confirmar">Por confirmar</option><option value="en_stock">En stock</option><option value="bajo">Poco stock</option><option value="agotado">Agotado</option></select></label><label>Disponibilidad pública<select id="colorAvailability"><option value="por_confirmar">Por confirmar</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label></div>
+              <label>Nota interna del filamento<input id="colorStockNote" maxlength="200" placeholder="Ej. Rollo nuevo 1 kg"></label>
+              <p class="admin-help">La marca, el stock y la nota son control interno del taller. El cliente ve la disponibilidad pública; los clickers muestran solo colores PLA con stock.</p>
+            </fieldset>
+            <div class="admin-grid"><label>Acabado<select id="colorFinish"><option value="mate">Mate</option><option value="seda">Seda</option></select></label><label>Posición en la carta<input id="colorOrder" type="number" min="0" step="1" required></label></div>
             <label class="admin-check"><input id="colorBase" type="checkbox"> Ofrecer también para la base del clicker</label><label class="admin-check"><input id="colorActive" type="checkbox"> Mostrar en la carta de colores</label>
             <button class="admin-primary admin-save" type="submit">Guardar color</button>
           </form>
         </section>
       </div>
     </section>
-  </main><script type="module" src="js/admin.js?v=1"></script>
-</body></html>
+  </main>
+  <script type="module" src="js/admin.js?v=3"></script>
+</body>
+</html>

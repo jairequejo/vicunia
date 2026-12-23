@@ -19,6 +19,17 @@ test("los colores aceptan HEX de seis cifras y disponibilidad explícita",()=>{
   assert.throws(()=>validateColor({...color,disponibilidad:"supuesto"}));
   assert.throws(()=>validateColor({...color,emoji:""}));
 });
+test("el color guarda material, marca y stock interno del taller",()=>{
+  const full=validateColor({...color,material:"PETG",marca:"  Sunlu  ",stock:"bajo",stock_nota:"  Tramo final  "});
+  assert.equal(full.material,"PETG"); assert.equal(full.marca,"Sunlu");
+  assert.equal(full.stock,"bajo"); assert.equal(full.stock_nota,"Tramo final");
+  const defaults=validateColor(color);
+  assert.equal(defaults.material,"PLA"); assert.equal(defaults.stock,"por_confirmar"); assert.equal(defaults.marca,"");
+  assert.throws(()=>validateColor({...color,material:"Madera"}));
+  assert.throws(()=>validateColor({...color,stock:"mucho"}));
+  assert.throws(()=>validateColor({...color,marca:"x".repeat(61)}));
+  assert.throws(()=>validateColor({...color,stock_nota:"x".repeat(201)}));
+});
 test("las imágenes y códigos rechazan protocolos y rutas no válidos",()=>{
   assert.ok(validMediaUrl("https://example.invalid/foto.webp"));
   assert.ok(validMediaUrl("assets/catalogo/foto.webp"));
@@ -37,12 +48,30 @@ test("la carta pública usa la clave publicable y mantiene agotados identificabl
   const result=await loadCatalogColors({fetchImpl:async(url,options)=>{
     assert.equal(new URL(url).pathname,"/rest/v1/catalogo_colores");
     assert.equal(new URL(url).searchParams.get("activo"),"eq.true");
+    assert.ok(new URL(url).searchParams.get("select").includes("material"));
+    assert.ok(new URL(url).searchParams.get("select").includes("stock"));
+    assert.ok(!new URL(url).searchParams.get("select").includes("marca"));
     assert.ok(options.headers.apikey.startsWith("sb_publishable_"));
-    return {ok:true,json:async()=>[{...color,disponibilidad:"agotado"}]};
+    return {ok:true,json:async()=>[{...color,disponibilidad:"agotado",material:"PETG",stock:"bajo"}]};
   }});
   assert.equal(result.source,"supabase"); assert.equal(result.colors[0].disponibilidad,"agotado");
+  assert.equal(result.colors[0].material,"PETG"); assert.equal(result.colors[0].stock,"bajo");
   assert.equal(productColors({color_ids:["lavanda"]},result.colors).length,1);
   assert.deepEqual(productColors({color_ids:[]},result.colors),[]);
+});
+test("antes de la migración de filamentos la carta pública reintenta con la selección anterior",async()=>{
+  const calls=[];
+  const result=await loadCatalogColors({fetchImpl:async(url)=>{
+    const params=new URL(url).searchParams; calls.push(params.get("select"));
+    if(calls.length===1) return {ok:false,json:async()=>({message:"column material does not exist"})};
+    return {ok:true,json:async()=>[{...color,material:undefined,stock:undefined}]};
+  }});
+  assert.equal(calls.length,2);
+  assert.ok(calls[0].includes("material") && calls[0].includes("stock"));
+  assert.ok(!calls[1].includes("material") && !calls[1].includes("stock") && !calls[1].includes("marca"));
+  assert.equal(result.source,"supabase");
+  assert.equal(result.colors[0].id,"lavanda");
+  assert.equal(result.colors[0].material,undefined);
 });
 test("un error de colores no inventa disponibilidad",async()=>{
   const result=await loadCatalogColors({fetchImpl:async()=>{throw new Error("Red");}});

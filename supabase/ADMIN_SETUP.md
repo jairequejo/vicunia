@@ -43,9 +43,42 @@ SQL Editor. Las políticas vuelven a comprobar esa lista en cada consulta.
   Las imágenes son material público del catálogo; no usar documentos o fotos privadas.
 - Crear colores con nombre, emoji, HEX de seis dígitos, acabado, disponibilidad,
   posición, visibilidad y uso para la base del clicker.
+- Registrar por color el filamento del taller: material (`PLA`, `PETG`, `ABS`,
+  `TPU`, `OTRO`), marca (hasta 60 caracteres), stock interno (`en_stock`, `bajo`,
+  `agotado`, `por_confirmar`) y nota interna (hasta 200 caracteres). La marca,
+  el stock y la nota no se muestran al cliente ni se piden en la consulta pública.
+- Ver un dashboard «Inicio» con productos publicados/borradores/sin precio, colores
+  activos/ocultos, filamentos por material y stock, alertas de taller y colores
+  listos para clicker.
 - Asignar colores a cada ficha de producto. Los personalizadores usan la carta
-  general activa; los colores agotados se muestran deshabilitados. Los borradores
-  y colores ocultos no se entregan a visitantes por la Data API.
+  general activa; los colores agotados en el taller o con disponibilidad agotada
+  se retiran de la carta pública. **Los clickers solo muestran colores PLA**
+  activos y con stock; lápiz, llavero, esfera y catálogo conservan otros materiales.
+  Los borradores y colores ocultos no se entregan a visitantes por la Data API.
+
+## Filamentos, stock y PWA del panel (23 de diciembre de 2026)
+
+Antes de usar los campos nuevos hay que ejecutar una vez
+`supabase/ACTUALIZAR_FILAMENTOS_STOCK.sql` en el SQL Editor del proyecto
+`idrcidmbmwndrdjspgpb`; la copia para pegar está en
+`C:\Users\Jair\Downloads\VICUNIA_ACTUALIZAR_FILAMENTOS_STOCK.sql`. La migración
+añade `material`, `marca`, `stock`, `stock_nota` a `public.catalogo_colores` y deja
+los 17 colores existentes en PLA y `por_confirmar`. Hasta ejecutarla, la web pública
+usa su carta local de respaldo porque la consulta pública pide `material,stock`.
+
+El panel `/admin` es una PWA instalable solo para administración:
+
+- `admin.webmanifest` con `scope: ./admin`, `start_url: ./admin`, iconos propios
+  (`admin-pwa-192.png`, `admin-pwa-512.png`, `admin-pwa-maskable-512.png`,
+  `admin-pwa-180.png`) y accesos directos a «Nuevo producto» y «Colores y filamentos».
+- `admin-sw.js` se registra únicamente desde `js/admin.js` con scope `/admin`.
+  La web pública no enlaza el manifest ni registra el service worker. El worker
+  nunca guarda `/rest/v1`, `/auth/v1` ni `/storage/v1`; guarda el shell del panel
+  para abrir la pantalla sin conexión (entrar y guardar siguen necesitando internet).
+- En el dashboard aparece «Instalar app» cuando el navegador ofrece la instalación
+  (`beforeinstallprompt`); en móvil también se puede añadir a la pantalla de inicio
+  desde el menú del navegador. El banner de «Sin conexión» es solo informativo.
+- Para regenerar los iconos: `node tools/catalogo/build_admin_pwa_icons.mjs`.
 
 Los 17 colores iniciales provienen de la carta anterior y se marcan Por confirmar.
 El HEX y el emoji son referencias de pantalla; no certifican el color físico.
@@ -120,10 +153,14 @@ El segundo servidor nunca escribe en Supabase real.
 
 ## Revisión de integración
 
-33 pruebas aprobadas (25 de módulos y 8 SQL). Catálogo real con 26 registros y cero precios.
-Panel y catálogo comprobados en marcos de 1440×900, 768×1024 y 390×844: sin
-desbordamiento horizontal; foco visible de 3 px. Páginas directas admin, catálogo,
-clicker y nombres sin errores de consola. Imágenes cargadas sin fallos.
+38 pruebas de módulos y 10 pruebas SQL en PGlite aprobadas, incluidas validación de
+material/marca/stock, filtro PLA de clickers, resumen del dashboard, reintento de
+compatibilidad antes de la migración y contrato PWA.
+Panel y catálogo comprobados en marcos de 390×844, 550 px y escritorio: sin
+desbordamiento horizontal; foco visible de 3 px. Service worker registrado con
+scope `/admin`, shell cacheado (19 recursos), apertura sin servidor desde caché y
+páginas públicas sin controlador ni manifest. La sesión real y la ejecución del
+SQL en Supabase siguen pendientes de Jair.
 
 Limitación del navegador de pruebas: la resolución nativa solicitada no cambia el
 viewport, por eso se usaron marcos de tamaños exactos. La instrumentación del navegador

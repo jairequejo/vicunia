@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { summarizeCatalog, stockTone } from "../../landing-nueva/js/admin-dashboard.js";
+import { isClickerReady, materialOf, stockOf } from "../../landing-nueva/js/filament-data.js";
+
+const colors = [
+  { id: "pla-ok", nombre: "PLA listo", hex: "#B9A7FC", disponibilidad: "disponible", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
+  { id: "pla-bajo", nombre: "PLA poco", hex: "#C0E4FF", disponibilidad: "disponible", activo: true, material: "PLA", marca: "eSun", stock: "bajo" },
+  { id: "pla-agotado", nombre: "PLA agotado", hex: "#F0357E", disponibilidad: "disponible", activo: true, material: "PLA", marca: "Sunlu", stock: "agotado" },
+  { id: "petg-ok", nombre: "PETG", hex: "#FFC24D", disponibilidad: "disponible", activo: true, material: "PETG", marca: "", stock: "en_stock" },
+  { id: "pla-oculto", nombre: "Oculto", hex: "#222446", disponibilidad: "disponible", activo: false, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
+  { id: "pla-publico-agotado", nombre: "Público agotado", hex: "#4F4B73", disponibilidad: "agotado", activo: true, material: "PLA", marca: "Bambu Lab", stock: "en_stock" },
+];
+const products = [
+  { id: "a", nombre: "A", categoria: "Llaveros y clickers", publicado: true, precio_pen: 12 },
+  { id: "b", nombre: "B", categoria: "Navidad", publicado: false, precio_pen: null },
+  { id: "c", nombre: "C", categoria: "Navidad", publicado: true, precio_pen: null },
+];
+
+test("resumen del panel cuenta productos, carta, materiales y stock", () => {
+  const s = summarizeCatalog(products, colors);
+  assert.deepEqual(s.products, { total: 3, published: 2, drafts: 1, withoutPrice: 2 });
+  assert.deepEqual(s.colors, { total: 6, active: 5, hidden: 1 });
+  assert.equal(s.byMaterial.PLA, 5);
+  assert.equal(s.byMaterial.PETG, 1);
+  assert.equal(s.byStock.en_stock, 4);
+  assert.equal(s.byStock.bajo, 1);
+  assert.equal(s.byStock.agotado, 1);
+  assert.equal(s.byStock.por_confirmar, 0);
+  assert.equal(s.byMaterialStock.PLA.en_stock, 3);
+  assert.equal(s.inStock, 5);
+  assert.deepEqual(s.byCategory, { "Llaveros y clickers": 1, "Navidad": 2 });
+  assert.equal(s.withoutBrand.length, 1);
+  assert.equal(s.nonPla.length, 1);
+  assert.deepEqual(s.clickerReady.map((c) => c.id), ["pla-ok", "pla-bajo"]);
+  assert.deepEqual(s.outOfStock.map((c) => c.id), ["pla-agotado"]);
+  assert.deepEqual(s.lowStock.map((c) => c.id), ["pla-bajo"]);
+});
+
+test("solo los colores PLA con stock y publicados llegan al clicker", () => {
+  assert.equal(isClickerReady(colors[0]), true);
+  assert.equal(isClickerReady(colors[1]), true);
+  assert.equal(isClickerReady(colors[2]), false);
+  assert.equal(isClickerReady(colors[3]), false);
+  assert.equal(isClickerReady(colors[4]), false);
+  assert.equal(isClickerReady(colors[5]), false);
+  assert.equal(materialOf({}), "PLA");
+  assert.equal(stockOf({}), "por_confirmar");
+  assert.equal(stockTone("en_stock"), "ok");
+  assert.equal(stockTone("bajo"), "warn");
+  assert.equal(stockTone("agotado"), "danger");
+});
+
+test("el resumen tolera catálogos vacíos", () => {
+  const s = summarizeCatalog([], []);
+  assert.equal(s.products.total, 0);
+  assert.equal(s.colors.total, 0);
+  assert.deepEqual(s.clickerReady, []);
+  assert.equal(s.inStock, 0);
+});

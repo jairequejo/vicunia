@@ -1,3 +1,5 @@
+import { MATERIALS, STOCK_STATES } from "./filament-data.js?v=1";
+
 export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const PRODUCT_TYPES = ["clicker", "llavero", "lapiz", "esfera", "figura", "recuerdo", "empresa", "regalo"];
 export const FAMILIES = ["Llaveros personalizados por lote", "Recuerdos para eventos", "Regalos personalizados",
@@ -43,7 +45,15 @@ export function validateColor(input) {
   if (!["disponible", "por_confirmar", "agotado"].includes(input.disponibilidad)) throw new Error("Revisa la disponibilidad.");
   if (!["mate", "seda"].includes(input.acabado)) throw new Error("Revisa el acabado.");
   if (!Number.isInteger(input.orden) || input.orden < 0) throw new Error("Revisa la posición del color.");
-  return { ...input, hex: input.hex.toUpperCase() };
+  const material = input.material == null ? "PLA" : input.material;
+  if (!MATERIALS.includes(material)) throw new Error("El material debe ser PLA, PETG, ABS, TPU u OTRO.");
+  const stock = input.stock == null ? "por_confirmar" : input.stock;
+  if (!STOCK_STATES.includes(stock)) throw new Error("Revisa el stock del taller.");
+  const marca = typeof input.marca === "string" ? input.marca.trim() : "";
+  if (marca.length > 60) throw new Error("La marca del filamento admite hasta 60 caracteres.");
+  const stock_nota = typeof input.stock_nota === "string" ? input.stock_nota.trim() : "";
+  if (stock_nota.length > 200) throw new Error("La nota de stock admite hasta 200 caracteres.");
+  return { ...input, hex: input.hex.toUpperCase(), material, marca, stock, stock_nota };
 }
 
 export function portadaDraft(item, order) {

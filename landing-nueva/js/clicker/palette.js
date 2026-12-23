@@ -1,4 +1,5 @@
-import { loadCatalogColors } from "../color-data.js?v=1";
+import { loadCatalogColors } from "../color-data.js?v=3";
+import { materialOf, stockOf } from "../filament-data.js?v=1";
 
 /**
  * Carta de colores de los personalizadores de VICUNIA.
@@ -76,19 +77,26 @@ function applyPaletteData(filaments, bases) {
   return true;
 }
 
-let paletteLoadPromise = null;
+const paletteLoads = new Map();
 
-/** La carta administrada en Supabase es la fuente de colores y disponibilidad. */
-export function loadPalette() {
-  if (paletteLoadPromise) return paletteLoadPromise;
-  paletteLoadPromise = (async () => {
+/**
+ * La carta administrada en Supabase es la fuente de colores y disponibilidad.
+ * `material: 'PLA'` deja solo filamentos PLA (regla de los clickers).
+ * Los colores sin stock en el taller se retiran de la carta pública.
+ */
+export function loadPalette({ material = null } = {}) {
+  const key = material || 'all';
+  if (paletteLoads.has(key)) return paletteLoads.get(key);
+  const promise = (async () => {
     const { colors, source } = await loadCatalogColors();
     if (source !== 'supabase') return false;
+    const usable = colors.filter(c => stockOf(c) !== 'agotado' && (!material || materialOf(c) === material));
     const asFilament = (c) => ({ id: c.id, name: c.nombre, hex: c.hex, emoji: c.emoji,
-      finish: c.acabado, disponibilidad: c.disponibilidad });
-    return applyPaletteData(colors.map(asFilament), colors.filter(c => c.en_base).map(asFilament));
+      finish: c.acabado, disponibilidad: c.disponibilidad, material: materialOf(c), stock: stockOf(c) });
+    return applyPaletteData(usable.map(asFilament), usable.filter(c => c.en_base).map(asFilament));
   })();
-  return paletteLoadPromise;
+  paletteLoads.set(key, promise);
+  return promise;
 }
 
 export function colorReference(color) {

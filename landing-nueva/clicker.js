@@ -1,4 +1,4 @@
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=9";
+import { ClickerPreview } from "./js/clicker/clicker3d.js?v=10";
 import {
   FILAMENTS,
   BASE_COLORS,
@@ -12,7 +12,7 @@ import {
   normalizeWord,
   loadPalette,
   colorReference,
-} from "./js/clicker/palette.js?v=8";
+} from "./js/clicker/palette.js?v=9";
 import { sound } from "./js/clicker/sound.js?v=2";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
@@ -1704,4 +1704,4 @@ setupMobileSwipe();
 initMobileOnboarding();
 syncStudioUI();
 init3D();
-loadPalette().then((loaded) => { if (loaded) { buildStaticPalettes(); syncStudioUI(); } });
+loadPalette({ material: "PLA" }).then((loaded) => { if (loaded) { buildStaticPalettes(); syncStudioUI(); } });

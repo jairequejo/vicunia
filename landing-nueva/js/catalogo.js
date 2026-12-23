@@ -1,6 +1,6 @@
 import { loadCatalog } from "./catalog-data.js?v=3";
 import { CATEGORIES, filterProducts, designHref, quoteHref, formatProductPrice } from "./catalog-utils.js?v=2";
-import { loadCatalogColors, productColors } from "./color-data.js?v=1";
+import { loadCatalogColors, productColors } from "./color-data.js?v=3";
 
 const grid = document.getElementById("catalogoGrid");
 const controls = document.getElementById("catalogControls");

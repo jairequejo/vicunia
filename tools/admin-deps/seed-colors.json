@@ -8,7 +8,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": true,
     "activo": true,
-    "orden": 0
+    "orden": 0,
+    "material": "PLA",
+    "marca": "Bambu Lab",
+    "stock": "en_stock",
+    "stock_nota": "Rollo nuevo 1 kg"
   },
   {
     "id": "crema",
@@ -19,7 +23,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 1
+    "orden": 1,
+    "material": "PETG",
+    "marca": "Sunlu",
+    "stock": "en_stock",
+    "stock_nota": "Prueba de filamento no PLA"
   },
   {
     "id": "rosa-pastel",
@@ -30,7 +38,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 2
+    "orden": 2,
+    "material": "PLA",
+    "marca": "eSun",
+    "stock": "bajo",
+    "stock_nota": "Último tramo del rollo"
   },
   {
     "id": "fucsia",
@@ -41,7 +53,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 3
+    "orden": 3,
+    "material": "PLA",
+    "marca": "Bambu Lab",
+    "stock": "agotado",
+    "stock_nota": "Se acabó el rollo"
   },
   {
     "id": "rojo",
@@ -52,7 +68,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 4
+    "orden": 4,
+    "material": "PLA",
+    "marca": "Sunlu",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "naranja",
@@ -63,7 +83,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 5
+    "orden": 5,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "amarillo-girasol",
@@ -74,7 +98,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 6
+    "orden": 6,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "amarillo-limon",
@@ -85,7 +113,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 7
+    "orden": 7,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "verde-bosque",
@@ -96,7 +128,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 8
+    "orden": 8,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "verde",
@@ -107,7 +143,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 9
+    "orden": 9,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "turquesa",
@@ -118,7 +158,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 10
+    "orden": 10,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "celeste",
@@ -129,7 +173,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 11
+    "orden": 11,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "azul",
@@ -140,7 +188,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 12
+    "orden": 12,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "lila",
@@ -151,7 +203,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 13
+    "orden": 13,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "violeta",
@@ -162,7 +218,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 14
+    "orden": 14,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "terracota",
@@ -173,7 +233,11 @@
     "disponibilidad": "por_confirmar",
     "en_base": false,
     "activo": true,
-    "orden": 15
+    "orden": 15,
+    "material": "PLA",
+    "marca": "",
+    "stock": "por_confirmar",
+    "stock_nota": ""
   },
   {
     "id": "negro",
@@ -184,6 +248,10 @@
     "disponibilidad": "por_confirmar",
     "en_base": true,
     "activo": true,
-    "orden": 16
+    "orden": 16,
+    "material": "PLA",
+    "marca": "Bambu Lab",
+    "stock": "en_stock",
+    "stock_nota": "Base de clicker"
   }
 ]

@@ -1,4 +1,4 @@
-import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=8";
+import { capColor, inkFor, normalizeWord } from "./js/clicker/palette.js?v=9";
 import { sound } from "./js/clicker/sound.js";
 import { getSavedName, saveClientName } from "./js/shared-name.js?v=2";
 

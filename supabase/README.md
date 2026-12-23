@@ -8,6 +8,21 @@ Las migraciones de esta carpeta ya se ejecutaron en el proyecto de VICUNIA:
 `setup_catalogo.sql`, `actualizar_catalogo.sql` y `ACTIVAR_PANEL_COMPLETO.sql`.
 Hay 26 productos publicados sin precios y 17 colores Por confirmar.
 Para acceso, funciones del panel y limitaciones consulta [ADMIN_SETUP.md](ADMIN_SETUP.md).
+
+## Filamentos y stock del taller (entrega del 23 de diciembre de 2026)
+
+`ACTUALIZAR_FILAMENTOS_STOCK.sql` añade a `public.catalogo_colores` las columnas
+`material`, `marca`, `stock` y `stock_nota`. No cambia productos, precios, RLS ni
+la disponibilidad pública. Los 17 colores existentes quedan en PLA y stock
+`por_confirmar`. **Debe ejecutarse una vez en el SQL Editor antes de usar los
+campos nuevos del panel.** Mientras no se ejecute, la consulta pública de colores
+que pide `material,stock` falla y la web usa la carta local de respaldo (17 colores).
+
+- `material`: `PLA`, `PETG`, `ABS`, `TPU` u `OTRO`. Los clickers solo muestran PLA.
+- `marca` y `stock_nota`: control interno del taller; no se piden en la consulta pública.
+- `stock`: `en_stock`, `bajo`, `agotado` o `por_confirmar`. Un color `agotado` en
+  el taller se retira de la carta pública; los demás personalizadores mantienen
+  todos los materiales disponibles.
 No vuelvas a ejecutar las cargas históricas para la edición diaria: podrían sobrescribir
 cambios de textos, nombres o publicación. Usa el panel.
 

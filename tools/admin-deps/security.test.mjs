@@ -35,7 +35,7 @@ before(async () => {
       ('${outsider}', 'otra-persona@example.invalid', now()),
       ('${unverified}', 'vicuniacax@gmail.com', null);
   `);
-  for (const name of ["setup_catalogo.sql", "actualizar_catalogo.sql", "ACTIVAR_PANEL_COMPLETO.sql"]) {
+  for (const name of ["setup_catalogo.sql", "actualizar_catalogo.sql", "ACTIVAR_PANEL_COMPLETO.sql", "ACTUALIZAR_FILAMENTOS_STOCK.sql"]) {
     await db.exec(await readFile(new URL(`../../supabase/${name}`, import.meta.url), "utf8"));
   }
   await db.exec("insert into public.catalogo_modelos(id,nombre,categoria,publicado) values('borrador-privado','Borrador','Pruebas',false)");
@@ -85,6 +85,22 @@ test("el color admite HEX de seis dígitos y valida la disponibilidad", async ()
   await db.exec("insert into public.catalogo_colores(id,nombre,hex,emoji,disponibilidad) values('nuevo','Lavanda','#B9A7FC','💜','disponible')");
   await assert.rejects(db.exec("update public.catalogo_colores set hex='red' where id='nuevo'"), /check constraint/);
   await assert.rejects(db.exec("update public.catalogo_colores set disponibilidad='inventado' where id='nuevo'"), /check constraint/);
+});
+
+test("el administrador registra material, marca y stock interno del filamento", async () => {
+  await as("authenticated", owner);
+  await db.exec("update public.catalogo_colores set material='PETG', marca='Sunlu', stock='bajo', stock_nota='Rollo 500 g' where id='nuevo'");
+  const row = (await db.query("select material, marca, stock, stock_nota from public.catalogo_colores where id='nuevo'")).rows[0];
+  assert.deepEqual(row, { material: "PETG", marca: "Sunlu", stock: "bajo", stock_nota: "Rollo 500 g" });
+  await assert.rejects(db.exec("update public.catalogo_colores set material='Madera' where id='nuevo'"), /check constraint/);
+  await assert.rejects(db.exec("update public.catalogo_colores set stock='mucho' where id='nuevo'"), /check constraint/);
+  await assert.rejects(db.exec("update public.catalogo_colores set marca='" + "x".repeat(61) + "' where id='nuevo'"), /check constraint/);
+});
+
+test("los colores existentes quedan en PLA y stock por confirmar", async () => {
+  await as("anon");
+  const row = (await db.query("select material, marca, stock from public.catalogo_colores where id='blanco'")).rows[0];
+  assert.deepEqual(row, { material: "PLA", marca: "", stock: "por_confirmar" });
 });
 
 test("subir imágenes exige administrador y carpeta del catálogo", async () => {

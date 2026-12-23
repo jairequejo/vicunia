@@ -14,7 +14,7 @@ const user = { id: "11111111-1111-4111-8111-111111111111", email: "preview-admin
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const access = `${encode({alg:"none",typ:"JWT"})}.${encode({sub:user.id,exp:Math.floor(Date.now()/1000)+3600,role:"authenticated"})}.local-preview-only`;
 const assets = new Map();
-const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".webp":"image/webp", ".ico":"image/x-icon", ".svg":"image/svg+xml" };
+const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".webmanifest":"application/manifest+json", ".png":"image/png", ".webp":"image/webp", ".ico":"image/x-icon", ".svg":"image/svg+xml" };
 function json(res, status, value) { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(value)); }
 const fixture = (url) => {
   const width = [390,768,1440].includes(Number(url.searchParams.get("w"))) ? Number(url.searchParams.get("w")) : 390;
