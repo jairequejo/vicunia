@@ -37,6 +37,14 @@ export async function saveColor(color, isNew) {
   if (error || !data) throw new Error(error?.code === "23505" ? "Ya existe ese código de color." : "No se pudo guardar el color. Revisa tus permisos y la conexión.");
 }
 
+/** Cambios de un toque desde la lista: envía solo los campos indicados. */
+async function patchRow(table, id, fields) {
+  const { data, error } = await adminClient.from(table).update(fields).eq("id", id).select("id").single();
+  if (error || !data) throw new Error("No se guardó el cambio. Revisa tu conexión e inténtalo otra vez.");
+}
+export const patchProduct = (id, fields) => patchRow("catalogo_modelos", id, fields);
+export const patchColor = (id, fields) => patchRow("catalogo_colores", id, fields);
+
 export async function importProducts(products) {
   const { data, error } = await adminClient.from("catalogo_modelos").insert(products).select("id");
   if (error) throw new Error("No se pudieron importar. Recarga el panel para comprobar si esos códigos ya existen.");

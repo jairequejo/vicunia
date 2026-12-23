@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeCatalog, stockTone } from "../../landing-nueva/js/admin-dashboard.js";
+import { summarizeCatalog, stockTone, filterColorRows, countColorRows, filterProductRows, countProductRows } from "../../landing-nueva/js/admin-dashboard.js";
 import { isClickerReady, materialOf, stockOf } from "../../landing-nueva/js/filament-data.js";
 
 const colors = [
@@ -57,4 +57,34 @@ test("el resumen tolera catálogos vacíos", () => {
   assert.equal(s.colors.total, 0);
   assert.deepEqual(s.clickerReady, []);
   assert.equal(s.inStock, 0);
+});
+
+test("los filtros de colores combinan material, stock y texto", () => {
+  assert.deepEqual(filterColorRows(colors, { material: "PLA" }).map((c) => c.id),
+    ["pla-ok", "pla-bajo", "pla-agotado", "pla-oculto", "pla-publico-agotado"]);
+  assert.deepEqual(filterColorRows(colors, { material: "PETG" }).map((c) => c.id), ["petg-ok"]);
+  assert.deepEqual(filterColorRows(colors, { stock: "en_stock" }).map((c) => c.id), ["pla-ok", "petg-ok", "pla-oculto", "pla-publico-agotado"]);
+  assert.deepEqual(filterColorRows(colors, { stock: "clicker" }).map((c) => c.id), ["pla-ok", "pla-bajo"]);
+  assert.deepEqual(filterColorRows(colors, { material: "PLA", stock: "clicker" }).map((c) => c.id), ["pla-ok", "pla-bajo"]);
+  assert.deepEqual(filterColorRows(colors, { material: "PETG", stock: "clicker" }), []);
+  assert.deepEqual(filterColorRows(colors, { query: "bambu" }).map((c) => c.id), ["pla-ok", "pla-oculto", "pla-publico-agotado"]);
+  assert.deepEqual(filterColorRows(colors, { material: "PLA", stock: "en_stock", query: "listo" }).map((c) => c.id), ["pla-ok"]);
+  assert.deepEqual(filterColorRows(colors, { query: "no existe" }), []);
+  assert.equal(filterColorRows(null, {}).length, 0);
+});
+
+test("los filtros muestran conteos reales por material y stock", () => {
+  const counts = countColorRows(colors);
+  assert.deepEqual(counts.material, { all: 6, PLA: 5, PETG: 1, ABS: 0, TPU: 0, OTRO: 0 });
+  assert.deepEqual(counts.stock, { all: 6, clicker: 2, en_stock: 4, bajo: 1, agotado: 1, por_confirmar: 0 });
+  assert.deepEqual(countColorRows([]).material, { all: 0, PLA: 0, PETG: 0, ABS: 0, TPU: 0, OTRO: 0 });
+});
+
+test("los productos se filtran por estado, precio, categoría y texto", () => {
+  const ids = (options) => filterProductRows(products, options).map((p) => p.id);
+  assert.deepEqual(countProductRows(products), { all: 3, published: 2, draft: 1, noprice: 2 });
+  assert.deepEqual(ids({ status: "draft" }), ["b"]);
+  assert.deepEqual(ids({ status: "noprice", category: "Navidad" }), ["b", "c"]);
+  assert.deepEqual(ids({ query: "clickers llaveros" }), ["a"]);
+  assert.deepEqual(filterProductRows(null), []);
 });

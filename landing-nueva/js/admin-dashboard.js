@@ -1,4 +1,6 @@
-import { MATERIALS, STOCK_STATES, materialOf, stockOf, isClickerReady } from "./filament-data.js?v=1";
+import { MATERIALS, STOCK_STATES, STOCK_LABELS, AVAILABILITY_LABELS, materialOf, stockOf, isClickerReady } from "./filament-data.js?v=1";
+
+const normalizeText = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Resumen del panel: productos, colores, filamentos y alertas de taller. */
 export function summarizeCatalog(products = [], colors = []) {
@@ -59,4 +61,54 @@ export function summarizeCatalog(products = [], colors = []) {
 
 export function stockTone(stock) {
   return ({ en_stock: "ok", bajo: "warn", agotado: "danger", por_confirmar: "neutral" })[stock] || "neutral";
+}
+
+/** Conteos para los filtros del panel de colores: material y stock (incluye "clicker"). */
+export function countColorRows(colors = []) {
+  const palette = Array.isArray(colors) ? colors : [];
+  const material = { all: palette.length };
+  for (const value of MATERIALS) material[value] = palette.filter((color) => materialOf(color) === value).length;
+  const stock = { all: palette.length, clicker: palette.filter(isClickerReady).length };
+  for (const value of STOCK_STATES) stock[value] = palette.filter((color) => stockOf(color) === value).length;
+  return { material, stock };
+}
+
+/** Filtra la lista de colores del panel por material, stock (o "clicker") y texto libre. */
+export function filterColorRows(colors = [], { material = "all", stock = "all", query = "" } = {}) {
+  const palette = Array.isArray(colors) ? colors : [];
+  const text = normalizeText(query).trim();
+  return palette.filter((color) => {
+    if (material !== "all" && materialOf(color) !== material) return false;
+    if (stock === "clicker") { if (!isClickerReady(color)) return false; }
+    else if (stock !== "all" && stockOf(color) !== stock) return false;
+    if (!text) return true;
+    const haystack = normalizeText([
+      color.nombre, color.id, color.hex, materialOf(color), color.marca,
+      STOCK_LABELS[stockOf(color)], AVAILABILITY_LABELS[color.disponibilidad] || "",
+    ].join(" "));
+    return haystack.includes(text);
+  });
+}
+
+const PRODUCT_STATUS = {
+  all: () => true,
+  published: (item) => !!item.publicado,
+  draft: (item) => !item.publicado,
+  noprice: (item) => item.precio_pen == null || item.precio_pen === "",
+};
+
+/** Conteos para los filtros de productos. */
+export function countProductRows(products = []) {
+  return Object.fromEntries(Object.entries(PRODUCT_STATUS).map(([key, test]) => [key, (products || []).filter(test).length]));
+}
+
+/** Filtra productos por estado, categoría y texto (todas las palabras, sin tildes). */
+export function filterProductRows(products = [], { status = "all", category = "all", query = "" } = {}) {
+  const words = normalizeText(query).split(/\s+/).filter(Boolean);
+  const matches = PRODUCT_STATUS[status] || PRODUCT_STATUS.all;
+  return (products || []).filter((item) => {
+    if (!matches(item) || (category !== "all" && item.categoria !== category)) return false;
+    const text = normalizeText([item.nombre, item.categoria, item.id, ...(item.etiquetas || [])].join(" "));
+    return words.every((word) => text.includes(word));
+  });
 }

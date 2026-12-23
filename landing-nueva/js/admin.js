@@ -1,12 +1,18 @@
-import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, uploadProductImage, importProducts } from "./admin-api.js?v=1";
+import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, uploadProductImage, importProducts } from "./admin-api.js?v=2";
 import { CATEGORIES, designHref } from "./catalog-utils.js?v=1";
 import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=2";
-import { MATERIALS, STOCK_STATES, STOCK_LABELS, AVAILABILITY_LABELS, materialOf, stockOf } from "./filament-data.js?v=1";
-import { summarizeCatalog, stockTone } from "./admin-dashboard.js?v=1";
+import { MATERIALS, STOCK_LABELS, materialOf, stockOf } from "./filament-data.js?v=1";
+import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=3";
+import { suggestName } from "./color-lab.js?v=1";
+import { setupColorLab } from "./color-lab-ui.js?v=1";
 import { registerAdminServiceWorker, setupInstallButton, setupConnectionBanner } from "./admin-pwa.js?v=1";
 
 const $ = (id) => document.getElementById(id);
-const state = { products: [], colors: [], portada: [], tab: "dashboard", selected: null, isNew: false, signup: false, recovery: false, autoId: true };
+const state = { products: [], colors: [], portada: [], tab: "dashboard", selected: null, isNew: false, signup: false, recovery: false, autoId: true,
+  autoName: false, autoEmoji: false, dirty: false, editorHistory: false, filters: {} };
+const NO_FILTERS = { material: "all", stock: "all", status: "all", category: "all" };
+state.filters = { ...NO_FILTERS };
+const narrowScreen = () => window.matchMedia("(max-width: 850px)").matches;
 
 const shortcut = (() => {
   const params = new URLSearchParams(location.search);
@@ -26,30 +32,81 @@ function applyShortcut() {
   history.replaceState(null, "", location.pathname);
 }
 
-function message(text, tone = "info") { $("adminMessage").textContent = text; $("adminMessage").dataset.tone = tone; }
+function message(text = "", tone = "info") { $("adminMessage").textContent = text; $("adminMessage").dataset.tone = tone; }
 function node(tag, className, text) {
   const element = document.createElement(tag); element.className = className;
   if (text != null) element.textContent = text;
   return element;
+}
+function clearFieldErrors(form) {
+  form.querySelectorAll(".admin-field-error").forEach(element => element.remove());
+  form.querySelectorAll("[aria-invalid]").forEach(element => {
+    element.removeAttribute("aria-invalid"); element.removeAttribute("aria-describedby");
+  });
+}
+function showFormStatus(statusId, text = "", tone = "info") {
+  const status = $(statusId);
+  status.textContent = text; status.dataset.tone = tone; status.hidden = !text;
+}
+function fieldError(inputId, text) {
+  const input = $(inputId); if (!input) return;
+  const label = input.closest("label");
+  input.closest("details")?.setAttribute("open", "");
+  const error = node("span", "admin-field-error", text); error.id = `${inputId}Error`;
+  input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", error.id);
+  if (label && label.contains(input)) label.append(error); else input.insertAdjacentElement("afterend", error);
+  input.focus({ preventScroll: true }); input.scrollIntoView({ block: "center" });
+}
+function productFieldFor(text) {
+  if (/precio/i.test(text)) return "productPrice";
+  if (/código/i.test(text)) return "productId";
+  if (/familia|tipo de producto/i.test(text)) return "productFamily";
+  if (/imagen/i.test(text)) return "productImage";
+  if (/posición/i.test(text)) return "productOrder";
+  if (/Completa los datos/i.test(text)) return ["productName", "productCategory", "productDescription", "productOptions"].find(id => !$(id).value.trim());
+  return null;
+}
+function colorFieldFor(text) {
+  const map = [[/hexadecimal/i, "colorHex"], [/código/i, "colorId"], [/nombre/i, "colorName"], [/emoji/i, "colorEmoji"],
+    [/disponibilidad/i, "colorAvailability"], [/acabado/i, "colorFinish"], [/posición/i, "colorOrder"],
+    [/material/i, "colorMaterial"], [/nota/i, "colorStockNote"], [/stock/i, "colorStock"], [/marca/i, "colorBrand"]];
+  return map.find(([pattern]) => pattern.test(text))?.[1] || null;
+}
+function setStock(value) { $("colorForm").elements.colorStock.value = value; }
+function setEditing(open) {
+  $("adminColumns").classList.toggle("is-editing", open);
+  $("workspace").classList.toggle("is-editor-open", open);
 }
 function setValue(id, value) { $(id).value = value ?? ""; }
 function options(id, values) { $(id).replaceChildren(...values.map(value => { const o = node("option", "", value); o.value = value; return o; })); }
 options("productFamily", FAMILIES); options("productType", PRODUCT_TYPES); options("categoryOptions", CATEGORIES); options("colorMaterial", MATERIALS);
 
 function hideWorkspace() {
+  state.dirty = false; if ($("colorLab").open) $("colorLab").close();
   $("workspace").hidden = true; $("signOut").hidden = true;
   state.products = []; state.colors = []; state.selected = null;
+  setEditing(false);
   $("adminList").replaceChildren(); $("productForm").reset(); $("colorForm").reset();
+  clearFieldErrors($("productForm")); clearFieldErrors($("colorForm"));
+  showFormStatus("productStatus"); showFormStatus("colorStatus");
 }
 
 function syncHeadingActions() {
-  const isDashboard = state.tab === "dashboard";
+  const { tab, products, colors } = state;
+  const isDashboard = tab === "dashboard";
   $("dashboardView").hidden = !isDashboard;
   $("adminColumns").hidden = isDashboard;
   $("newItem").hidden = isDashboard;
-  $("importPortada").hidden = isDashboard || state.tab !== "products" || !state.portada.length;
-  $("importPortada").textContent = `Importar ${state.portada.length} borradores`;
-  $("adminSummary").textContent = `${state.products.length} productos · ${state.products.filter(p=>p.publicado).length} publicados · ${state.colors.length} colores`;
+  $("newItem").textContent = tab === "products" ? "Nuevo producto" : "Nuevo filamento";
+  $("importPortada").hidden = tab !== "products" || !state.portada.length;
+  $("importPortada").textContent = `Importar ${state.portada.length} borradores de la portada`;
+  $("sectionTitle").textContent = { dashboard: "Inicio", products: "Productos", colors: "Filamentos" }[tab];
+  const published = products.filter(p => p.publicado).length, visible = colors.filter(c => c.activo).length;
+  $("adminSummary").textContent = {
+    dashboard: "Así está tu taller hoy.",
+    products: `${published} de ${products.length} publicados`,
+    colors: `${visible} de ${colors.length} se ven en la web`,
+  }[tab];
 }
 
 async function refreshData() {
@@ -83,7 +140,7 @@ async function refreshAccess() {
       selectTab(state.tab);
       applyShortcut();
     }
-    message("Tu estudio está listo. Los cambios guardados se reflejan en el catálogo.", "success");
+    message();
   } catch (error) {
     hideWorkspace(); $("loginView").hidden = false;
     message(!navigator.onLine ? "Sin conexión. Necesitas internet para entrar y sincronizar el panel." : error.message, "error");
@@ -92,152 +149,275 @@ async function refreshAccess() {
 
 /* ---------- Dashboard ---------- */
 
-function statCard({ label, value, detail, note, tab }) {
+function statCard({ label, value, detail, go }) {
   const card = node("button", "dash-stat"); card.type = "button";
-  if (tab) card.addEventListener("click", () => selectTab(tab));
-  card.append(node("span", "dash-stat-label", label), node("strong", "dash-stat-value", String(value)),
-    node("span", "dash-stat-detail", detail));
-  if (note) card.append(node("span", "dash-stat-note", note));
+  card.addEventListener("click", go);
+  card.append(node("strong", "dash-stat-value", String(value)), node("span", "dash-stat-label", label), node("span", "dash-stat-detail", detail));
   return card;
 }
 
-function namesOf(list) { return list.map(c => `${c.emoji || "🎨"} ${c.nombre}`).join(", "); }
+function namesOf(list) {
+  const names = list.slice(0, 4).map(c => c.nombre).join(", ");
+  return list.length > 4 ? `${names} y ${list.length - 4} más` : names;
+}
+
+function barRow(name, count, max, detail) {
+  const row = node("div", "dash-bar-row"), head = node("div", "dash-bar-head");
+  head.append(node("strong", "", name), node("span", "dash-bar-count", String(count)));
+  const track = node("div", "dash-bar-track"), fill = node("span", "dash-bar-fill");
+  fill.style.width = `${Math.round((count / max) * 100)}%`;
+  track.append(fill); row.append(head, track);
+  if (detail) row.append(node("small", "admin-help", detail));
+  return row;
+}
+
+function chevron() {
+  const holder = document.createElement("template");
+  holder.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  return holder.content.firstChild;
+}
 
 function renderDashboard() {
   const s = summarizeCatalog(state.products, state.colors);
+  const go = (tab, filters) => () => selectTab(tab, filters);
   $("dashStats").replaceChildren(
-    statCard({ label: "Productos", value: s.products.total, detail: `${s.products.published} publicados · ${s.products.drafts} borradores`, note: `${s.products.withoutPrice} sin precio`, tab: "products" }),
-    statCard({ label: "Colores", value: s.colors.total, detail: `${s.colors.active} en carta · ${s.colors.hidden} ocultos`, note: `${s.withoutBrand.length} sin marca registrada`, tab: "colors" }),
-    statCard({ label: "Filamentos en stock", value: s.inStock, detail: `${s.byStock.en_stock} en stock · ${s.byStock.bajo} poco stock`, note: `${s.byStock.agotado} agotados · ${s.byStock.por_confirmar} por confirmar`, tab: "colors" }),
-    statCard({ label: "Clicker PLA", value: s.clickerReady.length, detail: "colores listos para clickers", note: s.nonPla.length ? `${s.nonPla.length} no PLA no aparecen en clickers` : "Todos los activos son PLA", tab: "colors" })
+    statCard({ label: "Productos publicados", value: s.products.published, detail: `${s.products.drafts} en borrador`, go: go("products") }),
+    statCard({ label: "Filamentos con stock", value: s.inStock, detail: `de ${s.colors.total} registrados`, go: go("colors") }),
+    statCard({ label: "Por acabarse", value: s.lowStock.length, detail: "marcados con poco", go: go("colors", { stock: "bajo" }) }),
+    statCard({ label: "Agotados", value: s.outOfStock.length, detail: "no se ofrecen en la web", go: go("colors", { stock: "agotado" }) })
   );
 
-  const maxMaterial = Math.max(1, ...MATERIALS.map(m => s.byMaterial[m]));
-  $("dashMaterials").replaceChildren(...MATERIALS.map(m => {
-    const row = node("div", "dash-bar-row");
-    const head = node("div", "dash-bar-head");
-    head.append(node("strong", "", m), node("span", "dash-bar-count", String(s.byMaterial[m])));
-    const track = node("div", "dash-bar-track");
-    const fill = node("span", `dash-bar-fill mat-${m.toLowerCase()}`);
-    if (!s.byMaterial[m]) fill.classList.add("is-empty");
-    fill.style.width = `${Math.round((s.byMaterial[m] / maxMaterial) * 100)}%`;
-    track.append(fill);
-    const counts = s.byMaterialStock[m];
-    row.append(head, track, node("small", "dash-bar-detail",
-      `${counts.en_stock} en stock · ${counts.bajo} poco · ${counts.agotado} agotado · ${counts.por_confirmar} por confirmar`));
-    return row;
-  }));
-
-  const totalColors = Math.max(1, s.colors.total);
-  $("dashStock").replaceChildren(...STOCK_STATES.map(key => {
-    const row = node("div", "dash-stock-row");
-    const tone = stockTone(key);
-    row.append(node("span", `dash-dot tone-${tone}`), node("strong", "", STOCK_LABELS[key]), node("span", "dash-stock-count", String(s.byStock[key])));
-    const track = node("div", "dash-bar-track");
-    const fill = node("span", `dash-bar-fill tone-${tone}`);
-    if (!s.byStock[key]) fill.classList.add("is-empty");
-    fill.style.width = `${Math.round((s.byStock[key] / totalColors) * 100)}%`;
-    track.append(fill); row.append(track);
-    return row;
-  }));
-
   const alerts = [];
-  if (!s.clickerReady.length) alerts.push({ tone: "danger", title: "Sin colores listos para clicker", detail: "Marca un color activo como PLA, con stock y disponibilidad pública." });
-  if (s.outOfStock.length) alerts.push({ tone: "danger", title: `Agotados (${s.outOfStock.length})`, detail: namesOf(s.outOfStock) });
-  if (s.lowStock.length) alerts.push({ tone: "warn", title: `Poco stock (${s.lowStock.length})`, detail: namesOf(s.lowStock) });
-  if (s.pendingStock.length) alerts.push({ tone: "neutral", title: `Stock por confirmar (${s.pendingStock.length})`, detail: "Actualiza el stock en «Colores y filamentos»." });
-  if (s.nonPla.length) alerts.push({ tone: "neutral", title: `Colores no PLA activos (${s.nonPla.length})`, detail: `${namesOf(s.nonPla)} · No aparecen en clickers.` });
-  if (s.withoutBrand.length) alerts.push({ tone: "neutral", title: `Sin marca registrada (${s.withoutBrand.length})`, detail: "Añade la marca del filamento para llevar tu control del taller." });
-  if (s.products.withoutPrice) alerts.push({ tone: "neutral", title: `Productos sin precio (${s.products.withoutPrice})`, detail: "Se muestran como «Cotizar» hasta que definas un importe." });
+  if (!s.clickerReady.length) alerts.push({ tone: "danger", title: "El clicker no tiene colores para ofrecer", detail: "Marca con «Hay» algún filamento PLA visible.", go: go("colors", { material: "PLA" }) });
+  if (s.outOfStock.length) alerts.push({ tone: "danger", title: `Reponer agotados (${s.outOfStock.length})`, detail: namesOf(s.outOfStock), go: go("colors", { stock: "agotado" }) });
+  if (s.lowStock.length) alerts.push({ tone: "warn", title: `Queda poco (${s.lowStock.length})`, detail: namesOf(s.lowStock), go: go("colors", { stock: "bajo" }) });
+  if (s.pendingStock.length) alerts.push({ title: `Falta decir si hay stock (${s.pendingStock.length})`, detail: "Se marca con un toque en la lista.", go: go("colors", { stock: "por_confirmar" }) });
+  if (s.products.withoutPrice) alerts.push({ title: `Productos sin precio (${s.products.withoutPrice})`, detail: "El cliente ve «Cotizar».", go: go("products", { status: "noprice" }) });
+  if (s.products.drafts) alerts.push({ title: `Borradores sin publicar (${s.products.drafts})`, detail: "El cliente todavía no los ve.", go: go("products", { status: "draft" }) });
   if (alerts.length) {
     const list = node("ul", "dash-alerts");
     list.append(...alerts.map(item => {
-      const li = node("li", `dash-alert is-${item.tone}`);
-      li.append(node("strong", "", item.title), node("span", "", item.detail));
+      const li = document.createElement("li"), button = node("button", "dash-alert"); button.type = "button";
+      button.append(node("i", `dash-dot is-${item.tone || "neutral"}`), node("strong", "", item.title), node("small", "", item.detail), chevron());
+      button.addEventListener("click", item.go); li.append(button);
       return li;
     }));
     $("dashAlerts").replaceChildren(list);
-  } else {
-    $("dashAlerts").replaceChildren(node("p", "admin-help", "Todo en orden: no hay alertas de stock."));
-  }
+  } else $("dashAlerts").replaceChildren(node("p", "admin-help", "Todo en orden. No hay nada pendiente."));
 
-  if (s.clickerReady.length) {
-    $("dashClicker").replaceChildren(...s.clickerReady.map(color => {
-      const chip = node("span", "dash-chip");
-      const swatch = node("i", "dash-chip-swatch");
-      if (HEX_COLOR.test(color.hex)) swatch.style.backgroundColor = color.hex;
-      chip.append(swatch, document.createTextNode(`${color.emoji || "🎨"} ${color.nombre}`));
-      return chip;
-    }));
-  } else {
-    $("dashClicker").replaceChildren(node("p", "admin-help", "Aún no hay colores PLA listos para clickers."));
-  }
+  $("dashClicker").replaceChildren(...(s.clickerReady.length ? s.clickerReady.map(color => {
+    const chip = node("span", "dash-chip"), swatch = node("i", "dash-chip-swatch");
+    if (HEX_COLOR.test(color.hex)) swatch.style.backgroundColor = color.hex;
+    chip.append(swatch, document.createTextNode(color.nombre));
+    return chip;
+  }) : [node("p", "admin-help", "Ninguno por ahora.")]));
+
+  const materials = MATERIALS.filter(m => s.byMaterial[m]);
+  const maxMaterial = Math.max(1, ...materials.map(m => s.byMaterial[m]));
+  $("dashMaterials").replaceChildren(...(materials.length ? materials.map(m => {
+    const c = s.byMaterialStock[m];
+    return barRow(m, s.byMaterial[m], maxMaterial, `${c.en_stock} con stock, ${c.bajo} con poco, ${c.agotado} agotados`);
+  }) : [node("p", "admin-help", "Todavía no hay filamentos.")]));
 
   const categories = Object.entries(s.byCategory).sort((a, b) => b[1] - a[1]);
   const maxCategory = Math.max(1, ...categories.map(([, count]) => count));
-  if (categories.length) {
-    $("dashCategories").replaceChildren(...categories.map(([name, count]) => {
-      const row = node("div", "dash-bar-row");
-      const head = node("div", "dash-bar-head");
-      head.append(node("strong", "", name), node("span", "dash-bar-count", String(count)));
-      const track = node("div", "dash-bar-track");
-      const fill = node("span", "dash-bar-fill");
-      fill.style.width = `${Math.round((count / maxCategory) * 100)}%`;
-      track.append(fill); row.append(head, track);
-      return row;
-    }));
-  } else {
-    $("dashCategories").replaceChildren(node("p", "admin-help", "Todavía no hay productos en el catálogo."));
-  }
+  $("dashCategories").replaceChildren(...(categories.length ? categories.map(([name, count]) => barRow(name, count, maxCategory))
+    : [node("p", "admin-help", "Todavía no hay productos.")]));
 }
 
 /* ---------- Lista y editor ---------- */
 
-function renderList() {
-  const search = $("adminSearch").value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const items = state.tab === "products" ? state.products : state.colors;
-  const filtered = items.filter(item => {
-    const haystack = state.tab === "products"
-      ? `${item.nombre} ${item.categoria || ""} ${item.id} ${(item.etiquetas || []).join(" ")}`
-      : `${item.nombre} ${item.id} ${item.hex} ${materialOf(item)} ${item.marca || ""} ${STOCK_LABELS[stockOf(item)]} ${AVAILABILITY_LABELS[item.disponibilidad] || ""}`;
-    return haystack.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(search);
-  });
-  $("adminList").replaceChildren(...filtered.map(item => {
-    const button = node("button", "admin-row"); button.type = "button";
-    button.setAttribute("aria-label", `Editar ${item.nombre}`);
-    button.setAttribute("aria-pressed", String(state.selected?.id === item.id));
-    const icon = node("span", "admin-row-icon", item.emoji || "🎁");
-    if (state.tab === "colors" && HEX_COLOR.test(item.hex)) icon.style.backgroundColor = item.hex;
-    const copy = node("span", "admin-row-copy");
-    if (state.tab === "products") {
-      copy.append(node("strong", "", item.nombre), node("small", "",
-        `${item.categoria} · ${item.precio_pen == null ? "Cotizar" : "S/ " + Number(item.precio_pen).toFixed(2)}`));
-    } else {
-      const brand = item.marca?.trim() ? ` · ${item.marca.trim()}` : "";
-      copy.append(node("strong", "", item.nombre), node("small", "",
-        `${materialOf(item)} · ${STOCK_LABELS[stockOf(item)]}${brand} · ${item.hex}`));
-    }
-    const status = node("span", "admin-row-state", state.tab === "products" ?
-      (item.publicado ? "Publicado" : "Borrador") : (item.activo ? "En carta" : "Oculto"));
-    button.append(icon, copy, status);
-    button.addEventListener("click", () => editItem(item)); return button;
+const QUICK_STOCK = [["en_stock", "Hay"], ["bajo", "Poco"], ["agotado", "Agotado"]];
+
+function buildFilters() {
+  const colors = state.tab === "colors";
+  const key = colors ? "stock" : "status";
+  const chipsData = colors
+    ? [["all", "Todos"], ...QUICK_STOCK, ["por_confirmar", "Sin confirmar"], ["clicker", "En el clicker"]]
+    : [["all", "Todos"], ["published", "Publicados"], ["draft", "Borradores"], ["noprice", "Sin precio"]];
+  const chips = node("div", "admin-filter-chips");
+  chips.setAttribute("role", "group"); chips.setAttribute("aria-label", colors ? "Filtrar por stock" : "Filtrar por estado");
+  chips.append(...chipsData.map(([value, text]) => {
+    const chip = node("button", "admin-chip"); chip.type = "button";
+    chip.dataset.filterValue = value;
+    chip.append(document.createTextNode(text), node("span", "admin-chip-count", ""));
+    chip.addEventListener("click", () => { state.filters[key] = value; renderList(); });
+    return chip;
   }));
-  if (!filtered.length) $("adminList").append(node("p", "admin-help", "No hay resultados. Puedes crear una opción nueva."));
+  const selectKey = colors ? "material" : "category";
+  const values = colors ? MATERIALS.filter(m => state.colors.some(c => materialOf(c) === m))
+    : [...new Set(state.products.map(p => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", colors ? "Material" : "Categoría");
+  select.append(...[["all", colors ? "Todos los materiales" : "Todas las categorías"], ...values.map(v => [v, v])].map(([value, text]) => {
+    const option = node("option", "", text); option.value = value; return option;
+  }));
+  if (!values.includes(state.filters[selectKey])) state.filters[selectKey] = "all";
+  select.value = state.filters[selectKey];
+  select.addEventListener("change", () => { state.filters[selectKey] = select.value; renderList(); });
+  $("adminFilters").replaceChildren(chips, ...(values.length > 1 ? [select] : []));
 }
 
-function selectTab(tab) {
-  state.tab = tab; state.selected = null;
-  $("adminSearch").value = ""; $("productForm").hidden = true; $("colorForm").hidden = true;
-  $("dashboardTab").setAttribute("aria-pressed", String(tab === "dashboard"));
-  $("productsTab").setAttribute("aria-pressed", String(tab === "products"));
-  $("colorsTab").setAttribute("aria-pressed", String(tab === "colors"));
-  $("adminSearch").placeholder = tab === "colors" ? "Buscar por color, material, marca o stock…" : "Buscar por nombre o categoría…";
-  syncHeadingActions();
+function updateFilterPressed() {
+  const colors = state.tab === "colors";
+  const active = state.filters[colors ? "stock" : "status"];
+  const counts = colors ? countColorRows(state.colors).stock : countProductRows(state.products);
+  $("adminFilters").querySelectorAll(".admin-chip").forEach(chip => {
+    const value = chip.dataset.filterValue, count = counts[value] ?? 0;
+    chip.setAttribute("aria-pressed", String(active === value));
+    chip.querySelector(".admin-chip-count").textContent = String(count);
+    chip.hidden = !count && value !== "all" && value !== active;
+  });
+}
+
+let toastTimer = 0, toastUndo = null;
+function toast(text, undo = null) {
+  clearTimeout(toastTimer); toastUndo = undo;
+  $("toastText").textContent = text; $("toastUndo").hidden = !undo; $("adminToast").hidden = false;
+  toastTimer = setTimeout(() => { $("adminToast").hidden = true; toastUndo = null; }, undo ? 7000 : 4000);
+}
+
+/** Guarda un solo campo desde la lista y ofrece deshacerlo. */
+async function quickSave(kind, id, fields, text, { canUndo = true } = {}) {
+  const color = kind === "color";
+  const list = () => color ? state.colors : state.products;
+  const item = list().find(entry => entry.id === id); if (!item) return;
+  const before = Object.fromEntries(Object.keys(fields).map(key => [key, item[key]]));
+  const controls = [...$("adminList").querySelectorAll("[data-quick]")].filter(el => el.dataset.quick.startsWith(`${id}|`));
+  const focused = document.activeElement?.dataset?.quick;
+  controls.forEach(el => { el.disabled = true; });
+  try {
+    await (color ? patchColor : patchProduct)(id, fields);
+    const current = list().find(entry => entry.id === id);
+    if (current) Object.assign(current, fields);
+    if (state.selected?.id === id) {
+      if (color) setStock(stockOf(current)); else $("productPublished").checked = !!current.publicado;
+    }
+    toast(text, canUndo ? () => quickSave(kind, id, before, "Cambio deshecho.", { canUndo: false }) : null);
+  } catch (error) { toast(error.message); }
+  syncHeadingActions(); renderList(); renderDashboard();
+  if (focused) [...$("adminList").querySelectorAll("[data-quick]")].find(el => el.dataset.quick === focused)?.focus({ preventScroll: true });
+}
+
+function colorItem(item) {
+  const box = node("div", "admin-item"), button = node("button", "admin-row"); button.type = "button";
+  const icon = node("span", "admin-row-icon is-color");
+  if (HEX_COLOR.test(item.hex)) icon.style.backgroundColor = item.hex;
+  const copy = node("span", "admin-row-copy");
+  copy.append(node("strong", "", item.nombre), node("small", "", [materialOf(item), item.marca?.trim(), item.hex].filter(Boolean).join(" · ")));
+  button.append(icon, copy);
+  if (!item.activo) button.append(node("span", "admin-tag", "Oculto"));
+  button.addEventListener("click", () => editItem(item));
+  const stock = node("div", "admin-segment quick-stock");
+  stock.setAttribute("role", "group"); stock.setAttribute("aria-label", `Stock de ${item.nombre}`);
+  stock.append(...QUICK_STOCK.map(([value, text]) => {
+    const option = node("button", "", text); option.type = "button";
+    option.dataset.quick = `${item.id}|${value}`; option.dataset.stock = value;
+    option.setAttribute("aria-pressed", String(stockOf(item) === value));
+    option.addEventListener("click", () => {
+      if (stockOf(item) !== value) quickSave("color", item.id, { stock: value }, `${item.nombre}: ${text.toLowerCase()}.`);
+    });
+    return option;
+  }));
+  box.append(button, stock);
+  return box;
+}
+
+function productItem(item) {
+  const box = node("div", "admin-item admin-item-product"), button = node("button", "admin-row"); button.type = "button";
+  const icon = node("span", "admin-row-icon", item.imagen && validMediaUrl(item.imagen) ? null : item.emoji || "🎁");
+  if (item.imagen && validMediaUrl(item.imagen)) {
+    const image = document.createElement("img"); image.src = item.imagen; image.alt = ""; image.loading = "lazy"; image.decoding = "async";
+    image.addEventListener("error", () => { icon.textContent = item.emoji || "🎁"; }, { once: true });
+    icon.append(image);
+  }
+  const copy = node("span", "admin-row-copy");
+  const price = item.precio_pen == null ? "Cotizar" : `${item.precio_desde ? "Desde " : ""}S/ ${Number(item.precio_pen).toFixed(2)}`;
+  copy.append(node("strong", "", item.nombre), node("small", "", `${price} · ${item.categoria}`));
+  button.append(icon, copy);
+  button.addEventListener("click", () => editItem(item));
+  const toggle = node("button", "admin-switch"); toggle.type = "button";
+  toggle.dataset.quick = `${item.id}|publicado`;
+  toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(!!item.publicado));
+  toggle.setAttribute("aria-label", `Publicar ${item.nombre}`);
+  toggle.append(node("i", ""), node("span", "", item.publicado ? "Publicado" : "Borrador"));
+  toggle.addEventListener("click", () => quickSave("product", item.id, { publicado: !item.publicado },
+    item.publicado ? `${item.nombre} ya no se ve en el catálogo.` : `${item.nombre} está publicado.`));
+  box.append(button, toggle);
+  return box;
+}
+
+function renderList() {
+  if (state.tab === "dashboard") return;
+  const colors = state.tab === "colors", query = $("adminSearch").value;
+  const all = colors ? state.colors : state.products;
+  const filtered = (colors ? filterColorRows : filterProductRows)(all, { ...state.filters, query });
+  $("adminList").replaceChildren(...filtered.map(item => {
+    const element = colors ? colorItem(item) : productItem(item);
+    if (state.selected?.id === item.id) {
+      element.classList.add("is-selected"); element.querySelector(".admin-row").setAttribute("aria-current", "true");
+    }
+    return element;
+  }));
+  const filtering = filtered.length !== all.length;
+  $("adminCount").textContent = filtering ? `${filtered.length} de ${all.length}` : `${all.length} en total`;
+  if (!filtered.length) {
+    $("adminList").append(node("p", "admin-help", all.length ? "Nada coincide con la búsqueda o el filtro." : "Aún no hay nada aquí. Crea el primero con el botón de arriba."));
+    if (all.length) {
+      const clear = node("button", "admin-secondary", "Ver todos"); clear.type = "button";
+      clear.addEventListener("click", () => { state.filters = { ...NO_FILTERS }; $("adminSearch").value = ""; buildFilters(); renderList(); });
+      $("adminList").append(clear);
+    }
+  }
+  updateFilterPressed();
+}
+
+let listScroll = 0;
+function canLeave() {
+  if (state.dirty && !confirm("Tienes cambios sin guardar. ¿Salir sin guardarlos?")) return false;
+  state.dirty = false; return true;
+}
+
+function resetEditor() {
+  state.selected = null; state.dirty = false;
+  $("productForm").hidden = true; $("colorForm").hidden = true; $("editorHint").hidden = false;
+  $("editorTitle").textContent = state.tab === "products" ? "Elige un producto" : "Elige un filamento";
+  setEditing(false);
+}
+
+function showList() {
+  resetEditor(); renderList();
+  if (narrowScreen()) window.scrollTo(0, listScroll);
+}
+
+/** En celular, el botón «atrás» del teléfono también vuelve a la lista. */
+function leaveEditor() {
+  if (state.editorHistory) history.back();
+  else if (canLeave()) showList();
+}
+window.addEventListener("popstate", () => {
+  if (!state.editorHistory) return;
+  if (!canLeave()) { history.pushState({ adminEditor: true }, ""); return; }
+  state.editorHistory = false; showList();
+});
+window.addEventListener("beforeunload", event => { if (state.dirty) event.preventDefault(); });
+
+function selectTab(tab, filters = {}) {
+  if (!canLeave()) return;
+  state.tab = tab;
+  state.filters = { ...NO_FILTERS, ...filters };
+  $("adminSearch").value = "";
+  resetEditor();
+  clearFieldErrors($("productForm")); clearFieldErrors($("colorForm"));
+  showFormStatus("productStatus"); showFormStatus("colorStatus");
+  for (const [id, value] of [["dashboardTab", "dashboard"], ["productsTab", "products"], ["colorsTab", "colors"]]) {
+    if (tab === value) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+  }
+  syncHeadingActions(); window.scrollTo(0, 0);
   if (tab === "dashboard") { renderDashboard(); return; }
-  $("libraryTitle").textContent = tab === "products" ? "Tus productos" : "Tu carta de colores";
-  $("editorTitle").textContent = tab === "products" ? "Elige un producto" : "Elige un color";
-  $("newItem").textContent = tab === "products" ? "Nuevo producto" : "Nuevo color";
-  $("editorHint").hidden = false; renderList();
+  $("adminSearchLabel").textContent = tab === "colors" ? "Buscar filamento" : "Buscar producto";
+  $("adminSearch").placeholder = tab === "colors" ? "Buscar por color, marca o HEX" : "Buscar por nombre o categoría";
+  buildFilters(); renderList();
 }
 
 function renderColorChoices(selected = []) {
@@ -247,13 +427,17 @@ function renderColorChoices(selected = []) {
     input.checked = selected.includes(color.id);
     const swatch = node("span", "admin-swatch");
     if (HEX_COLOR.test(color.hex)) swatch.style.backgroundColor = color.hex;
-    const stock = STOCK_LABELS[stockOf(color)];
-    const publicState = AVAILABILITY_LABELS[color.disponibilidad] || "Por confirmar";
-    label.append(input, swatch, node("span", "",
-      `${color.emoji} ${color.nombre} · ${materialOf(color)} · ${stock} · ${publicState}${color.activo ? "" : " · oculto"}`));
+    const name = node("span", "", color.nombre);
+    name.append(node("small", "", [materialOf(color), STOCK_LABELS[stockOf(color)], color.activo ? "" : "Oculto"].filter(Boolean).join(" · ")));
+    label.append(input, swatch, name);
     return label;
   }));
-  if (!state.colors.length) $("productColors").append(node("p", "admin-help", "Añade los colores en la carta antes de asignarlos."));
+  if (!state.colors.length) $("productColors").append(node("p", "admin-help", "Primero registra colores en «Filamentos»."));
+  updateColorCount();
+}
+function updateColorCount() {
+  const count = $("productColors").querySelectorAll("input:checked").length;
+  $("productColorCount").textContent = count ? `(${count})` : "(ninguno)";
 }
 
 function previewImage() {
@@ -270,13 +454,35 @@ function updateColorSample(hex) {
   $("colorPicker").value = hex; $("colorHex").value = hex.toUpperCase();
 }
 
+/** Color leído de la foto o del selector: en un filamento nuevo también propone nombre y emoji. */
+function applyHex(hex) {
+  updateColorSample(hex);
+  if (!state.isNew || !HEX_COLOR.test(hex)) return;
+  const suggestion = suggestName(hex);
+  if (state.autoEmoji) setValue("colorEmoji", suggestion.emoji);
+  if (state.autoName) {
+    setValue("colorName", suggestion.nombre);
+    if (state.autoId) setValue("colorId", freeColorId(suggestion.nombre));
+  }
+}
+function freeColorId(name) {
+  const base = slug(name); let id = base;
+  for (let n = 2; state.colors.some(c => c.id === id); n++) id = `${base.slice(0, 85)}-${n}`;
+  return id;
+}
+
 function editItem(item = null) {
+  if (!canLeave()) return;
+  if (!$("adminColumns").classList.contains("is-editing")) listScroll = window.scrollY;
+  state.autoName = !item; state.autoEmoji = !item;
   state.selected = item; state.isNew = !item; state.autoId = !item;
   $("editorHint").hidden = true;
   const product = state.tab === "products";
+  const form = $(product ? "productForm" : "colorForm");
+  clearFieldErrors(form); showFormStatus(product ? "productStatus" : "colorStatus");
   $("productForm").hidden = !product; $("colorForm").hidden = product;
-  $("editorKicker").textContent = product ? "Editar producto" : "Carta de colores";
-  $("editorTitle").textContent = item?.nombre || (product ? "Nuevo producto" : "Nuevo color");
+  $("editorTitle").textContent = item?.nombre || (product ? "Nuevo producto" : "Nuevo filamento");
+  form.querySelectorAll("details").forEach(el => el.removeAttribute("open"));
   if (product) {
     $("productForm").reset();
     for (const [field, key] of [["Name","nombre"],["Id","id"],["Category","categoria"],["Line","linea"],
@@ -301,13 +507,31 @@ function editItem(item = null) {
     setValue("colorOrder", item?.orden ?? Math.max(-1, ...state.colors.map(c=>c.orden)) + 1);
     setValue("colorMaterial", item ? materialOf(item) : "PLA");
     setValue("colorBrand", item?.marca || "");
-    setValue("colorStock", item ? stockOf(item) : "por_confirmar");
+    setStock(item ? stockOf(item) : "en_stock");
+    $("brandOptions").replaceChildren(...[...new Set(state.colors.map(c => c.marca?.trim()).filter(Boolean))].map(brand => { const o = document.createElement("option"); o.value = brand; return o; }));
     setValue("colorStockNote", item?.stock_nota || "");
     $("colorBase").checked = !!item?.en_base; $("colorActive").checked = item?.activo ?? true;
     $("colorId").disabled = !!item; updateColorSample(item?.hex || "#B9A7FC");
   }
-  renderList(); $(product ? "productName" : "colorName").focus();
+  setEditing(true);
+  renderList();
+  if (narrowScreen()) {
+    if (!state.editorHistory) { history.pushState({ adminEditor: true }, ""); state.editorHistory = true; }
+    window.scrollTo(0, 0); $("editorBack").focus({ preventScroll: true });
+  } else {
+    document.querySelector(".admin-editor").scrollTop = 0;
+    $(product ? "productName" : "colorName").focus({ preventScroll: true });
+  }
 }
+
+/** Tras guardar: en celular vuelve a la lista; en escritorio sigue en el editor. */
+function afterSave(statusId, item, text) {
+  state.dirty = false;
+  if (narrowScreen()) { toast(text); leaveEditor(); return; }
+  editItem(item); showFormStatus(statusId, text, "success");
+}
+
+const colorLab = setupColorLab({ getColors: () => state.colors, onUse: hex => { applyHex(hex); state.dirty = true; } });
 
 /* ---------- Sesión ---------- */
 
@@ -375,9 +599,13 @@ $("dashboardTab").addEventListener("click", () => selectTab("dashboard"));
 $("productsTab").addEventListener("click", () => selectTab("products"));
 $("colorsTab").addEventListener("click", () => selectTab("colors"));
 $("dashNewProduct").addEventListener("click", () => { selectTab("products"); editItem(); });
-$("dashNewColor").addEventListener("click", () => { selectTab("colors"); editItem(); });
+$("dashPhoto").addEventListener("click", () => { selectTab("colors"); editItem(); colorLab.open(); });
+$("colorPhoto").addEventListener("click", () => colorLab.open(state.selected?.id));
+$("toastUndo").addEventListener("click", () => { const undo = toastUndo; $("adminToast").hidden = true; toastUndo = null; undo?.(); });
+$("productColors").addEventListener("change", updateColorCount);
 $("adminSearch").addEventListener("input", renderList);
 $("newItem").addEventListener("click", () => editItem());
+$("editorBack").addEventListener("click", leaveEditor);
 $("importPortada").addEventListener("click", async () => {
   $("importPortada").disabled = true;
   try {
@@ -390,15 +618,39 @@ $("importPortada").addEventListener("click", async () => {
 for (const prefix of ["product", "color"]) {
   $(prefix + "Id").addEventListener("input", () => { state.autoId = false; });
   $(prefix + "Name").addEventListener("input", () => {
-    if (state.isNew && state.autoId) setValue(prefix + "Id", slug($(prefix + "Name").value));
+    if (state.isNew && state.autoId) setValue(prefix + "Id", prefix === "color" ? freeColorId($("colorName").value) : slug($("productName").value));
   });
 }
 $("productImage").addEventListener("change", previewImage);
-$("colorPicker").addEventListener("input", () => updateColorSample($("colorPicker").value));
-$("colorHex").addEventListener("input", () => updateColorSample($("colorHex").value));
+$("colorName").addEventListener("input", () => { state.autoName = !$("colorName").value; });
+$("colorEmoji").addEventListener("input", () => { state.autoEmoji = false; });
+$("colorPicker").addEventListener("input", () => applyHex($("colorPicker").value));
+$("colorHex").addEventListener("input", () => {
+  const typed = $("colorHex").value.trim();
+  applyHex(/^[0-9a-f]{6}$/i.test(typed) ? `#${typed}` : typed);
+});
+let filePreview = null;
+$("productImageFile").addEventListener("change", () => {
+  if (filePreview) URL.revokeObjectURL(filePreview);
+  filePreview = null; const file = $("productImageFile").files[0];
+  if (!file) { previewImage(); return; }
+  filePreview = URL.createObjectURL(file);
+  const image = document.createElement("img"); image.src = filePreview; image.alt = "Foto elegida";
+  $("productImagePreview").replaceChildren(image);
+});
+
+for (const form of [$("productForm"), $("colorForm")]) form.addEventListener("input", event => {
+  state.dirty = true;
+  const input = event.target; if (input.getAttribute("aria-invalid") !== "true") return;
+  input.removeAttribute("aria-invalid");
+  const described = input.getAttribute("aria-describedby");
+  if (described) $(described)?.remove();
+  input.removeAttribute("aria-describedby");
+});
 
 $("productForm").addEventListener("submit", async event => {
   event.preventDefault(); const button = event.submitter; button.disabled = true;
+  clearFieldErrors($("productForm")); showFormStatus("productStatus");
   try {
     const price = parseOptionalPrice($("productPrice").value);
     let image = $("productImage").value.trim() || null;
@@ -419,24 +671,33 @@ $("productForm").addEventListener("submit", async event => {
     }
     if (!product.imagen) product.tipo_imagen = "Por encargo";
     await saveProduct(product, state.isNew); await refreshData();
-    editItem(state.products.find(item=>item.id === product.id));
-    message(product.publicado ? "Producto guardado y publicado." : "Producto guardado como borrador.", "success");
-  } catch (error) { message(error.message, "error"); }
+    afterSave("productStatus", state.products.find(item=>item.id === product.id),
+      product.publicado ? "Producto guardado y publicado." : "Producto guardado como borrador.");
+  } catch (error) {
+    const fieldId = productFieldFor(error.message);
+    if (fieldId) fieldError(fieldId, error.message);
+    showFormStatus("productStatus", error.message, "error");
+  }
   finally { button.disabled = false; }
 });
 
 $("colorForm").addEventListener("submit", async event => {
   event.preventDefault(); const button = event.submitter; button.disabled = true;
+  clearFieldErrors($("colorForm")); showFormStatus("colorStatus");
   try {
     const color = validateColor({ id: $("colorId").value.trim(), nombre: $("colorName").value.trim(),
       emoji: $("colorEmoji").value.trim(), hex: $("colorHex").value.trim(), acabado: $("colorFinish").value,
       disponibilidad: $("colorAvailability").value, en_base: $("colorBase").checked,
       activo: $("colorActive").checked, orden: Number($("colorOrder").value),
       material: $("colorMaterial").value, marca: $("colorBrand").value,
-      stock: $("colorStock").value, stock_nota: $("colorStockNote").value });
+      stock: $("colorForm").elements.colorStock.value, stock_nota: $("colorStockNote").value });
     await saveColor(color, state.isNew); await refreshData();
-    editItem(state.colors.find(item=>item.id === color.id)); message("Color y filamento guardados en tu carta.", "success");
-  } catch (error) { message(error.message, "error"); }
+    afterSave("colorStatus", state.colors.find(item=>item.id === color.id), `${color.nombre} guardado.`);
+  } catch (error) {
+    const fieldId = colorFieldFor(error.message);
+    if (fieldId) fieldError(fieldId, error.message);
+    showFormStatus("colorStatus", error.message, "error");
+  }
   finally { button.disabled = false; }
 });
 

@@ -170,3 +170,10 @@ un documento de control sin JavaScript de la web. No se atribuye al código de V
 Operaciones de creación, precio, importación de borradores y HEX se probaron en el
 servidor aislado. El alta, confirmación, primera sesión y escritura con la cuenta real
 requieren que Jair elija su contraseña; no se han simulado como verificados.
+
+## Uso diario del panel
+
+- **Stock en un toque:** en «Filamentos», pulsa Hay, Poco o Agotado. Se guarda al instante y puedes deshacerlo.
+- **Publicar en un toque:** en «Productos», usa el interruptor de cada fila.
+- **Leer color con foto:** pon el filamento sobre una hoja blanca, con luz de ventana y sin flash. Toca primero la hoja y después el filamento. La foto se lee en el dispositivo y no se sube.
+- El HEX leído es una buena aproximación, no una medición de laboratorio. En sedas, brillantes y translúcidos conviene revisarlo a ojo.

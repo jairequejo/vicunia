@@ -3,7 +3,7 @@
    - La web pública no registra este worker ni queda controlada por él.
    - Nunca guarda respuestas de Supabase, Auth ni Storage (tampoco las del servidor de pruebas local). */
 const CACHE_PREFIX = "vicunia-admin-";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v6";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const SCRIPT_URL = new URL(self.location.href);
 const BASE = new URL("./", SCRIPT_URL).pathname;
@@ -13,7 +13,7 @@ const SHELL = [
   "./admin.html",
   "./admin.webmanifest",
   "./styles.css?v=36",
-  "./admin.css?v=3",
+  "./admin.css?v=7",
   "./assets/brand/admin-pwa-180.png",
   "./assets/brand/admin-pwa-192.png",
   "./assets/brand/admin-pwa-512.png",
@@ -24,10 +24,12 @@ const SHELL = [
   "./js/catalog-utils.js?v=1",
   "./js/filament-data.js?v=1",
   "./js/admin-validation.js?v=2",
-  "./js/admin-dashboard.js?v=1",
-  "./js/admin-api.js?v=1",
+  "./js/admin-dashboard.js?v=3",
+  "./js/admin-api.js?v=2",
+  "./js/color-lab.js?v=1",
+  "./js/color-lab-ui.js?v=1",
   "./js/admin-pwa.js?v=1",
-  "./js/admin.js?v=3",
+  "./js/admin.js?v=7",
 ];
 const STATIC_PREFIXES = ["assets/", "js/", "vendor/"];
 const STATIC_FILES = ["styles.css", "admin.css", "admin.webmanifest"];
