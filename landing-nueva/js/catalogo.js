@@ -2,6 +2,7 @@ import { loadCatalog } from "./catalog-data.js?v=3";
 import { KIND_META, FIGURE_STYLES, FIGURE_FINISHES, enrichProducts, filterProducts, quoteHref, formatProductPrice } from "./catalog-utils.js?v=4";
 import { loadCatalogColors, productColors } from "./color-data.js?v=4";
 import { sectionsHtml, flatHtml, imageHtml, sourcePhotoHtml, kindHtml, designUrl, designLabel, orderedCategories, keysHtml, esc } from "./catalog-view.js?v=1";
+import { agregarAlPedido } from "./pedido.js?v=1";
 import { sanitizeClientName, getSavedName, saveClientName } from "./shared-name.js?v=2";
 
 const $ = (id) => document.getElementById(id);
@@ -54,7 +55,7 @@ function openDetail(item, historyMode = "push") {
   $("detailQuote").href = quoteHref(item, clientName);
   const design = designUrl(item, clientName);
   $("detailDesign").hidden = !design;
-  if (design) { $("detailDesign").href = design; $("detailDesign").textContent = clientName ? designLabel(clientName) : "Diseñar en 3D"; }
+  if (design) { $("detailDesign").href = design; $("detailDesign").textContent = "Diseñar en 3D"; }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0; activeId = item.id;
   const hash = `#producto-${item.id}`;
@@ -72,6 +73,13 @@ grid.addEventListener("click", (event) => {
   if (!open || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const item = models.find((model) => model.id === open.closest("[data-product-id]").dataset.productId);
   if (item) { event.preventDefault(); openDetail(item); }
+});
+$("detailAdd").addEventListener("click", () => {
+  const item = models.find((model) => model.id === activeId); if (!item) return;
+  const image = $("detailMedia").querySelector(".catalog-image");
+  dialog.close();
+  agregarAlPedido({ producto: item.nombre, nombre: clientName, editable: true, detalle: [item.figureStyleLabel, item.figureFinishLabel].filter(Boolean).join(" · "),
+    imagen: image?.getAttribute("src"), url: `/catalogo#producto-${item.id}` });
 });
 $("detailClose").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });

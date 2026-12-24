@@ -7,7 +7,7 @@ Regalos y objetos personalizados para **personas y empresas** en Cajamarca: impr
 - **Producción activa:** `landing-nueva/` (desplegada por GitHub Pages vía `.github/workflows/deploy-pages.yml`).
 - **Versión anterior (archivo):** `web/` (se conserva solo como referencia histórica).
 
-Este repositorio contiene la marca, la web pública y las herramientas de producción. No hay backend: todo lo que ve el cliente es estático y los pedidos llegan por WhatsApp.
+Este repositorio contiene la marca, la web pública y las herramientas de producción. No hay servidor propio: la web es estática, el catálogo y los colores se leen de Supabase y los pedidos llegan por WhatsApp; además quedan registrados en el panel cuando se ejecuta `supabase/ACTIVAR_PEDIDOS.sql`.
 
 ---
 
@@ -82,7 +82,7 @@ Proporción **55 · 25 · 15 · 5**: Lavanda (`#B9A7FC`), Celeste pastel (`#C0E4
 | Fondo oscuro / cápsulas | Morado noche | `#1A1C33` | Cierre, footer y subtítulos de alto contraste en video |
 | Texto secundario | Morado apagado | `#4F4B73` | Subtítulos y descripciones |
 
-**Reglas rápidas:** nunca texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directo sobre lavanda (`#B9A7FC`); nunca amarillo sobre tintes claros (`#F3F0FF`/`#E6DFFE`); nunca rosa (`#F0357E`/`#D42068`) como fondo de sección grande; no decir «hecho a mano» en piezas solo impresas en 3D (reservarlo a crochet o pintado a mano).
+**Reglas rápidas:** nunca texto amarillo (`#FFC24D`), rosa (`#F0357E`) ni blanco (`#FFFFFF`) directo sobre lavanda (`#B9A7FC`); nunca amarillo sobre tintes claros (`#F3F0FF`/`#E6DFFE`); nunca rosa (`#F0357E`/`#D42068`) como fondo de sección grande; no describir como artesanales las piezas solo impresas en 3D (reservarlo a crochet o pintado a mano).
 
 **Tipografía:** web/digital usa `Bricolage Grotesque` (titulares) + `DM Sans` (cuerpo); material impreso/editorial usa `Georgia Bold` / `Fredoka` (titulares) + `Inter` / `Arial` (cuerpo).
 
@@ -104,7 +104,7 @@ Proporción **55 · 25 · 15 · 5**: Lavanda (`#B9A7FC`), Celeste pastel (`#C0E4
 2. **Empresas (lotes B2B 20–100+ u):** llaveros con logo, merchandising, señalética decorativa (sin NFC/QR) y displays de mostrador.
 3. **En exploración:** imanes turísticos de Cajamarca para Carnaval.
 
-**Frontera estricta:** **VICUNIA != LA FORJA** (objetos personalizados/decorativos → VICUNIA; soluciones tecnológicas/funcionales NFC/QR/software/repuestos técnicos → LA FORJA).
+**Frontera estricta:** **VICUNIA** atiende objetos personalizados y decorativos; las soluciones tecnológicas o funcionales (NFC/QR, software, repuestos técnicos) no se mezclan con la marca.
 
 ---
 

@@ -36,7 +36,8 @@ before(async () => {
       ('${unverified}', 'vicuniacax@gmail.com', null);
   `);
   for (const name of ["setup_catalogo.sql", "actualizar_catalogo.sql", "ACTIVAR_PANEL_COMPLETO.sql", "ACTUALIZAR_FILAMENTOS_STOCK.sql",
-    "MATERIALES_Y_BORRAR_FILAMENTOS.sql", "MATERIALES_Y_BORRAR_FILAMENTOS.sql"]) {
+    "MATERIALES_Y_BORRAR_FILAMENTOS.sql", "MATERIALES_Y_BORRAR_FILAMENTOS.sql",
+    "ACTIVAR_PEDIDOS.sql", "ACTIVAR_PEDIDOS.sql"]) {
     await db.exec(await readFile(new URL(`../../supabase/${name}`, import.meta.url), "utf8"));
   }
   await db.exec("insert into public.catalogo_modelos(id,nombre,categoria,publicado) values('borrador-privado','Borrador','Pruebas',false)");
@@ -133,4 +134,51 @@ test("subir imágenes exige administrador y carpeta del catálogo", async () => 
 test("nadie desde el panel puede borrar permanentemente productos", async () => {
   await as("authenticated", owner);
   await assert.rejects(db.exec("delete from public.catalogo_modelos where id='nuevo-admin'"), /permission denied/);
+});
+
+const orderSql = "select public.crear_pedido($1,$2,$3,$4,$5,$6,$7)";
+const uuid = (n) => `44444444-4444-4444-8444-${String(n).padStart(12, "0")}`;
+const line = [{ producto: "Clicker", nombre: "Ana", detalle: "3 teclas", cantidad: 2, url: "https://vicuniacax.com/clicker?name=Ana", total: 1 }];
+
+test("un visitante envía su pedido pero no puede leer, cambiar ni borrar ninguno", async () => {
+  await as("anon");
+  await db.query(orderSql, [uuid(1), "VAAAAA", " Ana ", "987654321", JSON.stringify(line), null, "Gracias"]);
+  await db.query(orderSql, [uuid(1), "VAAAAA", "Otra", "987654321", JSON.stringify(line), null, ""]);
+  for (const sql of ["select * from public.pedidos", "insert into public.pedidos(codigo,cliente,items) values('VBBBBB','No','[1]')", "update public.pedidos set estado='listo'", "delete from public.pedidos"]) {
+    await assert.rejects(db.exec(sql), /permission denied/);
+  }
+  await as("authenticated", outsider);
+  assert.equal((await db.query("select * from public.pedidos")).rows.length, 0);
+  assert.equal((await db.query("delete from public.pedidos returning id")).rows.length, 0);
+  await assert.rejects(db.exec("insert into public.pedidos(codigo,cliente,items) values('VBBBBB','No va','[1]')"), /row-level security/);
+});
+
+test("el administrador atiende pedidos y los datos llegan limpios", async () => {
+  await as("anon");
+  const sucio = [{ producto: "x".repeat(300), cantidad: "mil", url: "javascript:alert(1)" }, { producto: "" }, { producto: "B", cantidad: 0, url: "https://otro.invalid/" }];
+  await db.query(orderSql, [uuid(2), "VCCCCC", "Luis", "987654322", JSON.stringify(sucio), null, ""]);
+  await as("authenticated", owner);
+  const rows = (await db.query("select * from public.pedidos order by codigo")).rows;
+  assert.equal(rows.length, 2);
+  assert.deepEqual([rows[0].cliente, rows[0].origen, rows[0].estado, rows[0].total_pen], ["Ana", "web", "nuevo", null]);
+  assert.deepEqual(rows[0].items, [{ producto: "Clicker", nombre: "Ana", detalle: "3 teclas", cantidad: 2, url: "https://vicuniacax.com/clicker?name=Ana" }]);
+  assert.deepEqual(rows[1].items.map((i) => [i.producto.length, i.cantidad, i.url]), [[160, 1, ""], [1, 1, ""]]);
+  assert.equal((await db.query("update public.pedidos set estado='listo', total_pen=50 where codigo='VAAAAA' returning estado")).rows[0].estado, "listo");
+  await assert.rejects(db.exec("update public.pedidos set estado='otro' where codigo='VAAAAA'"), /check constraint/);
+  assert.equal((await db.query("delete from public.pedidos where codigo='VCCCCC' returning id")).rows.length, 1);
+});
+
+test("la web rechaza pedidos inválidos y limita los repetidos", async () => {
+  await as("anon");
+  const send = (n, { items = line, phone = "911111111", date = null, code } = {}) =>
+    db.query(orderSql, [uuid(n), code || `VD${String(n).padStart(4, "0")}`, "Ana", phone, JSON.stringify(items), date, ""]);
+  await assert.rejects(send(10, { items: [] }), /incompleto/);
+  await assert.rejects(send(10, { items: Array(21).fill(line[0]) }), /incompleto/);
+  await assert.rejects(send(10, { phone: "" }), /incompleto/);
+  await assert.rejects(send(10, { phone: "hola" }), /check constraint/);
+  await assert.rejects(send(10, { date: "2001-01-01" }), /Fecha/);
+  await assert.rejects(send(10, { items: [{ producto: "" }] }), /null value|not-null/);
+  for (let n = 20; n < 26; n++) await send(n);
+  await assert.rejects(send(26), /Demasiados/);
+  await send(27, { phone: "922222222" });
 });

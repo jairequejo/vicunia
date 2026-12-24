@@ -17,11 +17,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=36">
-  <link rel="stylesheet" href="catalogo.css?v=3">
+  <link rel="stylesheet" href="catalogo.css?v=4">
   <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png" sizes="180x180">
+  <link rel="stylesheet" href="pedido.css?v=1">
 </head>
 <body class="catalog-page">
   <a class="skip-link" href="#productos">Ir a los productos</a>
@@ -93,10 +94,10 @@
         <h3>Qué puedes personalizar</h3><p id="detailOptions"></p>
         <div id="detailFinishBlock" hidden><h3>Acabado</h3><p id="detailFinish"></p></div>
         <h3>Sobre la imagen</h3><p id="detailImageType"></p>
-        <div class="catalog-detail-actions"><a class="catalog-primary" id="detailQuote" target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a><a class="catalog-secondary" id="detailDesign" hidden>Diseñar en 3D</a></div>
+        <div class="catalog-detail-actions"><button class="catalog-primary" id="detailAdd" type="button">Agregar a mi pedido</button><a class="catalog-secondary" id="detailDesign" hidden>Diseñar en 3D</a><a class="catalog-secondary" id="detailQuote" target="_blank" rel="noopener noreferrer">Preguntar por WhatsApp</a></div>
       </div>
     </div>
   </dialog>
-  <script type="module" src="js/catalogo.js?v=4"></script>
+  <script type="module" src="js/catalogo.js?v=5"></script>
 </body>
 </html>

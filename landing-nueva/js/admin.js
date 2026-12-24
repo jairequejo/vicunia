@@ -1,16 +1,19 @@
-import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, deleteColor, uploadProductImage, importProducts } from "./admin-api.js?v=3";
+import { adminClient, checkAdmin, loadAdminData, saveProduct, saveColor, patchProduct, patchColor, patchOrder, loadOrders, saveOrder, deleteOrder, deleteColor, uploadProductImage, importProducts } from "./admin-api.js?v=4";
 import { CATEGORIES, designHref } from "./catalog-utils.js?v=1";
 import { FAMILIES, PRODUCT_TYPES, slug, parseOptionalPrice, validateProduct, validateColor, validMediaUrl, HEX_COLOR, portadaDraft } from "./admin-validation.js?v=4";
 import { STOCK_LABELS, MATERIAL_MAX, FAMILIES as MATERIAL_FAMILIES, BASE_MATERIALS, familyLabel, familyOf, typesOf, composeMaterial, brandsOf, normalizeBrand, materialOf, normalizeMaterial, stockOf } from "./filament-data.js?v=3";
 import { summarizeCatalog, filterColorRows, countColorRows, filterProductRows, countProductRows } from "./admin-dashboard.js?v=5";
 import { suggestName } from "./color-lab.js?v=1";
 import { setupColorLab } from "./color-lab-ui.js?v=1";
+import { ESTADOS, abierto, contarPedidos, filtrarPedidos, pedidosUrgentes } from "./pedido-datos.js?v=1";
+import { orderItem, fillOrder, readOrder, orderFieldFor, setupOrderForm } from "./admin-orders.js?v=1";
 import { registerAdminServiceWorker, setupInstallButton, setupConnectionBanner } from "./admin-pwa.js?v=1";
 
 const $ = (id) => document.getElementById(id);
-const state = { products: [], colors: [], portada: [], tab: "dashboard", selected: null, isNew: false, signup: false, recovery: false, autoId: true,
+const FORMS = { products: "productForm", colors: "colorForm", orders: "orderForm" };
+const state = { products: [], colors: [], orders: [], portada: [], tab: "dashboard", selected: null, isNew: false, signup: false, recovery: false, autoId: true,
   autoName: false, autoEmoji: false, dirty: false, editorHistory: false, filters: {} };
-const NO_FILTERS = { material: "all", stock: "all", status: "all", category: "all" };
+const NO_FILTERS = { material: "all", stock: "all", status: "all", category: "all", estado: "abiertos" };
 state.filters = { ...NO_FILTERS };
 const narrowScreen = () => window.matchMedia("(max-width: 850px)").matches;
 
@@ -19,6 +22,7 @@ const shortcut = (() => {
   if (params.get("accion") === "nuevo-producto") return "nuevo-producto";
   if (params.get("tab") === "colores") return "colores";
   if (params.get("tab") === "productos") return "productos";
+  if (params.get("tab") === "pedidos") return "pedidos";
   return null;
 })();
 let shortcutPending = !!shortcut;
@@ -28,6 +32,7 @@ function applyShortcut() {
   shortcutPending = false;
   if (shortcut === "colores") selectTab("colors");
   else if (shortcut === "productos") selectTab("products");
+  else if (shortcut === "pedidos") selectTab("orders");
   else if (shortcut === "nuevo-producto") { selectTab("products"); editItem(); }
   history.replaceState(null, "", location.pathname);
 }
@@ -143,11 +148,11 @@ function pickType(type) {
 function hideWorkspace() {
   state.dirty = false; for (const id of ["colorLab", "deleteDialog", "typeDialog"]) if ($(id).open) $(id).close();
   $("workspace").hidden = true; $("signOut").hidden = true;
-  state.products = []; state.colors = []; state.selected = null;
+  state.products = []; state.colors = []; state.orders = []; state.selected = null;
   setEditing(false);
-  $("adminList").replaceChildren(); $("productForm").reset(); $("colorForm").reset();
-  clearFieldErrors($("productForm")); clearFieldErrors($("colorForm"));
-  showFormStatus("productStatus"); showFormStatus("colorStatus");
+  $("adminList").replaceChildren(); for (const id of Object.values(FORMS)) { $(id).reset(); clearFieldErrors($(id)); }
+  $("orderItems").replaceChildren();
+  for (const id of ["productStatus", "colorStatus", "orderStatus"]) showFormStatus(id);
 }
 
 function syncHeadingActions() {
@@ -155,22 +160,25 @@ function syncHeadingActions() {
   const isDashboard = tab === "dashboard";
   $("dashboardView").hidden = !isDashboard;
   $("adminColumns").hidden = isDashboard;
-  $("newItem").hidden = isDashboard;
-  $("newItem").textContent = tab === "products" ? "Nuevo producto" : "Nuevo filamento";
+  $("newItem").hidden = isDashboard || (tab === "orders" && !state.orders);
+  $("newItem").textContent = { products: "Nuevo producto", orders: "Nuevo pedido" }[tab] || "Nuevo filamento";
+  const fresh = (state.orders || []).filter(o => o.estado === "nuevo").length;
+  $("ordersBadge").hidden = !fresh; $("ordersBadge").textContent = fresh;
   $("importPortada").hidden = tab !== "products" || !state.portada.length;
   $("importPortada").textContent = `Importar ${state.portada.length} borradores de la portada`;
-  $("sectionTitle").textContent = { dashboard: "Inicio", products: "Productos", colors: "Filamentos" }[tab];
+  $("sectionTitle").textContent = { dashboard: "Inicio", products: "Productos", colors: "Filamentos", orders: "Pedidos" }[tab];
   const published = products.filter(p => p.publicado).length, visible = colors.filter(c => c.activo).length;
   $("adminSummary").textContent = {
     dashboard: "Así está tu taller hoy.",
     products: `${published} de ${products.length} publicados`,
     colors: `${visible} de ${colors.length} se ven en la web`,
+    orders: state.orders ? `${state.orders.filter(abierto).length} por atender` : "Falta un paso para activarlos",
   }[tab];
 }
 
 async function refreshData() {
   const data = await loadAdminData();
-  state.products = data.products; state.colors = data.colors;
+  state.products = data.products; state.colors = data.colors; state.orders = data.orders;
   state.portada = [];
   try {
     const response = await fetch("data/modelos.json", { cache: "no-store", signal: AbortSignal.timeout(5000) });
@@ -195,7 +203,7 @@ async function refreshAccess() {
     }
     await refreshData();
     $("loginView").hidden = true; $("workspace").hidden = false; $("signOut").hidden = false;
-    if ($("productForm").hidden && $("colorForm").hidden) {
+    if (Object.values(FORMS).every(id => $(id).hidden)) {
       selectTab(state.tab);
       applyShortcut();
     }
@@ -239,14 +247,20 @@ function chevron() {
 function renderDashboard() {
   const s = summarizeCatalog(state.products, state.colors);
   const go = (tab, filters) => () => selectTab(tab, filters);
+  const orders = state.orders || [], open = orders.filter(abierto), fresh = orders.filter(o => o.estado === "nuevo"), urgent = pedidosUrgentes(orders);
+  $("dashNewOrder").hidden = !state.orders;
   $("dashStats").replaceChildren(
+    statCard({ label: "Pedidos por atender", value: open.length, detail: state.orders ? `${fresh.length} ${fresh.length === 1 ? "nuevo" : "nuevos"}` : "Falta activarlos", go: go("orders") }),
     statCard({ label: "Productos publicados", value: s.products.published, detail: `${s.products.drafts} en borrador`, go: go("products") }),
     statCard({ label: "Filamentos con stock", value: s.inStock, detail: `de ${s.colors.total} registrados`, go: go("colors") }),
-    statCard({ label: "Por acabarse", value: s.lowStock.length, detail: "marcados con poco", go: go("colors", { stock: "bajo" }) }),
     statCard({ label: "Agotados", value: s.outOfStock.length, detail: "no se ofrecen en la web", go: go("colors", { stock: "agotado" }) })
   );
 
   const alerts = [];
+  const clients = list => list.slice(0, 4).map(o => o.cliente).join(", ") + (list.length > 4 ? ` y ${list.length - 4} más` : "");
+  if (!state.orders) alerts.push({ tone: "warn", title: "Activa los pedidos", detail: "Falta ejecutar un SQL en Supabase.", go: go("orders") });
+  if (fresh.length) alerts.push({ tone: "danger", title: `Pedidos nuevos (${fresh.length})`, detail: clients(fresh), go: go("orders", { estado: "nuevo" }) });
+  if (urgent.length) alerts.push({ tone: "warn", title: `Se entregan pronto (${urgent.length})`, detail: clients(urgent), go: go("orders") });
   if (!s.clickerReady.length) alerts.push({ tone: "danger", title: "El clicker no tiene colores para ofrecer", detail: "Marca con «Hay» algún filamento PLA visible.", go: go("colors") });
   if (s.outOfStock.length) alerts.push({ tone: "danger", title: `Reponer agotados (${s.outOfStock.length})`, detail: namesOf(s.outOfStock), go: go("colors", { stock: "agotado" }) });
   if (s.lowStock.length) alerts.push({ tone: "warn", title: `Queda poco (${s.lowStock.length})`, detail: namesOf(s.lowStock), go: go("colors", { stock: "bajo" }) });
@@ -289,9 +303,10 @@ function renderDashboard() {
 const QUICK_STOCK = [["en_stock", "Hay"], ["bajo", "Poco"], ["agotado", "Agotado"]];
 
 function buildFilters() {
-  const colors = state.tab === "colors";
-  const key = colors ? "stock" : "status";
-  const chipsData = colors
+  const colors = state.tab === "colors", orders = state.tab === "orders";
+  if (orders && !state.orders) { $("adminFilters").replaceChildren(); return; }
+  const key = orders ? "estado" : colors ? "stock" : "status";
+  const chipsData = orders ? [["abiertos", "Por atender"], ...ESTADOS, ["all", "Todos"]] : colors
     ? [["all", "Todos"], ...QUICK_STOCK, ["por_confirmar", "Sin confirmar"], ["clicker", "En el clicker"]]
     : [["all", "Todos"], ["published", "Publicados"], ["draft", "Borradores"], ["noprice", "Sin precio"]];
   const chips = node("div", "admin-filter-chips");
@@ -303,6 +318,7 @@ function buildFilters() {
     chip.addEventListener("click", () => { state.filters[key] = value; renderList(); });
     return chip;
   }));
+  if (orders) { $("adminFilters").replaceChildren(chips); return; }
   const selectKey = colors ? "material" : "category";
   const values = colors ? MATERIAL_FAMILIES.filter(family => state.colors.some(c => familyOf(materialOf(c)) === family))
     : [...new Set(state.products.map(p => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
@@ -318,14 +334,14 @@ function buildFilters() {
 }
 
 function updateFilterPressed() {
-  const colors = state.tab === "colors";
-  const active = state.filters[colors ? "stock" : "status"];
-  const counts = colors ? countColorRows(state.colors).stock : countProductRows(state.products);
+  const colors = state.tab === "colors", orders = state.tab === "orders";
+  const active = state.filters[orders ? "estado" : colors ? "stock" : "status"];
+  const counts = orders ? contarPedidos(state.orders || []) : colors ? countColorRows(state.colors).stock : countProductRows(state.products);
   $("adminFilters").querySelectorAll(".admin-chip").forEach(chip => {
     const value = chip.dataset.filterValue, count = counts[value] ?? 0;
     chip.setAttribute("aria-pressed", String(active === value));
     chip.querySelector(".admin-chip-count").textContent = String(count);
-    chip.hidden = !count && value !== "all" && value !== active;
+    chip.hidden = !count && value !== "all" && value !== "abiertos" && value !== active;
   });
 }
 
@@ -338,19 +354,19 @@ function toast(text, undo = null) {
 
 /** Guarda un solo campo desde la lista y ofrece deshacerlo. */
 async function quickSave(kind, id, fields, text, { canUndo = true } = {}) {
-  const color = kind === "color";
-  const list = () => color ? state.colors : state.products;
+  const color = kind === "color", order = kind === "order";
+  const list = () => order ? state.orders : color ? state.colors : state.products;
   const item = list().find(entry => entry.id === id); if (!item) return;
   const before = Object.fromEntries(Object.keys(fields).map(key => [key, item[key]]));
   const controls = [...$("adminList").querySelectorAll("[data-quick]")].filter(el => el.dataset.quick.startsWith(`${id}|`));
   const focused = document.activeElement?.dataset?.quick;
   controls.forEach(el => { el.disabled = true; });
   try {
-    await (color ? patchColor : patchProduct)(id, fields);
+    await (order ? patchOrder : color ? patchColor : patchProduct)(id, fields);
     const current = list().find(entry => entry.id === id);
     if (current) Object.assign(current, fields);
     if (state.selected?.id === id) {
-      if (color) setStock(stockOf(current)); else $("productPublished").checked = !!current.publicado;
+      if (order) $("orderStatusField").value = current.estado; else if (color) setStock(stockOf(current)); else $("productPublished").checked = !!current.publicado;
     }
     toast(text, canUndo ? () => quickSave(kind, id, before, "Cambio deshecho.", { canUndo: false }) : null);
   } catch (error) { toast(error.message); }
@@ -408,11 +424,18 @@ function productItem(item) {
 
 function renderList() {
   if (state.tab === "dashboard") return;
-  const colors = state.tab === "colors", query = $("adminSearch").value;
-  const all = colors ? state.colors : state.products;
-  const filtered = (colors ? filterColorRows : filterProductRows)(all, { ...state.filters, query });
+  const colors = state.tab === "colors", orders = state.tab === "orders", query = $("adminSearch").value;
+  document.querySelector(".admin-search").hidden = orders && !state.orders;
+  if (orders && !state.orders) {
+    $("adminCount").textContent = "";
+    $("adminList").replaceChildren(node("p", "admin-help", "Para recibir pedidos aquí, ejecuta una vez ACTIVAR_PEDIDOS.sql en el SQL Editor de Supabase y recarga el panel. Mientras tanto, los pedidos de la web te llegan por WhatsApp."));
+    return;
+  }
+  const all = orders ? state.orders : colors ? state.colors : state.products;
+  const filtered = (orders ? filtrarPedidos : colors ? filterColorRows : filterProductRows)(all, { ...state.filters, query });
   $("adminList").replaceChildren(...filtered.map(item => {
-    const element = colors ? colorItem(item) : productItem(item);
+    const element = orders ? orderItem(item, { onOpen: () => editItem(item),
+      onStatus: (estado, label) => quickSave("order", item.id, { estado }, `${item.cliente}: ${label.toLowerCase()}.`) }) : colors ? colorItem(item) : productItem(item);
     if (state.selected?.id === item.id) {
       element.classList.add("is-selected"); element.querySelector(".admin-row").setAttribute("aria-current", "true");
     }
@@ -421,10 +444,10 @@ function renderList() {
   const filtering = filtered.length !== all.length;
   $("adminCount").textContent = filtering ? `${filtered.length} de ${all.length}` : `${all.length} en total`;
   if (!filtered.length) {
-    $("adminList").append(node("p", "admin-help", all.length ? "Nada coincide con la búsqueda o el filtro." : "Aún no hay nada aquí. Crea el primero con el botón de arriba."));
+    $("adminList").append(node("p", "admin-help", all.length ? orders && !query && state.filters.estado === "abiertos" ? "No tienes pedidos por atender." : "Nada coincide con la búsqueda o el filtro." : "Aún no hay nada aquí. Crea el primero con el botón de arriba."));
     if (all.length) {
       const clear = node("button", "admin-secondary", "Ver todos"); clear.type = "button";
-      clear.addEventListener("click", () => { state.filters = { ...NO_FILTERS }; $("adminSearch").value = ""; buildFilters(); renderList(); });
+      clear.addEventListener("click", () => { state.filters = { ...NO_FILTERS, estado: "all" }; $("adminSearch").value = ""; buildFilters(); renderList(); });
       $("adminList").append(clear);
     }
   }
@@ -439,8 +462,8 @@ function canLeave() {
 
 function resetEditor() {
   state.selected = null; state.dirty = false;
-  $("productForm").hidden = true; $("colorForm").hidden = true; $("editorHint").hidden = false;
-  $("editorTitle").textContent = state.tab === "products" ? "Elige un producto" : "Elige un filamento";
+  for (const id of Object.values(FORMS)) $(id).hidden = true; $("editorHint").hidden = false;
+  $("editorTitle").textContent = { products: "Elige un producto", orders: "Elige un pedido" }[state.tab] || "Elige un filamento";
   setEditing(false);
 }
 
@@ -467,15 +490,15 @@ function selectTab(tab, filters = {}) {
   state.filters = { ...NO_FILTERS, ...filters };
   $("adminSearch").value = "";
   resetEditor();
-  clearFieldErrors($("productForm")); clearFieldErrors($("colorForm"));
-  showFormStatus("productStatus"); showFormStatus("colorStatus");
-  for (const [id, value] of [["dashboardTab", "dashboard"], ["productsTab", "products"], ["colorsTab", "colors"]]) {
+  for (const id of Object.values(FORMS)) clearFieldErrors($(id));
+  for (const id of ["productStatus", "colorStatus", "orderStatus"]) showFormStatus(id);
+  for (const [id, value] of [["dashboardTab", "dashboard"], ["productsTab", "products"], ["colorsTab", "colors"], ["ordersTab", "orders"]]) {
     if (tab === value) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
   }
   syncHeadingActions(); window.scrollTo(0, 0);
   if (tab === "dashboard") { renderDashboard(); return; }
-  $("adminSearchLabel").textContent = tab === "colors" ? "Buscar filamento" : "Buscar producto";
-  $("adminSearch").placeholder = tab === "colors" ? "Buscar por color, marca o HEX" : "Buscar por nombre o categoría";
+  $("adminSearchLabel").textContent = { colors: "Buscar filamento", orders: "Buscar pedido" }[tab] || "Buscar producto";
+  $("adminSearch").placeholder = { colors: "Buscar por color, marca o HEX", orders: "Buscar por cliente o código" }[tab] || "Buscar por nombre o categoría";
   buildFilters(); renderList();
 }
 
@@ -536,13 +559,14 @@ function editItem(item = null) {
   state.autoName = !item; state.autoEmoji = !item;
   state.selected = item; state.isNew = !item; state.autoId = !item;
   $("editorHint").hidden = true;
-  const product = state.tab === "products";
-  const form = $(product ? "productForm" : "colorForm");
-  clearFieldErrors(form); showFormStatus(product ? "productStatus" : "colorStatus");
-  $("productForm").hidden = !product; $("colorForm").hidden = product;
-  $("editorTitle").textContent = item?.nombre || (product ? "Nuevo producto" : "Nuevo filamento");
+  const product = state.tab === "products", order = state.tab === "orders";
+  const form = $(FORMS[state.tab]);
+  clearFieldErrors(form); showFormStatus(form.id.replace("Form", "Status"));
+  for (const id of Object.values(FORMS)) $(id).hidden = id !== form.id;
+  $("editorTitle").textContent = item?.nombre || item?.cliente || $("newItem").textContent;
   form.querySelectorAll("details").forEach(el => el.removeAttribute("open"));
-  if (product) {
+  if (order) fillOrder(item, state.products);
+  else if (product) {
     $("productForm").reset();
     for (const [field, key] of [["Name","nombre"],["Id","id"],["Category","categoria"],["Line","linea"],
       ["Family","familia"],["Type","piece"],["Description","descripcion"],["Options","personalizable"],
@@ -579,7 +603,7 @@ function editItem(item = null) {
     window.scrollTo(0, 0); $("editorBack").focus({ preventScroll: true });
   } else {
     document.querySelector(".admin-editor").scrollTop = 0;
-    $(product ? "productName" : "colorName").focus({ preventScroll: true });
+    $(order ? "orderClient" : product ? "productName" : "colorName").focus({ preventScroll: true });
   }
 }
 
@@ -657,6 +681,8 @@ $("signOut").addEventListener("click", async () => {
 $("dashboardTab").addEventListener("click", () => selectTab("dashboard"));
 $("productsTab").addEventListener("click", () => selectTab("products"));
 $("colorsTab").addEventListener("click", () => selectTab("colors"));
+$("ordersTab").addEventListener("click", () => selectTab("orders"));
+$("dashNewOrder").addEventListener("click", () => { selectTab("orders"); editItem(); });
 $("dashNewProduct").addEventListener("click", () => { selectTab("products"); editItem(); });
 $("dashPhoto").addEventListener("click", () => { selectTab("colors"); editItem(); colorLab.open(); });
 $("colorMaterial").addEventListener("change", () => {
@@ -680,7 +706,15 @@ $("deleteColor").addEventListener("click", () => {
   $("deleteText").textContent = `No se puede deshacer.${used ? ` También dejará de ofrecerse en ${used} ${used === 1 ? "producto" : "productos"}.` : ""}`;
   $("deleteSwatch").style.backgroundColor = HEX_COLOR.test(color.hex) ? color.hex : "";
   showFormStatus("deleteStatus"); $("deleteHide").hidden = !color.activo;
+  $("deleteDialog").dataset.kind = "color"; $("deleteSwatch").hidden = false;
   $("deleteDialog").dataset.id = color.id; $("deleteDialog").showModal();
+});
+$("deleteOrder").addEventListener("click", () => {
+  const order = state.selected; if (!order) return;
+  $("deleteTitle").textContent = `¿Borrar el pedido de ${order.cliente} para siempre?`;
+  $("deleteText").textContent = "Se borran también sus datos de contacto. No se puede deshacer. Si solo no se hará, márcalo como «Cancelado».";
+  $("deleteSwatch").hidden = $("deleteHide").hidden = true; showFormStatus("deleteStatus");
+  $("deleteDialog").dataset.kind = "order"; $("deleteDialog").dataset.id = order.id; $("deleteDialog").showModal();
 });
 $("deleteCancel").addEventListener("click", () => $("deleteDialog").close());
 $("deleteHide").addEventListener("click", async () => {
@@ -689,6 +723,16 @@ $("deleteHide").addEventListener("click", async () => {
   if (state.selected?.id === id) $("colorActive").checked = !!state.colors.find(c => c.id === id)?.activo;
 });
 $("deleteConfirm").addEventListener("click", async () => {
+  if ($("deleteDialog").dataset.kind === "order") {
+    const orderId = $("deleteDialog").dataset.id; $("deleteConfirm").disabled = true; showFormStatus("deleteStatus");
+    try {
+      await deleteOrder(orderId);
+      state.orders = state.orders.filter(o => o.id !== orderId); state.dirty = false; $("deleteDialog").close();
+      syncHeadingActions(); buildFilters(); leaveEditor(); toast("El pedido se borró.");
+    } catch (error) { showFormStatus("deleteStatus", error.message, "error"); }
+    finally { $("deleteConfirm").disabled = false; }
+    return;
+  }
   const id = $("deleteDialog").dataset.id, color = state.colors.find(c => c.id === id); if (!color) return;
   $("deleteConfirm").disabled = true; showFormStatus("deleteStatus");
   try {
@@ -739,7 +783,7 @@ $("productImageFile").addEventListener("change", () => {
   $("productImagePreview").replaceChildren(image);
 });
 
-for (const form of [$("productForm"), $("colorForm")]) form.addEventListener("input", event => {
+for (const form of Object.values(FORMS).map($)) form.addEventListener("input", event => {
   state.dirty = true;
   const input = event.target; if (input.getAttribute("aria-invalid") !== "true") return;
   input.removeAttribute("aria-invalid");
@@ -800,6 +844,39 @@ $("colorForm").addEventListener("submit", async event => {
   }
   finally { button.disabled = false; }
 });
+
+setupOrderForm(() => { state.dirty = true; });
+$("orderForm").addEventListener("submit", async event => {
+  event.preventDefault(); const button = event.submitter; button.disabled = true;
+  clearFieldErrors($("orderForm")); showFormStatus("orderStatus");
+  try {
+    const order = readOrder();
+    await saveOrder(order, state.isNew); state.orders = await loadOrders();
+    syncHeadingActions(); renderDashboard();
+    afterSave("orderStatus", state.orders.find(item => item.id === order.id), `Pedido de ${order.cliente} guardado.`);
+  } catch (error) {
+    const fieldId = orderFieldFor(error.message);
+    if (fieldId) fieldError(fieldId, error.message);
+    showFormStatus("orderStatus", error.message, "error");
+  }
+  finally { button.disabled = false; }
+});
+
+/** Trae pedidos nuevos sin interrumpir lo que se está editando. */
+async function refreshOrders() {
+  if (document.hidden || $("workspace").hidden || !state.orders || !navigator.onLine || !$("orderForm").hidden || $("adminList").contains(document.activeElement)) return;
+  try {
+    const known = new Set(state.orders.map(o => o.id)), orders = await loadOrders();
+    if (!orders || !$("orderForm").hidden || $("workspace").hidden || JSON.stringify(orders) === JSON.stringify(state.orders)) return;
+    state.orders = orders; syncHeadingActions();
+    if (state.tab === "dashboard") renderDashboard();
+    if (state.tab === "orders") renderList();
+    const fresh = orders.filter(o => !known.has(o.id) && o.origen === "web");
+    if (fresh.length) toast(fresh.length === 1 ? `Pedido nuevo de ${fresh[0].cliente}.` : `${fresh.length} pedidos nuevos.`);
+  } catch { /* se reintenta en el siguiente ciclo */ }
+}
+setInterval(refreshOrders, 60000);
+document.addEventListener("visibilitychange", refreshOrders);
 
 registerAdminServiceWorker();
 setupInstallButton($("installApp"));

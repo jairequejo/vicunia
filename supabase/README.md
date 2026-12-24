@@ -13,10 +13,9 @@ Para acceso, funciones del panel y limitaciones consulta [ADMIN_SETUP.md](ADMIN_
 
 `ACTUALIZAR_FILAMENTOS_STOCK.sql` añade a `public.catalogo_colores` las columnas
 `material`, `marca`, `stock` y `stock_nota`. No cambia productos, precios, RLS ni
-la disponibilidad pública. Los 17 colores existentes quedan en PLA y stock
-`por_confirmar`. **Debe ejecutarse una vez en el SQL Editor antes de usar los
-campos nuevos del panel.** Mientras no se ejecute, la consulta pública de colores
-que pide `material,stock` falla y la web usa la carta local de respaldo (17 colores).
+la disponibilidad pública. Los 17 colores existentes parten en PLA y stock
+`por_confirmar`. **Ya está aplicada en el proyecto**: las columnas existen y el
+taller empezó a cargar marcas y stock desde el panel.
 
 - `material`: `PLA`, `PETG`, `ABS`, `TPU` u `OTRO`. Los clickers solo muestran PLA.
 - `marca` y `stock_nota`: control interno del taller; no se piden en la consulta pública.
@@ -25,6 +24,15 @@ que pide `material,stock` falla y la web usa la carta local de respaldo (17 colo
   todos los materiales disponibles.
 No vuelvas a ejecutar las cargas históricas para la edición diaria: podrían sobrescribir
 cambios de textos, nombres o publicación. Usa el panel.
+
+## Pedidos desde la web y el panel (entrega del 24 de diciembre de 2026)
+
+`ACTIVAR_PEDIDOS.sql` crea `public.pedidos`, su RLS solo para la cuenta
+administradora y la función pública `crear_pedido` (sin lectura para visitantes,
+límite por hora e idempotencia por `p_id`). **Falta ejecutarlo en el SQL Editor
+de Supabase.** Hasta entonces el panel muestra «Activa los pedidos» y la web
+sigue enviando el pedido por WhatsApp; la cola local reintenta registrarlo hasta
+7 días.
 
 ## Web estática
 
@@ -96,5 +104,5 @@ python3 /home/jair/Workspace/Antigravity_HQ/scripts/check_brand_asset.py --brand
 
 La configuración y las pruebas locales no implican publicación ni activación de la tabla.
 El validador de marca aprueba los dos módulos nuevos y el SQL. La revisión completa
-de `landing.js` detecta el color preexistente `#FFFDF8` en la demostración de teclas;
+de `landing.js` detecta un blanco fuera de la paleta de marca en la demostración de teclas;
 este cambio de conexión no modifica esa parte visual.

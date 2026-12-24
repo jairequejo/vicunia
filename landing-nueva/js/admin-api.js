@@ -15,12 +15,33 @@ export async function checkAdmin() {
 }
 
 export async function loadAdminData() {
-  const [products, colors] = await Promise.all([
+  const [products, colors, orders] = await Promise.all([
     adminClient.from("catalogo_modelos").select("*").order("orden").order("id"),
     adminClient.from("catalogo_colores").select("*").order("orden").order("id"),
+    loadOrders(),
   ]);
   if (products.error || colors.error) throw new Error("No se pudo cargar el catálogo. Revisa la conexión y la activación del panel.");
-  return { products: products.data, colors: colors.data };
+  return { products: products.data, colors: colors.data, orders };
+}
+
+/** null: la tabla todavía no existe en Supabase. */
+export async function loadOrders() {
+  const { data, error } = await adminClient.from("pedidos").select("*").order("creado", { ascending: false }).limit(500);
+  if (["42P01", "PGRST205", "PGRST204"].includes(error?.code)) return null;
+  if (error) throw new Error("No se pudieron cargar los pedidos. Revisa tu conexión y recarga el panel.");
+  return data;
+}
+
+export async function saveOrder(order, isNew) {
+  const { id, codigo, origen, ...fields } = order;
+  const query = isNew ? adminClient.from("pedidos").insert(order) : adminClient.from("pedidos").update(fields).eq("id", id);
+  const { data, error } = await query.select("id").single();
+  if (error || !data) throw new Error("No se pudo guardar el pedido. Revisa tu conexión e inténtalo otra vez.");
+}
+
+export async function deleteOrder(id) {
+  const { data, error } = await adminClient.from("pedidos").delete().eq("id", id).select("id");
+  if (error || !data?.length) throw new Error("No se pudo borrar el pedido. Revisa tu conexión y recarga el panel.");
 }
 
 export async function saveProduct(product, isNew) {
@@ -52,6 +73,7 @@ async function patchRow(table, id, fields) {
   if (error || !data) throw new Error("No se guardó el cambio. Revisa tu conexión e inténtalo otra vez.");
 }
 export const patchProduct = (id, fields) => patchRow("catalogo_modelos", id, fields);
+export const patchOrder = (id, fields) => patchRow("pedidos", id, fields);
 export const patchColor = (id, fields) => patchRow("catalogo_colores", id, fields);
 
 export async function importProducts(products) {

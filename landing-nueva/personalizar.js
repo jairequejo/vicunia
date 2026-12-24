@@ -1,8 +1,10 @@
+import { agregarAlPedido } from './js/pedido.js?v=1';
 import { FILAMENTS, capColor, colorEmoji, inkFor, isValidColor, loadPalette, colorReference } from './js/clicker/palette.js?v=10';
 import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
 const VICUNIA_WHATSAPP = '51907677175';
+const TINTA_NEGRA = inkFor('#FFFFFF');
 
 const PIECE_META = {
   lapiz: {
@@ -139,6 +141,17 @@ function buildWhatsAppHref() {
   return `https://wa.me/${VICUNIA_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
+document.getElementById('multiAddBtn')?.addEventListener('click', () => {
+  const meta = PIECE_META[state.piece], primary = capColor(state.primaryId), secondary = capColor(state.secondaryId);
+  const two = state.twoTone || state.piece === 'llavero';
+  agregarAlPedido({
+    producto: meta.title, nombre: state.name || 'VICUNIA', url: buildShareUrl(),
+    detalle: [`${meta.primaryLabel}: ${primary.name}`, two ? `${meta.secondaryLabel}: ${secondary.name}` : 'Un solo color',
+      state.piece === 'lapiz' && state.tube ? 'Con tubo de refuerzo' : ''].filter(Boolean).join(' · '),
+    teclas: [['', primary.hex], ...(two ? [['', secondary.hex]] : [])],
+  });
+});
+
 function renderSwatches() {
   const buildGroup = (container, onPick) => {
     if (!container) return;
@@ -169,7 +182,7 @@ function renderSwatches() {
     state.secondaryId = f.id;
     if (state.piece === 'llavero' && !state.customTextInk) {
       const autoInk = inkFor(f.hex);
-      state.primaryId = autoInk === '#1B1B1A' ? 'negro' : 'blanco';
+      state.primaryId = autoInk === TINTA_NEGRA ? 'negro' : 'blanco';
     }
     syncUI();
   });
@@ -308,7 +321,7 @@ randomBtn?.addEventListener('click', () => {
   if (state.piece === 'llavero') {
     const bg = pool.find((f) => f.id !== 'blanco' && f.id !== 'crema') || pool[0];
     state.secondaryId = bg.id;
-    state.primaryId = inkFor(bg.hex) === '#1B1B1A' ? 'negro' : 'blanco';
+    state.primaryId = inkFor(bg.hex) === TINTA_NEGRA ? 'negro' : 'blanco';
     state.customTextInk = false;
   } else {
     state.primaryId = pool[0].id;

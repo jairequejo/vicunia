@@ -1,0 +1,63 @@
+/* VICUNIA · «Mi pedido» */
+.pedido-abrir { position: fixed; z-index: 44; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px 10px 22px; border: 0; border-radius: 999px; background: #222446; color: #FFFFFF; font: 700 16px 'DM Sans', sans-serif; box-shadow: 0 10px 24px rgba(34, 36, 70, .28); cursor: pointer; }
+.pedido-abrir:hover { background: #1A1C33; }
+.pedido-abrir b { display: grid; place-content: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; background: #FFFFFF; color: #222446; }
+#addClickerBtn, #multiAddBtn { margin-top: 10px; }
+.pedido-abrir[hidden], .pedido [hidden] { display: none !important; }
+.pedido { width: min(600px, calc(100% - 32px)); max-width: none; max-height: min(92dvh, 860px); margin: auto; padding: 0 26px 26px; border: 0; border-radius: 26px; background: #FFFFFF; color: #222446; font: 400 16px/1.5 'DM Sans', sans-serif; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+.pedido *, .pedido-abrir { box-sizing: border-box; }
+.pedido::backdrop { background: rgba(26, 28, 51, .66); }
+.pedido :focus-visible, .pedido-abrir:focus-visible { outline: 3px solid #1B65A3; outline-offset: 3px; }
+.pedido h2:focus { outline: none; }
+.pedido-cabeza { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; background: #FFFFFF; }
+.pedido h2, .pedido h3 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -.02em; color: #222446; }
+.pedido h2 { font-size: 30px; line-height: 1.1; }
+.pedido h3 { margin: 22px 0 12px; font-size: 21px; }
+.pedido p { margin: 0 0 14px; }
+.pedido-cerrar { display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid #D5CBFA; border-radius: 50%; background: #FFFFFF; color: #222446; cursor: pointer; }
+.pedido .pedido-aviso { padding: 10px 14px; border-radius: 12px; background: #EBF6FF; color: #1B65A3; font-weight: 700; }
+.pedido-lista { margin: 0; padding: 0; list-style: none; }
+.pedido-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid #E6DFFE; }
+.pedido-lista img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; object-position: center 40%; }
+.pedido-teclas { grid-column: 1 / -1; display: flex; gap: 4px; }
+.pedido-teclas b { display: grid; place-content: center; width: 30px; height: 30px; border: 1px solid #D5CBFA; border-radius: 8px; font: 800 15px 'Bricolage Grotesque', sans-serif; }
+.pedido-texto { grid-column: 2; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.pedido-lista li:not(:has(> img)) .pedido-texto { grid-column: 1 / 3; }
+.pedido-texto strong { font-size: 17px; line-height: 1.3; }
+.pedido-texto small { color: #4F4B73; font-size: 14px; }
+.pedido-cantidad { grid-column: 3; display: flex; align-items: center; border: 1px solid #D5CBFA; border-radius: 12px; overflow: hidden; }
+.pedido-cantidad button { width: 44px; height: 44px; border: 0; background: #FFFFFF; color: #222446; font-size: 20px; cursor: pointer; }
+.pedido-cantidad button:hover { background: #F3F0FF; }
+.pedido-cantidad button:disabled { color: #B9A7FC; cursor: default; }
+.pedido .pedido-cantidad input { width: 42px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; text-align: center; font-weight: 700; }
+.pedido-quitar { grid-column: 3; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #1B65A3; font: 700 15px 'DM Sans', sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pedido-lista .pedido-vacio { display: block; padding: 24px 0; color: #4F4B73; }
+.pedido .pedido-mas { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; color: #4F4B73; }
+.pedido-mas a { display: inline-flex; align-items: center; min-height: 44px; color: #1B65A3; font-weight: 700; text-underline-offset: 4px; }
+.pedido label { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 700; color: #222446; }
+.pedido-texto label { margin: 4px 0; font-size: 14px; }
+.pedido-par { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.pedido input, .pedido textarea { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 14px; border: 1px solid #D5CBFA; border-radius: 12px; background: #FFFFFF; color: #222446; font: 500 16px 'DM Sans', sans-serif; }
+.pedido input::placeholder { color: #4F4B73; }
+.pedido input[aria-invalid] { border: 2px solid #D42068; }
+.pedido-error { display: block; margin-top: 5px; color: #9E144E; font-size: 14px; font-weight: 600; }
+.pedido .pedido-letra { color: #4F4B73; font-size: 14px; }
+.pedido-boton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 12px 20px; border: 1px solid #D42068; border-radius: 999px; background: #D42068; color: #FFFFFF; font: 700 17px 'DM Sans', sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.pedido-boton:hover { background: #C21F63; border-color: #C21F63; }
+.pedido-boton.is-claro { margin-top: 10px; background: #FFFFFF; border-color: #D5CBFA; color: #222446; }
+.pedido-boton.is-claro:hover { background: #F3F0FF; }
+.pedido .pedido-codigo { margin: 6px 0 10px; padding: 18px; border-radius: 16px; background: #F3F0FF; font-size: 18px; text-align: center; }
+.pedido-codigo strong { display: block; font: 800 38px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: .04em; }
+@media (max-width: 760px) {
+  .pedido-abrir { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  body:has(.mobile-floating-switch:not([hidden])) .pedido-abrir, body:has(.mobile-wa-bar.is-visible) .pedido-abrir { bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .pedido { width: 100%; max-height: 94dvh; margin: auto 0 0; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; }
+  .pedido h2 { font-size: 26px; }
+  .pedido-lista img { width: 60px; height: 60px; }
+  .pedido-lista li { gap: 8px 12px; }
+  .pedido-cantidad { grid-column: 1 / 3; justify-self: start; }
+  .pedido-quitar { grid-column: 3; }
+  .pedido-texto, .pedido-lista li:not(:has(> img)) .pedido-texto { grid-column: 1 / -1; }
+  .pedido-lista li:has(> img) .pedido-texto { grid-column: 2 / -1; }
+}
+@media (max-width: 420px) { .pedido-par { grid-template-columns: 1fr; } }

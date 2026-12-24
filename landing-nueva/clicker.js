@@ -14,10 +14,14 @@ import {
   colorReference,
 } from "./js/clicker/palette.js?v=10";
 import { sound } from "./js/clicker/sound.js?v=2";
+import { agregarAlPedido } from "./js/pedido.js?v=1";
 import { resolveInitialName, saveClientName, getSavedName, sanitizeClientName } from "./js/shared-name.js?v=2";
 
 const VICUNIA_WHATSAPP = "51907677175";
 const STYLE_STORAGE_KEY = "vicunia.styleProfile.v1";
+// Tintas de letra de la carta de filamentos: negra sobre teclas claras, clara sobre oscuras.
+const TINTA_NEGRA = inkFor("#FFFFFF");
+const TINTA_CLARA = inkFor("#000000");
 
 const STYLE_PROFILES = {
   femenino: {
@@ -560,7 +564,7 @@ function buildWhatsAppMessage() {
       const val = c.symbol
         ? `${SYMBOL_EMOJI[c.symbol] || "✨"} ${symbolName(c.symbol)}`
         : `*${c.char || "·"}*`;
-      const inkHint = inkFor(col.hex) === "#1B1B1A" ? " (letra negra)" : "";
+      const inkHint = inkFor(col.hex) === TINTA_NEGRA ? " (letra negra)" : "";
       return `${num} ${val} → ${colorReference(col)}${inkHint}`;
     })
     .join("\n");
@@ -596,7 +600,7 @@ function renderFallbackKeys() {
     const ink = inkFor(col.hex);
     chip.style.background = col.hex;
     chip.style.color = ink;
-    chip.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
+    chip.style.textShadow = ink === TINTA_CLARA ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
     if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
       chip.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 16));
     } else {
@@ -620,7 +624,7 @@ function renderSlotStrip(containerEl) {
     const ink = inkFor(col.hex);
     btn.style.background = col.hex;
     btn.style.color = ink;
-    btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
+    btn.style.textShadow = ink === TINTA_CLARA ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
     if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
       btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 18));
     } else {
@@ -889,7 +893,7 @@ function renderMobileMiniPreview() {
     mobileMiniMeta.textContent = `${state.slots} teclas · Base ${base.name}`;
   }
   mobileMiniTray.style.background = baseHex;
-  mobileMiniTray.style.borderColor = inkFor(baseHex) === "#1B1B1A" ? "rgba(34, 36, 70, 0.2)" : "rgba(255, 255, 255, 0.28)";
+  mobileMiniTray.style.borderColor = inkFor(baseHex) === TINTA_NEGRA ? "rgba(34, 36, 70, 0.2)" : "rgba(255, 255, 255, 0.28)";
 
   mobileMiniKeys.innerHTML = "";
   state.caps.slice(0, state.slots).forEach((cap, idx) => {
@@ -901,7 +905,7 @@ function renderMobileMiniPreview() {
     const ink = inkFor(col.hex);
     btn.style.background = col.hex;
     btn.style.color = ink;
-    btn.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
+    btn.style.textShadow = ink === TINTA_CLARA ? "0 1px 2px rgba(34, 36, 70, 0.38)" : "none";
     if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
       btn.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 14));
     } else {
@@ -1220,7 +1224,7 @@ function syncConfirmModal() {
   if (modalMiniTray && modalMiniKeys) {
     const baseHex = base.hex;
     modalMiniTray.style.background = baseHex;
-    modalMiniTray.style.borderColor = inkFor(baseHex) === "#1B1B1A"
+    modalMiniTray.style.borderColor = inkFor(baseHex) === TINTA_NEGRA
       ? "rgba(34, 36, 70, 0.18)"
       : "rgba(255, 255, 255, 0.25)";
     modalMiniKeys.innerHTML = "";
@@ -1231,7 +1235,7 @@ function syncConfirmModal() {
       const ink = inkFor(col.hex);
       chip.style.background = col.hex;
       chip.style.color = ink;
-      chip.style.textShadow = ink === "#FFFDF8" ? "0 1px 2px rgba(34, 36, 70, 0.35)" : "none";
+      chip.style.textShadow = ink === TINTA_CLARA ? "0 1px 2px rgba(34, 36, 70, 0.35)" : "none";
       if (cap.symbol && SYMBOL_SVG_PATHS[cap.symbol]) {
         chip.appendChild(makeSvg(SYMBOL_SVG_PATHS[cap.symbol], 14));
       } else {
@@ -1285,6 +1289,22 @@ function closeConfirmModal() {
   }
 }
 
+/** El clicker y los extras marcados entran como líneas separadas del pedido. */
+function addClickerToOrder() {
+  const caps = state.caps.slice(0, state.slots), name = resolveDisplayClientName();
+  const label = (cap) => cap.symbol ? symbolName(cap.symbol) : cap.char || "·";
+  const extras = [...state.extras].filter((key) => EXTRA_PRODUCTS[key]).map((key) => ({
+    producto: EXTRA_PRODUCTS[key].replace(/^\S+ /, ""), nombre: name, detalle: "Colores por coordinar",
+    url: `/personalizar?tipo=${key}&name=${encodeURIComponent(name)}`,
+  }));
+  closeConfirmModal();
+  agregarAlPedido({
+    producto: "Clicker 3D con nombre", nombre: currentDisplayWord(), url: buildShareUrl(),
+    detalle: `${state.slots} teclas · Base ${baseColor(state.baseColor).name} · ${caps.map((cap) => `${label(cap)}: ${capColor(cap.color).name}`).join(", ")}`,
+    teclas: caps.map((cap) => [cap.symbol ? SYMBOL_EMOJI[cap.symbol] || "✨" : cap.char || "·", capColor(cap.color).hex]),
+  }, ...extras);
+}
+document.getElementById("addClickerBtn")?.addEventListener("click", addClickerToOrder);
 openConfirmModalBtn?.addEventListener("click", openConfirmModal);
 closeConfirmModalBtn?.addEventListener("click", closeConfirmModal);
 confirmOrderModal?.addEventListener("click", (e) => {

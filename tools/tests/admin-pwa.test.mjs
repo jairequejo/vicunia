@@ -67,8 +67,8 @@ test("el service worker es válido, precachea el panel y excluye la API de Supab
   const shellBlock = sw.match(/const SHELL = \[([\s\S]*?)\];/)?.[1] || "";
   const shell = [...shellBlock.matchAll(/"\.\/([^"]+)"/g)].map((match) => match[1]);
   assert.ok(shell.includes("admin") && shell.includes("admin.html") && shell.includes("admin.webmanifest"));
-  assert.ok(shell.includes("js/admin-pwa.js?v=1") && shell.includes("js/admin.js?v=9"));
-  assert.ok(shell.includes("admin.css?v=9"));
+  assert.ok(shell.includes("js/admin-pwa.js?v=1") && shell.includes("js/admin.js?v=10"));
+  assert.ok(shell.includes("admin.css?v=10"));
   for (const entry of shell) {
     const file = entry.split("?")[0] === "admin" ? "admin.html" : entry.split("?")[0];
     assert.ok(await exists(file), `el precache referencia ${file}, que no existe`);

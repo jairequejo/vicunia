@@ -177,6 +177,7 @@ requieren que Jair elija su contraseña; no se han simulado como verificados.
 - **Publicar en un toque:** en «Productos», usa el interruptor de cada fila.
 - **Leer color con foto:** pon el filamento sobre una hoja blanca, con luz de ventana y sin flash. Toca primero la hoja y después el filamento. La foto se lee en el dispositivo y no se sube.
 - **Materiales:** el combo muestra PLA, PETG, ABS y TPU. «Más opciones…» abre los tipos de cada uno (Hyper PLA, PLA Lite…) y permite agregar otros. Todos los tipos de PLA salen en los clickers.
+- **Pedidos:** ejecuta una vez `ACTIVAR_PEDIDOS.sql`. La web envía el pedido por WhatsApp y lo registra con `crear_pedido`; el público no puede leerlos. En «Pedidos» se cambia el estado, se anota total y adelanto, y se registran los que llegan por otro lado.
 - **Marcas:** la que escribes queda guardada como botón, y la última aparece puesta en el siguiente filamento.
 - **Borrar un filamento:** ábrelo y pulsa «Borrar filamento». Es definitivo; para retirarlo por un tiempo, ocúltalo.
 - Materiales nuevos y borrado necesitan ejecutar una vez `MATERIALES_Y_BORRAR_FILAMENTOS.sql` en Supabase.

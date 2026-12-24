@@ -13,6 +13,9 @@ const user = { id: "11111111-1111-4111-8111-111111111111", email: "preview-admin
   app_metadata: {}, user_metadata: {} };
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const access = `${encode({alg:"none",typ:"JWT"})}.${encode({sub:user.id,exp:Math.floor(Date.now()/1000)+3600,role:"authenticated"})}.local-preview-only`;
+const orders = [];
+// PEDIDOS=0 simula una base donde aún no se ejecutó ACTIVAR_PEDIDOS.sql.
+const withOrders = process.env.PEDIDOS !== "0";
 const assets = new Map();
 const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".webmanifest":"application/manifest+json", ".png":"image/png", ".webp":"image/webp", ".ico":"image/x-icon", ".svg":"image/svg+xml" };
 function json(res, status, value) { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(value)); }
@@ -36,9 +39,14 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==="/auth/v1/user") return json(res,authorized?200:401,authorized?user:{msg:"No session"});
     if(url.pathname==="/auth/v1/logout") return json(res,200,{});
     if(url.pathname==="/rest/v1/rpc/vicunia_admin_status") return json(res,authorized?200:403,authorized?true:{message:"Denied"});
+    if(url.pathname==="/rest/v1/rpc/crear_pedido" && withOrders) {
+      const p=JSON.parse(bytes.toString()||"{}"), now=new Date().toISOString();
+      if(!orders.some(o=>o.id===p.p_id)) orders.unshift({id:p.p_id,codigo:p.p_codigo,origen:"web",estado:"nuevo",cliente:p.p_cliente,telefono:p.p_telefono,items:p.p_items,fecha_entrega:p.p_fecha,nota:p.p_nota,total_pen:null,adelanto_pen:0,nota_interna:"",creado:now,actualizado:now});
+      res.writeHead(204); return res.end();
+    }
     if(url.pathname.startsWith("/rest/v1/")) {
       const table=url.pathname.split("/").pop();
-      const collection=table==="catalogo_modelos"?products:table==="catalogo_colores"?colors:null;
+      const collection=table==="catalogo_modelos"?products:table==="catalogo_colores"?colors:table==="pedidos"&&authorized&&withOrders?orders:null;
       if(!collection) return json(res,404,{code:"PGRST205"});
       if(req.method==="GET") {
         let rows=[...collection];
@@ -51,6 +59,7 @@ const server = http.createServer(async (req,res)=>{
       if(req.method==="POST") {
         const rows=Array.isArray(input)?input:[input];
         if(rows.some(row=>collection.some(p=>p.id===row.id))) return json(res,409,{code:"23505"});
+        if(table==="pedidos") rows.forEach(row=>{row.creado??=new Date().toISOString();});
         collection.push(...rows); return json(res,201,Array.isArray(input)?rows.map(row=>({id:row.id})):{id:input.id});
       }
       if(req.method==="PATCH") {
@@ -59,7 +68,7 @@ const server = http.createServer(async (req,res)=>{
         if(!row) return json(res,404,{message:"Missing"});
         Object.assign(row,input); return json(res,200,{id:row.id});
       }
-      if(req.method==="DELETE" && table==="catalogo_colores") {
+      if(req.method==="DELETE" && ["catalogo_colores","pedidos"].includes(table)) {
         const id=url.searchParams.get("id")?.replace(/^eq\./,"");
         const index=collection.findIndex(p=>p.id===id);
         return json(res,200,index<0?[]:collection.splice(index,1).map(row=>({id:row.id})));

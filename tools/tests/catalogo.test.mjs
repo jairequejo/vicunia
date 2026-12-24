@@ -80,7 +80,7 @@ test("las tarjetas abren el detalle completo y ya no usan botones de cotizar", a
   const html = await readFile(new URL("../../landing-nueva/catalogo.html", import.meta.url), "utf8");
   assert.equal((html.match(/class="catalog-card-open"/g) || []).length, 26);
   assert.ok(!/Personalizar ↗|Cotizar ↗|Personalizar en 3D|Cotizar por WhatsApp/.test(html));
-  assert.match(html, /Pedir por WhatsApp/);
+  assert.match(html, /Agregar a mi pedido/);
   assert.match(html, /Diseñar en 3D/);
   assert.equal((html.match(/class="catalog-kind"/g) || []).length, 26);
   assert.match(html, /Diseño de muestra/);

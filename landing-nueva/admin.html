@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="VICUNIA Admin">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="admin.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=36"><link rel="stylesheet" href="admin.css?v=10">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/admin-pwa-180.png" sizes="180x180">
@@ -41,6 +41,7 @@
     <section class="admin-workspace" id="workspace" hidden>
       <nav class="admin-tabs" aria-label="Secciones del panel">
         <button id="dashboardTab" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/></svg><span>Inicio</span></button>
+        <button id="ordersTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h6"/></svg><span>Pedidos</span><b class="admin-badge" id="ordersBadge" hidden></b></button>
         <button id="productsTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Productos</span></button>
         <button id="colorsTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6"/><path d="M12 4v5.4M20 12h-5.4"/></svg><span>Filamentos</span></button>
       </nav>
@@ -53,6 +54,7 @@
       <section class="admin-dashboard" id="dashboardView" aria-label="Resumen del taller">
         <div class="dash-actions">
           <button class="admin-primary" id="dashPhoto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Nuevo filamento con foto</button>
+          <button class="admin-secondary" id="dashNewOrder" type="button">Nuevo pedido</button>
           <button class="admin-secondary" id="dashNewProduct" type="button">Nuevo producto</button>
           <button class="admin-secondary" id="installApp" type="button" hidden>Instalar app</button>
         </div>
@@ -98,6 +100,25 @@
             <div class="admin-save-bar">
               <p class="admin-form-status" id="productStatus" role="status" aria-live="polite" hidden></p>
               <button class="admin-primary admin-save" type="submit">Guardar producto</button>
+            </div>
+          </form>
+          <form id="orderForm" novalidate hidden>
+            <p class="admin-help" id="orderMeta"></p>
+            <div class="admin-grid"><label>Estado<select id="orderStatusField"></select></label><label>Fecha de entrega<input id="orderDate" type="date"></label></div>
+            <div class="admin-grid"><label>Cliente<input id="orderClient" maxlength="80" required autocomplete="off"></label><label>WhatsApp<input id="orderPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="9XX XXX XXX"></label></div>
+            <a class="admin-secondary order-whatsapp" id="orderWhatsapp" target="_blank" rel="noopener noreferrer" hidden>Escribir al cliente por WhatsApp</a>
+            <h3 class="order-heading">Qué pidió</h3>
+            <div id="orderItems"></div><datalist id="orderProducts"></datalist>
+            <button class="admin-secondary order-add" id="orderAddItem" type="button">Agregar otro producto</button>
+            <label>Nota del cliente<textarea id="orderNote" rows="2" maxlength="600"></textarea></label>
+            <h3 class="order-heading">Pago</h3>
+            <div class="admin-grid"><label>Total en soles<input id="orderTotal" type="text" inputmode="decimal" placeholder="Por acordar"></label><label>Adelanto<input id="orderPaid" type="text" inputmode="decimal" placeholder="0"></label></div>
+            <p class="order-balance" id="orderBalance" role="status"></p>
+            <label>Nota interna<textarea id="orderInternal" rows="2" maxlength="600"></textarea><span class="admin-help">Solo la ves tú.</span></label>
+            <button class="admin-danger" id="deleteOrder" type="button" hidden>Borrar pedido</button>
+            <div class="admin-save-bar">
+              <p class="admin-form-status" id="orderStatus" role="status" aria-live="polite" hidden></p>
+              <button class="admin-primary admin-save" type="submit">Guardar pedido</button>
             </div>
           </form>
           <form id="colorForm" novalidate hidden>
@@ -170,6 +191,6 @@
     <button class="admin-secondary" id="deleteCancel" type="button" autofocus>Cancelar</button>
   </dialog>
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden><span id="toastText"></span><button id="toastUndo" type="button">Deshacer</button></div>
-  <script type="module" src="js/admin.js?v=9"></script>
+  <script type="module" src="js/admin.js?v=10"></script>
 </body>
 </html>

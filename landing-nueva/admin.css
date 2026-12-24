@@ -305,6 +305,25 @@
 .admin-type-new input { flex: 1; min-width: 0; }
 .admin-confirm .admin-type-new button { width: auto; margin: 0; }
 
+/* Pedidos */
+.admin-tabs button { position: relative; }
+.admin-badge { display: grid; place-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #D42068; color: #FFFFFF; font-size: 13px; }
+.order-actions { display: flex; gap: 8px; margin-top: 10px; }
+.order-actions > * { flex: 1; min-width: 0; min-height: 46px; margin: 0; }
+.admin-page .order-actions a, .order-whatsapp { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.order-status { padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 12px; background: var(--adm-input-bg); color: var(--adm-text); font-size: 16px; font-weight: 700; }
+.order-status[data-estado="nuevo"] { border: 2px solid var(--adm-cta); }
+.admin-row-copy small + small { margin-top: 2px; }
+.order-whatsapp, .order-add { width: 100%; margin: 4px 0 8px; }
+.order-heading { margin: 24px 0 10px; font: 700 19px/1.2 var(--font-display); }
+.order-item { min-width: 0; margin: 0 0 12px; padding: 14px 14px 6px; border: 1px solid var(--adm-border); border-radius: 16px; }
+.order-item-top { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; }
+.order-item-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.order-item-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--adm-info-ink); font-weight: 700; text-underline-offset: 4px; }
+.order-item-foot button { margin-left: auto; }
+.order-balance { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+@media (max-width: 850px) { .admin-tabs .admin-badge { position: absolute; top: 2px; left: calc(50% + 6px); } }
+
 /* Aviso con deshacer */
 .admin-toast { position: fixed; z-index: 40; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); min-height: 52px; padding: 8px 18px; border-radius: 14px; background: #222446; color: #FFFFFF; border: 1px solid #4F4B73; box-shadow: var(--adm-shadow); font-size: 15px; font-weight: 600; }
 .admin-toast button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #C0E4FF; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
