@@ -1,6 +1,6 @@
 /**
- * Vista 3D del clicker Vicunia con la malla real del modelo
- * «Chunky Keycaps / Compact Fidget Clicker».
+ * Vista 3D del clicker VICUNIA con la malla del diseño propio
+ * «Al ras» (letra en contraste, flechas en la base).
  * Las geometrías vienen del archivo de producción (vendor/clicker-geo.bin),
  * así que la pieza que se ve es la misma que se imprime.
  */
@@ -8,13 +8,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MAN } from './geo-manifest.js';
-import { baseColor, capColor, inkFor } from './palette.js?v=10';
+import { GEO, MAN } from './geo-manifest.js?v=12';
+import { baseColor, capColor, inkFor } from './palette.js?v=11';
 
-const GEO_URL = new URL('../../vendor/clicker-geo.bin', import.meta.url).href;
-const PITCH = 20.5;
-const CAP_Z = 8.5;
-const GROUND_Y = -8.15;
+const GEO_URL = new URL('../../vendor/clicker-geo.bin?v=12', import.meta.url).href;
+// Contorno de la tecla en el color de la letra. Desactivado: va del color de la tecla.
+const MARCO_CONTRASTE = false;
+const PITCH = GEO.pitch;
+const CAP_Z = GEO.capZ;
+const GROUND_Y = GEO.groundY;
 const GEO_FETCH_TIMEOUT_MS = 12000;
 const INIT_TIMEOUT_MS = 15000;
 
@@ -328,7 +330,7 @@ export class ClickerPreview {
 
     this.state.caps.slice(0, slots).forEach((cap, index) => {
       const color = capColor(cap.color);
-      const x = 1.9 + (index - (slots - 1) / 2) * PITCH;
+      const x = GEO.offsetX + (index - (slots - 1) / 2) * PITCH;
 
       const group = new THREE.Group();
       group.userData.slot = index;
@@ -362,17 +364,19 @@ export class ClickerPreview {
 
   _makeGlyph(cap, capHex) {
     const key = cap.symbol ? 's:' + cap.symbol : (cap.char ? 'g:' + cap.char : '');
-    if (!key) return null;
-    const geometry = this.geo[key];
-    if (!geometry) return null;
-
+    const letra = this.geo[key];
     const ink = cap.ink ? capColor(cap.ink).hex : inkFor(capHex);
-    const material = this._material(ink, { gloss: 0.5 });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    if (cap.symbol) mesh.position.z = 0.3;
-    return mesh;
+    const pieza = (geometry, color) => {
+      const mesh = new THREE.Mesh(geometry, this._material(color, { gloss: 0.5 }));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    };
+
+    const glyph = new THREE.Group();
+    glyph.add(pieza(this.geo.blank, MARCO_CONTRASTE && letra ? ink : capHex));
+    if (letra) glyph.add(pieza(letra, ink));
+    return glyph;
   }
 
   /* ---------------------------------------------------------------- estado */
@@ -410,7 +414,7 @@ export class ClickerPreview {
       if (!before || before.char !== cap.char || before.symbol !== cap.symbol || before.ink !== cap.ink || before.color !== cap.color) {
         if (node.glyph) {
           node.group.remove(node.glyph);
-          node.glyph.material?.dispose?.();
+          node.glyph.traverse((object) => object.material?.dispose?.());
           node.glyph = null;
         }
         const glyph = this._makeGlyph(cap, color.hex);

@@ -130,26 +130,29 @@ const LEGACY_ALIASES = {
   marron: 'terracota'
 };
 
+/** Un código presente en la carta manda; el alias solo cubre enlaces antiguos. */
+const resolveId = (id) => (CAP_BY_ID.has(id) || BASE_BY_ID.has(id) ? id : LEGACY_ALIASES[id] || id);
+
 export function capColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
-  const resolved = LEGACY_ALIASES[id] || id;
+  const resolved = resolveId(id);
   return CAP_BY_ID.get(resolved) || FILAMENTS[0] || FALLBACK_COLOR;
 }
 
 export function baseColor(id) {
   if (typeof id === 'string' && HEX.test(id)) return custom(id);
-  const resolved = LEGACY_ALIASES[id] || id;
+  const resolved = resolveId(id);
   return BASE_BY_ID.get(resolved) || CAP_BY_ID.get(resolved) || BASE_COLORS[0] || FALLBACK_COLOR;
 }
 
 export function isValidColor(id) {
-  const resolved = LEGACY_ALIASES[id] || id;
+  const resolved = resolveId(id);
   return (typeof id === 'string' && HEX.test(id)) || CAP_BY_ID.has(resolved) || BASE_BY_ID.has(resolved);
 }
 
 /** Emoji representativo del color de filamento para mensajes de WhatsApp. */
 export function colorEmoji(id) {
-  const resolved = LEGACY_ALIASES[id] || id;
+  const resolved = resolveId(id);
   return (CAP_BY_ID.get(resolved) || BASE_BY_ID.get(resolved))?.emoji || '🎨';
 }
 
