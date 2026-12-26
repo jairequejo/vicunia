@@ -1,6 +1,7 @@
 import { agregarAlPedido } from './js/pedido.js?v=1';
-import { FILAMENTS, capColor, colorEmoji, inkFor, isValidColor, loadPalette, colorReference } from './js/clicker/palette.js?v=11';
-import { MultiPiecePreview } from './js/studio/studio3d.js?v=2';
+import { FILAMENTS, capColor, colorEmoji, inkFor, isValidColor, loadPalette, colorReference } from './js/clicker/palette.js?v=12';
+import { COLORES_NOMBRE, generoDe } from './js/nombre-colores.js?v=1';
+import { MultiPiecePreview } from './js/studio/studio3d.js?v=3';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
 const VICUNIA_WHATSAPP = '51907677175';
@@ -63,6 +64,16 @@ const state = {
   camView: 'iso',
   customTextInk: false,
 };
+
+/** Colores de arranque según el nombre. `sugeridos` guarda los últimos puestos: si ya no coinciden, el cliente eligió. */
+let sugeridos = null;
+function colorPorNombre(forzar = false) {
+  if (!forzar && (!sugeridos || sugeridos[0] !== state.primaryId || sugeridos[1] !== state.secondaryId)) return;
+  const hay = (lista) => lista.split(' ').find((id) => FILAMENTS.some((f) => f.id === id));
+  const [a, b] = COLORES_NOMBRE[generoDe(state.name)].map(hay);
+  if (!a || !b) return;
+  state.primaryId = a; state.secondaryId = b; state.customTextInk = true; sugeridos = [a, b];
+}
 
 const navToggle = document.getElementById('navToggle');
 const mainNav = document.getElementById('mainNav');
@@ -260,6 +271,7 @@ function selectPiece(piece) {
   state.secondaryId = meta.defaultSecondary;
   state.twoTone = meta.twoToneDefault;
   state.customTextInk = false;
+  colorPorNombre(true);
   syncUI();
   if (feedbackEl) feedbackEl.textContent = `Cambiado a: ${meta.title}.`;
 }
@@ -271,8 +283,9 @@ pieceTabs.forEach((tab) => {
 nameInput?.addEventListener('input', () => {
   const clean = sanitizeClientName(nameInput.value, 16);
   state.name = clean;
-  if (nameInput.value !== clean) nameInput.value = clean;
+  if (nameInput.value.trimEnd() !== clean) nameInput.value = clean;
   saveClientName(clean);
+  colorPorNombre();
   syncUI();
 });
 
@@ -371,6 +384,7 @@ shareBtn?.addEventListener('click', async () => {
   const params = new URLSearchParams(window.location.search);
   const c1 = params.get('c1');
   const c2 = params.get('c2');
+  if (!c1 && !c2) colorPorNombre(true);
   if (c1 && FILAMENTS.some((f) => f.id === c1)) {
     state.primaryId = c1;
     state.customTextInk = true;
@@ -403,5 +417,6 @@ loadPalette().then((loaded) => {
   const params = new URLSearchParams(location.search);
   if (params.get('c1') && isValidColor(params.get('c1'))) state.primaryId = params.get('c1');
   if (params.get('c2') && isValidColor(params.get('c2'))) state.secondaryId = params.get('c2');
+  colorPorNombre();
   renderSwatches(); syncUI();
 });

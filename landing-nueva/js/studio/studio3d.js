@@ -201,6 +201,14 @@ export class MultiPiecePreview {
     this.resizeObs.observe(this.canvas.parentElement);
     this._onResize();
 
+    this._visible = true;
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.visibleObs = new IntersectionObserver(([entry]) => {
+        this._visible = entry.isIntersecting;
+        if (this._visible) this.redraw();
+      });
+      this.visibleObs.observe(this.canvas);
+    }
     this.ready = true;
     this._rebuild(true);
     this.onReady();
@@ -210,8 +218,15 @@ export class MultiPiecePreview {
   _loop() {
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this._loop);
-    this.controls.update();
+    if (!this._visible) return;
+    if (!this.controls.update() && !this._dirty) return;
+    this._dirty = false;
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Pide dibujar de nuevo; quieto y sin cambios no gasta batería. */
+  redraw() {
+    this._dirty = true;
   }
 
   _onResize() {
@@ -223,6 +238,7 @@ export class MultiPiecePreview {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.redraw();
   }
 
   _mat(hex, opts = {}) {
@@ -267,6 +283,7 @@ export class MultiPiecePreview {
 
   _fitCamera(mode = this.viewMode) {
     if (!this.root || !this.camera || !this.controls) return;
+    this.redraw();
     const box = new THREE.Box3().setFromObject(this.root);
     if (box.isEmpty()) return;
     const center = new THREE.Vector3();
@@ -298,6 +315,7 @@ export class MultiPiecePreview {
     if (key === this._buildKey && !refit) return;
     this._buildKey = key;
 
+    this.redraw();
     this._clearRoot();
     const piece = this.state.piece;
     let info = '';

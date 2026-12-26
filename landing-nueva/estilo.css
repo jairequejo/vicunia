@@ -5,7 +5,7 @@
    ========================================================================== */
 ::selection { background: var(--cta-bg); color: var(--blanco); }
 html { scroll-padding-top: 94px; }
-h1, h2 { font-stretch: 84%; font-weight: 700; letter-spacing: -.025em; }
+h1, h2 { font-family: "Bricolage Grotesque", sans-serif; font-stretch: 84%; font-weight: 700; letter-spacing: -.025em; }
 
 /* Logo y encabezado */
 .brand-isotipo { width: 48px; height: 48px; border-radius: 12px; }
@@ -20,7 +20,14 @@ h1, h2 { font-stretch: 84%; font-weight: 700; letter-spacing: -.025em; }
 .btn-primary:hover { box-shadow: none; }
 .btn-outline-dark, .btn-outline { background: var(--blanco); color: var(--texto-noche); border: 2px solid var(--texto-noche); }
 .btn-outline-dark:hover, .btn-outline:hover { background: var(--lavanda-suave); border-color: var(--texto-noche); }
-.footer-wa-pill { border-radius: 12px; }
+/* Redes con sus colores */
+.footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.footer-social-icon, .footer-social-icon:hover { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #FFFFFF; transition: transform .15s, box-shadow .15s; }
+.footer-social-icon svg { width: 23px; height: 23px; }
+.footer-social-icon:hover { transform: scale(1.1); box-shadow: 0 0 0 3px var(--r); }
+.r-ig { --r: #E1306C; } .r-tt { --r: #25F4EE; } .r-fb { --r: #1877F2; }
+.footer-wa-pill, .footer-wa-pill:hover, .catalog-footer a.footer-wa-pill { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: #25D366; color: #1A1C33; font-weight: 700; text-decoration: none; }
+.footer-wa-pill:hover { background: #4BE080; }
 
 /* Souvenirs */
 .souvenirs-page .brand-hero { background: var(--celeste); border-bottom: 0; overflow: clip; }

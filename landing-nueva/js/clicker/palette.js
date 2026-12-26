@@ -82,6 +82,7 @@ const paletteLoads = new Map();
 /**
  * La carta administrada en Supabase es la fuente de colores y disponibilidad.
  * `material: 'PLA'` deja solo la familia PLA: Hyper PLA, PLA Lite, etc. (regla de los clickers).
+ * La base del clicker acepta cualquier material: manda la casilla «usar para la base» del panel.
  * Los colores sin stock en el taller se retiran de la carta pública.
  */
 export function loadPalette({ material = null } = {}) {
@@ -93,7 +94,7 @@ export function loadPalette({ material = null } = {}) {
     const usable = colors.filter(c => stockOf(c) !== 'agotado' && (!material || (material === 'PLA' ? isPla(c) : materialOf(c) === material)));
     const asFilament = (c) => ({ id: c.id, name: c.nombre, hex: c.hex, emoji: c.emoji,
       finish: c.acabado, disponibilidad: c.disponibilidad, material: materialOf(c), stock: stockOf(c) });
-    return applyPaletteData(usable.map(asFilament), usable.filter(c => c.en_base).map(asFilament));
+    return applyPaletteData(usable.map(asFilament), colors.filter(c => c.en_base && stockOf(c) !== 'agotado').map(asFilament));
   })();
   paletteLoads.set(key, promise);
   return promise;

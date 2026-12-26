@@ -1,17 +1,18 @@
 /**
  * Vista 3D del clicker VICUNIA con la malla del diseño propio
  * «Al ras» (letra en contraste, flechas en la base).
- * Las geometrías vienen del archivo de producción (vendor/clicker-geo.bin),
+ * Las geometrías vienen del archivo de producción (vendor/clicker/*.bin, partidas
+ * con tools/clicker/partir_geo.py: solo se baja la base del tamaño elegido),
  * así que la pieza que se ve es la misma que se imprime.
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GEO, MAN } from './geo-manifest.js?v=12';
-import { baseColor, capColor, inkFor } from './palette.js?v=11';
+import { GEO, MAN } from './geo-manifest.js?v=14';
+import { baseColor, capColor, inkFor } from './palette.js?v=12';
 
-const GEO_URL = new URL('../../vendor/clicker-geo.bin?v=12', import.meta.url).href;
+const urlMalla = (nombre) => new URL(`../../vendor/clicker/${nombre}.bin?v=14`, import.meta.url).href;
 // Contorno de la tecla en el color de la letra. Desactivado: va del color de la tecla.
 const MARCO_CONTRASTE = false;
 const PITCH = GEO.pitch;
@@ -19,8 +20,6 @@ const CAP_Z = GEO.capZ;
 const GROUND_Y = GEO.groundY;
 const GEO_FETCH_TIMEOUT_MS = 12000;
 const INIT_TIMEOUT_MS = 15000;
-
-let geoPromise = null;
 
 function isMobileDevice() {
   if (typeof window === 'undefined') return false;
@@ -37,61 +36,55 @@ function withTimeout(promise, ms, message) {
   ]).finally(() => window.clearTimeout(timer));
 }
 
-/** Descarga y decodifica la malla una sola vez. */
-function loadGeometry() {
-  if (!geoPromise) {
-    geoPromise = (async () => {
+const partes = new Map();
+
+/** Baja y descomprime una parte de la malla una sola vez: «comun» o la base «bN». */
+function bajaParte(nombre) {
+  if (!partes.has(nombre)) {
+    partes.set(nombre, (async () => {
       if (typeof DecompressionStream === 'undefined') throw new Error('sin DecompressionStream');
-
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const fetchTimer = controller
-        ? window.setTimeout(() => controller.abort(), GEO_FETCH_TIMEOUT_MS)
-        : 0;
-
-      let response;
-      try {
-        response = await fetch(GEO_URL, controller ? { signal: controller.signal } : undefined);
-      } finally {
-        window.clearTimeout(fetchTimer);
-      }
-
-      if (!response.ok) throw new Error('No se pudo descargar la malla');
-      const raw = new Uint8Array(await response.arrayBuffer());
-      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
-      const buffer = await withTimeout(
-        new Response(stream).arrayBuffer(),
-        GEO_FETCH_TIMEOUT_MS,
-        'Tiempo agotado al descomprimir la malla'
-      );
-      const view = new DataView(buffer);
-      const out = {};
-
-      Object.entries(MAN).forEach(([key, [offset, vertexCount, triangleCount]]) => {
-        const positions = new Float32Array(vertexCount * 3);
-        for (let i = 0; i < positions.length; i += 1) {
-          positions[i] = view.getInt16(offset + i * 2, true) / 100;
-        }
-        const indexCount = triangleCount * 3;
-        const indices = new Uint16Array(indexCount);
-        const indexOffset = offset + vertexCount * 6;
-        for (let i = 0; i < indexCount; i += 1) {
-          indices[i] = view.getUint16(indexOffset + i * 2, true);
-        }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-        geometry.computeVertexNormals();
-        out[key] = geometry;
-      });
-
-      return out;
-    })().catch((error) => {
-      geoPromise = null;
-      throw error;
-    });
+      const controller = new AbortController();
+      const buffer = await withTimeout((async () => {
+        const response = await fetch(urlMalla(nombre), { signal: controller.signal });
+        if (!response.ok) throw new Error('No se pudo descargar la malla');
+        const raw = await response.arrayBuffer();
+        return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+      })(), GEO_FETCH_TIMEOUT_MS, 'Tiempo agotado al bajar la malla').catch((error) => { controller.abort(); throw error; });
+      return new DataView(buffer);
+    })().catch((error) => { partes.delete(nombre); throw error; }));
   }
-  return geoPromise;
+  return partes.get(nombre);
 }
+
+/** Cada pieza se arma la primera vez que se usa, no las 80 al abrir la página. */
+const listas = {};
+const vistas = {};
+async function cargaMalla(slots) {
+  const base = `b${slots}`;
+  const [comun, parte] = await Promise.all([bajaParte('comun'), bajaParte(base)]);
+  vistas.comun = comun;
+  vistas[base] = parte;
+}
+const tieneBase = (slots) => Boolean(vistas[`b${slots}`]);
+function pieza(key) {
+  if (listas[key]) return listas[key];
+  const datos = MAN[key];
+  const view = key.startsWith('b:') ? vistas[`b${key.slice(2)}`] : vistas.comun;
+  if (!datos || !view) return null;
+  const [offset, vertexCount, triangleCount] = datos;
+  const positions = new Float32Array(vertexCount * 3);
+  for (let i = 0; i < positions.length; i += 1) positions[i] = view.getInt16(offset + i * 2, true) / 100;
+  const indices = new Uint16Array(triangleCount * 3);
+  const indexOffset = offset + vertexCount * 6;
+  for (let i = 0; i < indices.length; i += 1) indices[i] = view.getUint16(indexOffset + i * 2, true);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  geometry.computeVertexNormals();
+  listas[key] = geometry;
+  return geometry;
+}
+const cuantas = (state) => Math.max(1, Math.min(10, state?.slots || 1));
 
 export class ClickerPreview {
   constructor(canvas, options = {}) {
@@ -103,7 +96,6 @@ export class ClickerPreview {
     this.sound = options.sound || null;
 
     this.state = null;
-    this.geo = null;
     this.keys = [];
     this.root = null;
     this.disposed = false;
@@ -128,6 +120,7 @@ export class ClickerPreview {
     if (this.disposed) return;
 
     let settled = false;
+    let mallaLista = false;
     this._initTimer = 0;
     const fail = (reason, error) => {
       if (settled || this.disposed) return;
@@ -211,12 +204,21 @@ export class ClickerPreview {
       }
       this._onResize();
 
-      this.geo = await loadGeometry();
+      await cargaMalla(cuantas(this.pendingState));
+      mallaLista = true;
       if (this.disposed || settled) return;
 
       settled = true;
       window.clearTimeout(this._initTimer);
       this.ready = true;
+      this._visible = true;
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.visibleObserver = new IntersectionObserver(([entry]) => {
+          this._visible = entry.isIntersecting;
+          if (this._visible) this.redraw();
+        });
+        this.visibleObserver.observe(this.canvas);
+      }
       if (this.pendingState) {
         const pending = this.pendingState;
         this.pendingState = null;
@@ -225,7 +227,7 @@ export class ClickerPreview {
       this._loop();
       this.onReady();
     } catch (error) {
-      const reason = !this.renderer ? 'webgl' : (!this.geo ? 'geometry' : 'init');
+      const reason = !this.renderer ? 'webgl' : (!mallaLista ? 'geometry' : 'init');
       fail(reason, error);
     }
   }
@@ -309,8 +311,7 @@ export class ClickerPreview {
 
   _buildModel() {
     this._disposeGroup();
-    const slots = Math.max(1, Math.min(10, this.state.slots));
-    const geo = this.geo;
+    const slots = cuantas(this.state);
 
     const root = new THREE.Group();
     root.rotation.x = -Math.PI / 2;
@@ -321,7 +322,7 @@ export class ClickerPreview {
     const baseMat = this._material(base.hex, { gloss: 0.55 });
     this.baseMaterial = baseMat;
 
-    const baseGeo = geo['b:' + slots];
+    const baseGeo = pieza('b:' + slots);
     const baseMesh = new THREE.Mesh(baseGeo, baseMat);
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
@@ -337,7 +338,7 @@ export class ClickerPreview {
       group.position.set(x, 0, CAP_Z);
 
       const material = this._material(color.hex, { gloss: 0.46 });
-      const mesh = new THREE.Mesh(geo.cap, material);
+      const mesh = new THREE.Mesh(pieza('cap'), material);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.slot = index;
@@ -364,9 +365,9 @@ export class ClickerPreview {
 
   _makeGlyph(cap, capHex) {
     const key = cap.symbol ? 's:' + cap.symbol : (cap.char ? 'g:' + cap.char : '');
-    const letra = this.geo[key];
+    const letra = key ? pieza(key) : null;
     const ink = cap.ink ? capColor(cap.ink).hex : inkFor(capHex);
-    const pieza = (geometry, color) => {
+    const malla = (geometry, color) => {
       const mesh = new THREE.Mesh(geometry, this._material(color, { gloss: 0.5 }));
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -374,8 +375,8 @@ export class ClickerPreview {
     };
 
     const glyph = new THREE.Group();
-    glyph.add(pieza(this.geo.blank, MARCO_CONTRASTE && letra ? ink : capHex));
-    if (letra) glyph.add(pieza(letra, ink));
+    glyph.add(malla(pieza('blank'), MARCO_CONTRASTE && letra ? ink : capHex));
+    if (letra) glyph.add(malla(letra, ink));
     return glyph;
   }
 
@@ -388,6 +389,14 @@ export class ClickerPreview {
       return;
     }
 
+    // Falta la base de este tamaño: se baja y se dibuja el último diseño pedido.
+    if (!tieneBase(cuantas(state))) {
+      cargaMalla(cuantas(state)).then(() => {
+        if (!this.disposed && this.state === state) this.setState(state);
+      }).catch((error) => console.warn('No se pudo cambiar el tamaño del clicker', error));
+      return;
+    }
+    this.redraw();
     const previous = this._lastBuilt;
     const structural = !previous || previous.slots !== state.slots;
 
@@ -561,6 +570,11 @@ export class ClickerPreview {
     this._onResize();
   }
 
+  /** Pide dibujar de nuevo; quieto y sin cambios no gasta batería. */
+  redraw() {
+    this._dirty = true;
+  }
+
   /* --------------------------------------------------------------- render */
 
   _onResize() {
@@ -573,12 +587,15 @@ export class ClickerPreview {
     this.camera.aspect = this._aspect;
     this.camera.updateProjectionMatrix();
     this._fitCamera();
+    this.redraw();
   }
 
   _loop() {
     if (this.disposed) return;
     this._frame = requestAnimationFrame(this._loop);
     const dt = Math.min(this.clock.getDelta(), 1 / 30);
+    if (!this._visible) return;
+    let mueve = false;
 
     this.keys.forEach((node, index) => {
       const target = (index === this.selected ? 1.1 : 0) + node.press;
@@ -590,7 +607,11 @@ export class ClickerPreview {
           node.velocity = 0;
         }
       }
-      node.group.position.z += (CAP_Z + target - node.group.position.z) * Math.min(1, dt * 16);
+      const falta = CAP_Z + target - node.group.position.z;
+      if (Math.abs(falta) > 0.004 || node.press !== 0) {
+        node.group.position.z += falta * Math.min(1, dt * 16);
+        mueve = true;
+      }
     });
 
     if (this.camera && this.controls) {
@@ -598,10 +619,13 @@ export class ClickerPreview {
       if (Math.abs(current - this.desiredDistance) > 0.6) {
         const next = THREE.MathUtils.lerp(current, this.desiredDistance, Math.min(1, dt * 6));
         this.camera.position.sub(this.controls.target).setLength(next).add(this.controls.target);
+        mueve = true;
       }
-      this.controls.update();
+      if (this.controls.update()) mueve = true;
     }
 
+    if (!mueve && !this._dirty) return;
+    this._dirty = false;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -637,6 +661,7 @@ export class ClickerPreview {
     window.clearTimeout(this._initTimer);
     window.clearTimeout(this.autoTimer);
     this.resizeObserver?.disconnect();
+    this.visibleObserver?.disconnect();
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     this.canvas.removeEventListener('pointerup', this._onPointerUp);
     this.canvas.removeEventListener('pointermove', this._onPointerMove);

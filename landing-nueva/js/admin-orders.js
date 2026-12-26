@@ -1,6 +1,6 @@
 /** Sección «Pedidos» del panel: filas de la lista y formulario. */
 import { ESTADOS, estadoLabel, abierto, cantidadDe, enlacePublico, fechaCorta, hoyLocal, nuevoCodigo, resumenItems, saldoDe, validarPedido, whatsappDe } from "./pedido-datos.js?v=1";
-import { parseOptionalPrice } from "./admin-validation.js?v=4";
+import { parseOptionalPrice } from "./admin-validation.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };

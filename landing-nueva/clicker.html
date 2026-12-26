@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clicker 3D Personalizado con Nombre | VICUNIA Cajamarca</title>
-  <meta name="description" content="Diseña tu Clicker 3D en vivo en Cajamarca: 2 a 10 teclas con switches mecánicos, 17 colores de filamento y cotización directa por WhatsApp." />
+  <meta name="description" content="Diseña tu Clicker 3D en vivo en Cajamarca: 2 a 10 teclas con switches mecánicos, colores a elegir y cotización directa por WhatsApp." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#1A1C33" />
   <link rel="canonical" href="https://vicuniacax.com/clicker" />
@@ -60,7 +60,7 @@
         "operatingSystem": "Web",
         "inLanguage": "es-PE",
         "image": "https://vicuniacax.com/assets/og/og-clicker.jpg?v=3",
-        "description": "Diseñador interactivo gratuito en 3D para armar tu llavero clicker mecánico personalizado de 2 a 10 teclas con letras, símbolos y 17 colores reales de filamento.",
+        "description": "Diseñador interactivo gratuito en 3D para armar tu llavero clicker mecánico personalizado de 2 a 10 teclas con letras, símbolos y colores reales de filamento.",
         "publisher": {
           "@id": "https://vicuniacax.com/#business",
           "@type": "LocalBusiness",
@@ -73,26 +73,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "¿Cuántas teclas y colores puedo elegir?",
+            "name": "¿Cuántas teclas puede tener?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "De 2 a 10 teclas con letras o símbolos y 17 colores PLA."
+              "text": "De 2 a 10, con letras, números o dibujos. Cada tecla puede ir de un color distinto."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Usa switches mecánicos reales?",
+            "name": "¿De verdad suena?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí, cada tecla lleva switch real y aro metálico."
+              "text": "Sí. Cada tecla lleva un switch real, como el de un teclado, y el clicker viene con su aro de metal."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Hacen lotes para cumpleaños o eventos?",
+            "name": "¿El color sale igual que en la pantalla?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí, desde 1 unidad hasta lotes en Cajamarca por WhatsApp al 907 677 175."
+              "text": "Los colores son de referencia y pueden variar un poco. Los confirmamos contigo por WhatsApp antes de hacerlo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Hacen varios para un cumpleaños o evento?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí, desde uno hasta lotes, cada uno con su nombre. Escríbenos al 907 677 175."
             }
           }
         ]
@@ -116,7 +124,16 @@
   <link rel="icon" href="/assets/brand/favicon-96.png?v=2" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png?v=2" sizes="180x180">
   <link rel="stylesheet" href="pedido.css?v=1">
-  <link rel="stylesheet" href="estilo.css?v=1">
+  <link rel="stylesheet" href="estilo.css?v=2">
+  <link rel="stylesheet" href="clicker.css?v=1">
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three.core.min.js">
+  <link rel="modulepreload" href="vendor/addons/controls/OrbitControls.js">
+  <link rel="modulepreload" href="js/clicker/clicker3d.js?v=14">
+  <link rel="modulepreload" href="js/clicker/geo-manifest.js?v=14">
+  <link rel="modulepreload" href="js/clicker/palette.js?v=12">
+  <link rel="modulepreload" href="js/clicker/dibujos.js?v=1">
+  <link rel="preload" href="vendor/clicker/comun.bin?v=14" as="fetch" crossorigin>
 </head>
 <body class="estudio-clicker">
   <a class="skip-link" href="#studio">Ir al estudio 3D</a>
@@ -127,32 +144,14 @@
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
       <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
-      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
-      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
-      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
-      <symbol id="i-volume-on" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
-      <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
-      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
       <symbol id="i-message" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
-      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
-      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
-      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-      <symbol id="i-gender-female" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></symbol>
-      <symbol id="i-gender-male" viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4"/><path d="M15 5h4v4"/></symbol>
-      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
-      <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" x2="14" y1="6" y2="6"/><line x1="18" x2="20" y1="6" y2="6"/><circle cx="16" cy="6" r="2"/><line x1="4" x2="8" y1="12" y2="12"/><line x1="12" x2="20" y1="12" y2="12"/><circle cx="10" cy="12" r="2"/><line x1="4" x2="16" y1="18" y2="18"/><circle cx="18" cy="18" r="2"/></symbol>
-      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     </defs>
   </svg>
 
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="./" aria-label="VICUNIA, volver a la tienda">
-        <img class="brand-isotipo" src="assets/brand/logo-512.png?v=2" alt="Isotipo VICUNIA" width="42" height="42" fetchpriority="high" />
+        <img class="brand-isotipo" src="assets/brand/favicon-96.png?v=2" alt="Isotipo VICUNIA" width="42" height="42" fetchpriority="high" />
         <span class="brand-text">
           <span class="brand-name">VICUNIA</span>
           <span class="brand-sub">ESTUDIO CLICKER 3D</span>
@@ -181,599 +180,76 @@
   </header>
 
   <main id="main">
-    <!-- ESTUDIO 3D INTERACTIVO: ONBOARDING MÓVIL + VISOR PROTAGONISTA + FLUJO GUIADO EN 3 PASOS -->
-    <section class="studio-hero studio-page-hero" id="studio" aria-label="Estudio interactivo de Clicker 3D">
-      <!-- ONBOARDING INMEDIATO: NOMBRE + GÉNERO/ESTILO -->
-      <div class="container mobile-intro-wrap" id="mobileIntroCard" hidden>
-        <div class="mobile-intro-card">
-          <div class="rainbow-strip" aria-hidden="true"></div>
-          <div class="mobile-intro-body">
-            <p class="studio-kicker">
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-              <span id="introKickerText">GUÍA RÁPIDA · 2 PASOS</span>
-            </p>
-            <h2 class="mobile-intro-title" id="introTitle">¡Armemos tu Clicker 3D!</h2>
-            <p class="mobile-intro-lead" id="introLead">Escribe un nombre y elige estilo.</p>
-
-            <div class="intro-field">
-              <div class="intro-label-row">
-                <label class="intro-label" for="introNameInput">1. Nombre o palabra</label>
-                <span class="intro-cached-pill" id="introCachedPill" hidden>Guardado</span>
-              </div>
-              <div class="name-input-wrap">
-                <input id="introNameInput" class="input-preserve-case" type="text" maxlength="10" autocomplete="off" placeholder="Ej. Sofía, Mateo..." />
-                <span class="char-counter" id="introNameCount" aria-live="polite">0/10</span>
-              </div>
-              <p class="intro-error" id="introError" role="alert" hidden>Escribe al menos 2 letras o números para armar tu clicker.</p>
-            </div>
-
-            <div class="intro-field">
-              <span class="intro-label">2. Estilo de colores</span>
-              <div class="intro-gender-grid" role="group" aria-label="Estilo de colores aleatorios">
-                <button type="button" class="gender-card" data-style-profile="femenino" aria-pressed="false">
-                  <span class="gender-icon-wrap gender-icon-fem">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
-                  </span>
-                  <strong>Femenino</strong>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-lila"></i><i class="gdot gdot-celeste"></i><i class="gdot gdot-mango"></i><i class="gdot gdot-rosa"></i></span>
-                </button>
-                <button type="button" class="gender-card" data-style-profile="masculino" aria-pressed="false">
-                  <span class="gender-icon-wrap gender-icon-masc">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
-                  </span>
-                  <strong>Masculino</strong>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-rojo"></i><i class="gdot gdot-azul"></i><i class="gdot gdot-verde"></i></span>
-                </button>
-                <button type="button" class="gender-card active" data-style-profile="neutro" aria-pressed="true">
-                  <span class="gender-icon-wrap gender-icon-neutro">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-                  </span>
-                  <strong>Sin marcar</strong>
-                  <span class="gender-dots" aria-hidden="true"><i class="gdot gdot-blanco"></i><i class="gdot gdot-negro"></i><i class="gdot gdot-lila"></i><i class="gdot gdot-azul"></i></span>
-                </button>
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-primary btn-block" id="introStartBtn">
-              <span id="introStartLabel">Crear mi Clicker</span>
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-            </button>
-            <button type="button" class="intro-skip-btn" id="introSkipBtn">Saltar al editor</button>
-          </div>
+    <section class="ed" id="studio" aria-label="Diseñador de clickers">
+      <div class="ed-vista">
+        <canvas id="lienzo" aria-label="Vista 3D de tu clicker. Toca una tecla para elegirla."></canvas>
+        <p class="ed-cargando" id="cargando">Armando tu clicker…</p>
+        <div class="ed-respaldo" id="respaldo" hidden><div id="respaldoTeclas"></div><span>Tu navegador no muestra el 3D, pero puedes diseñarlo igual.</span></div>
+        <div class="ed-ver">
+          <button type="button" id="suena" aria-label="Probar cómo suena" title="Probar cómo suena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Probar</span></button>
+          <button type="button" id="gira" aria-pressed="false" aria-label="Girar" title="Girar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button>
+          <button type="button" id="mudo" aria-pressed="false" aria-label="Sin sonido" title="Quitar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="si" d="M16 9a4.5 4.5 0 0 1 0 6M18.8 6.2a8.5 8.5 0 0 1 0 11.6"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
         </div>
       </div>
-
-      <div class="container studio-workspace clicker-workspace" id="clickerWorkspace" data-mobile-view="edit">
-
-        <!-- BARRA STICKY MÓVIL: CAMBIO EDITAR / VISTA 3D + MINIATURA INTERACTIVA -->
-        <div class="mobile-studio-top" id="mobileStudioTop">
-          <div class="mobile-view-switch" id="mobileViewBar" role="tablist" aria-label="Cambiar entre editar y vista 3D">
-            <button type="button" class="mobile-view-tab active" data-view-tab="edit" role="tab" aria-selected="true">
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg>
-              <span>Editar</span>
-            </button>
-            <button type="button" class="mobile-view-tab" data-view-tab="3d" role="tab" aria-selected="false">
-              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cube"/></svg>
-              <span>Vista 3D</span>
-            </button>
-          </div>
-
-          <div class="mobile-mini-preview" id="mobileMiniPreview">
-            <div class="mobile-mini-head">
-              <span class="mobile-mini-meta" id="mobileMiniMeta">7 teclas · Base Blanco</span>
-              <button type="button" class="mobile-mini-3d-btn" id="mobileOpen3dBtn">
-                <span>Desliza o toca</span>
-                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                <strong>3D</strong>
-              </button>
-            </div>
-            <div class="mobile-mini-tray" id="mobileMiniTray">
-              <div class="mobile-mini-keys" id="mobileMiniKeys" role="group" aria-label="Miniatura de teclas"></div>
-            </div>
-          </div>
+      <div class="ed-panel">
+        <h1>Diseña tu clicker</h1>
+        <div class="ed-tabs" role="tablist" aria-label="Qué quieres cambiar">
+          <button type="button" role="tab" data-pestana="nombre" aria-controls="p-nombre" aria-selected="true">Nombre</button>
+          <button type="button" role="tab" data-pestana="colores" aria-controls="p-colores" aria-selected="false">Colores</button>
+          <button type="button" role="tab" data-pestana="dibujos" aria-controls="p-dibujos" aria-selected="false">Dibujos</button>
         </div>
-
-        <!-- COLUMNA IZQUIERDA (ARRIBA EN MÓVIL): VISOR 3D PROTAGONISTA -->
-        <div class="studio-stage-col">
-          <div class="stage-card">
-            <div class="rainbow-strip" aria-hidden="true"></div>
-            <div class="stage-top stage-top-wrap">
-              <div class="stage-badges">
-                <span class="stage-pill" id="stage3dSummary">7 teclas · Base Blanco</span>
-                <span class="stage-active-key" id="stageActiveKey">Tecla 1: V · Lila / Lavanda</span>
-              </div>
-              <div class="stage-cam-pills" role="group" aria-label="Ángulos de cámara">
-                <button type="button" class="cam-pill active" data-cam-view="iso" aria-pressed="true">3D</button>
-                <button type="button" class="cam-pill" data-cam-view="top" aria-pressed="false">Arriba</button>
-                <button type="button" class="cam-pill" data-cam-view="front" aria-pressed="false">Frente</button>
-              </div>
-            </div>
-
-            <div class="stage-canvas-box stage-canvas-studio" id="stage3dBox">
-              <canvas id="clicker3dCanvas" aria-label="Modelo 3D interactivo de tu Clicker Vicunia"></canvas>
-
-              <div class="stage-loading" id="stage3dLoading">
-                <span class="loader-ring" aria-hidden="true"></span>
-                <span>Cargando modelo 3D...</span>
-              </div>
-
-              <div class="stage-fallback" id="stage3dFallback" hidden>
-                <div class="fallback-keys" id="fallbackKeys"></div>
-                <span>Vista previa táctil activa</span>
-              </div>
-            </div>
-
-            <div class="stage-dock" role="toolbar" aria-label="Controles del visor 3D">
-              <button type="button" class="dock-btn dock-btn-primary" id="btn3dClick">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
-                <span>Probar clic</span>
-              </button>
-              <button type="button" class="dock-btn" id="btn3dRandom" aria-label="Probar combinación aleatoria en 3D">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shuffle"/></svg>
-                <span>Sorpréndeme</span>
-              </button>
-              <button type="button" class="dock-btn active" id="btn3dSpin" aria-pressed="true" aria-label="Activar o pausar rotación">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-rotate"/></svg>
-                <span>Girar</span>
-              </button>
-              <button type="button" class="dock-btn active" id="btn3dSound" aria-pressed="true" aria-label="Activar o silenciar sonido de clic">
-                <svg class="icon icon-sm" id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-volume-on"/></svg>
-                <svg class="icon icon-sm" id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><use href="#i-volume-off"/></svg>
-              </button>
-              <button type="button" class="dock-btn" id="btn3dSnapshot" aria-label="Guardar foto PNG de tu diseño">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-camera"/></svg>
-                <span>Foto PNG</span>
-              </button>
-            </div>
-
-            <p class="stage-tip">Toca una tecla para editar · Arrastra para girar</p>
-            <div class="mobile-back-bar" id="mobileBackToEditBar">
-              <button type="button" class="mobile-back-edit-btn" id="mobileBackEditBtn">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-                <span>Volver a editar</span>
-              </button>
-            </div>
+        <div class="ed-cuerpo">
+          <div id="p-nombre" role="tabpanel" aria-label="Nombre">
+            <div class="ed-fila"><label for="palabra">Escribe el nombre</label><span id="cuenta"></span></div>
+            <input class="ed-palabra" id="palabra" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next">
+            <p class="ed-ayuda es-falta" id="falta" role="status" hidden>Escribe al menos 2 letras.</p>
+            <p class="ed-ayuda">Cada letra es una tecla que suena al presionarla.</p>
           </div>
+          <div id="p-colores" role="tabpanel" aria-label="Colores" hidden>
+            <div class="ed-fila"><b>Combinaciones listas</b><button type="button" class="ed-link" id="sorpresa">Al azar</button></div>
+            <div class="ed-combos" id="combos" role="group" aria-label="Combinaciones listas"></div>
+            <div class="ed-fila"><b>Pinta a tu gusto</b><span id="colorNombre" role="status"></span></div>
+            <div class="ed-pinta" role="group" aria-label="Qué pintar"><button type="button" data-pinta="todas">Todas</button><button type="button" data-pinta="tecla">Una tecla</button><button type="button" data-pinta="base">La base</button></div>
+          </div>
+          <div class="ed-tira" id="tira" role="group" aria-label="Elige una tecla" hidden></div>
+          <div id="p-dibujos" role="tabpanel" aria-label="Dibujos" hidden>
+            <p class="ed-ayuda" style="margin:0 0 14px">Elige una tecla y su dibujo. Con + agregas una más.</p>
+            <div class="ed-dibujos" id="dibujos" role="group" aria-label="Dibujos"></div>
+            <button type="button" class="ed-link" id="quitaDibujo" hidden></button>
+          </div>
+          <div class="ed-colores" id="colores" role="group" aria-label="Colores"></div>
         </div>
-
-        <!-- COLUMNA DERECHA: PANEL GUIADO DE 3 PASOS -->
-        <div class="studio-panel">
-          <div class="studio-panel-head">
-            <h1>Diseña tu Clicker 3D.</h1>
-          </div>
-
-          <!-- Barra de 3 pasos -->
-          <div class="step-tabs" role="tablist" aria-label="Pasos para diseñar tu Clicker 3D">
-            <button type="button" class="step-tab active" data-step="1" role="tab" aria-selected="true">
-              <span class="step-badge">1</span>
-              <span>Texto</span>
-            </button>
-            <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">
-              <span class="step-badge">2</span>
-              <span>Colores</span>
-            </button>
-            <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">
-              <span class="step-badge">3</span>
-              <span>Pedir</span>
-            </button>
-          </div>
-
-          <!-- PASO 1: TEXTO Y SÍMBOLOS -->
-          <div class="step-panel" data-step-panel="1" role="tabpanel">
-            <div class="name-bar">
-              <div class="name-input-wrap">
-                <label class="sr-only" for="clickerWordInput">Escribe tu nombre o palabra (2 a 10 letras)</label>
-                <input id="clickerWordInput" type="text" maxlength="10" value="VICUNIA" autocomplete="off" placeholder="Escribe tu nombre..." />
-                <span class="char-counter" id="clickerWordCount" aria-live="polite">7/10</span>
-              </div>
-
-              <div class="stepper" role="group" aria-label="Cantidad de teclas">
-                <button type="button" class="stepper-btn" id="slotsDecBtn" aria-label="Quitar una tecla">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-minus"/></svg>
-                </button>
-                <span class="stepper-val" id="slotsReadout" aria-live="polite">7</span>
-                <button type="button" class="stepper-btn" id="slotsIncBtn" aria-label="Agregar una tecla">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="studio-block">
-              <div class="keys-head">
-                <span class="micro-label">Toca una tecla para editarla</span>
-                <span class="drawer-slot-badge" id="step1SlotBadge">Tecla 1</span>
-              </div>
-              <div class="keycap-strip" id="clickerSlotStrip" role="tablist" aria-label="Teclas de tu clicker"></div>
-            </div>
-
-            <div class="studio-block">
-              <details class="symbol-accordion" id="symbolAccordion">
-                <summary class="symbol-accordion-summary">
-                  <span class="symbol-accordion-left">
-                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-                    <span>Símbolos y letra</span>
-                  </span>
-                  <span class="symbol-accordion-right">
-                    <span class="symbol-accordion-badge" id="symbolAccordionState">15 íconos</span>
-                    <svg class="icon icon-xs chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                  </span>
-                </summary>
-                <div class="symbol-accordion-body">
-                  <div class="char-quick-row">
-                    <div class="single-char-box">
-                      <label for="clickerCharInput">Letra</label>
-                      <input id="clickerCharInput" type="text" maxlength="1" value="V" autocomplete="off" />
-                    </div>
-                    <button type="button" class="btn-add-symbol" id="addSymbolEndBtn">
-                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
-                      <span>Añadir símbolo al final</span>
-                    </button>
-                  </div>
-                  <p class="symbol-accordion-hint">Toca un símbolo 3D para la tecla seleccionada (o ABC para letra):</p>
-                  <div class="symbol-grid symbol-grid-inline" id="clickerSymbolGrid" role="group" aria-label="Símbolos 3D"></div>
-                </div>
-              </details>
-            </div>
-
-            <div class="step-footer-nav">
-              <button type="button" class="btn btn-primary btn-block" data-goto-step="2">
-                <span>Siguiente: Elegir colores</span>
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- PASO 2: COLORES DE TECLAS Y BASE -->
-          <div class="step-panel" data-step-panel="2" role="tabpanel" hidden>
-            <div class="studio-block">
-              <div class="palettes-head">
-                <span class="micro-label">Colores al azar por estilo</span>
-                <button type="button" class="btn-random" id="randomPaletteBtn">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shuffle"/></svg>
-                  <span>Sorpréndeme</span>
-                </button>
-              </div>
-              <div class="style-profile-bar" id="styleProfileBar" role="group" aria-label="Estilo de colores aleatorios">
-                <button type="button" class="style-pill" data-style-choice="femenino" aria-pressed="false">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-female"/></svg>
-                  <span>Femenino</span>
-                </button>
-                <button type="button" class="style-pill" data-style-choice="masculino" aria-pressed="false">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gender-male"/></svg>
-                  <span>Masculino</span>
-                </button>
-                <button type="button" class="style-pill active" data-style-choice="neutro" aria-pressed="true">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg>
-                  <span>Sin marcar</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="studio-block">
-              <div class="keys-head paint-head-stack">
-                <span class="micro-label">¿Qué quieres pintar?</span>
-                <div class="paint-mode-switch" role="group" aria-label="Modo de pintado">
-                  <button type="button" class="paint-mode-btn active" id="paintModeSingle" data-paint-mode="single" aria-pressed="true">Una tecla</button>
-                  <button type="button" class="paint-mode-btn" id="paintModeAll" data-paint-mode="all" aria-pressed="false">Todas</button>
-                  <button type="button" class="paint-mode-btn" id="paintModeBase" data-paint-mode="base" aria-pressed="false">Base (cuerpo)</button>
-                </div>
-              </div>
-              <div id="colorSlotWrap">
-                <div class="keycap-strip" id="colorSlotStrip" role="tablist" aria-label="Elegir tecla para pintar"></div>
-              </div>
-            </div>
-
-            <div class="studio-block" id="capColorsBlock">
-              <div class="keys-head">
-                <span class="micro-label">Color de tecla</span>
-                <span class="color-name-pill" id="activeCapColorName">Lila / Lavanda</span>
-              </div>
-              <div class="swatch-grid swatch-grid-compact" id="clickerCapColors" role="group" aria-label="Colores de filamento para teclas"></div>
-              <p class="color-reference-note">Los colores son referenciales. El acabado físico puede variar; confirma la disponibilidad al cotizar.</p>
-            </div>
-
-            <div class="studio-block" id="baseColorsBlock" hidden>
-              <div class="keys-head">
-                <span class="micro-label">Color de la base (cuerpo)</span>
-                <span class="color-name-pill" id="activeBaseColorName">Blanco</span>
-              </div>
-              <div class="swatch-grid swatch-grid-compact" id="clickerBaseColors" role="group" aria-label="Colores de la base del clicker"></div>
-            </div>
-
-            <div class="step-footer-nav step-footer-split">
-              <button type="button" class="btn btn-outline-dark" data-goto-step="1">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-                <span>Texto</span>
-              </button>
-              <button type="button" class="btn btn-primary" data-goto-step="3">
-                <span>Siguiente: Pedir</span>
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- PASO 3: RESUMEN Y CONFIRMAR PEDIDO -->
-          <div class="step-panel" data-step-panel="3" role="tabpanel" hidden>
-            <div class="order-summary-card" id="orderSummaryCard"></div>
-
-            <button type="button" class="btn btn-primary btn-block" id="openConfirmModalBtn">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
-              <span>Confirmar diseño y pedir</span>
-            </button>
-
-            <div class="secondary-actions-row">
-              <button type="button" class="action-chip-btn" id="shareClickerBtn">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-link"/></svg>
-                <span>Copiar enlace</span>
-              </button>
-              <button type="button" class="action-chip-btn" id="downloadPngBtn">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-camera"/></svg>
-                <span>Foto PNG</span>
-              </button>
-              <button type="button" class="action-chip-btn" id="copyClickerBtn">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg>
-                <span>Copiar texto</span>
-              </button>
-            </div>
-
-            <div class="step-footer-nav">
-              <button type="button" class="btn btn-outline-dark btn-block" data-goto-step="2">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-                <span>Ajustar colores</span>
-              </button>
-            </div>
-          </div>
-
-          <p class="studio-feedback" id="studioFeedback" role="status" aria-live="polite"></p>
-        </div>
+        <div class="ed-barra"><button type="button" class="ed-boton" data-pedir>Pedir mi clicker</button></div>
       </div>
     </section>
 
-    <!-- SUGERENCIAS EN VIVO CON EL MISMO NOMBRE (solo tras terminar el clicker en Paso 3) -->
-    <section class="studio-suggestions" id="nameSuggestions" aria-label="Otras piezas 3D con tu mismo nombre" hidden>
-      <div class="container">
-        <div class="suggest-head">
-          <div>
-            <h2>También podemos hacer <span class="suggest-name-chip" id="suggestNameHeading">VICUNIA</span> en:</h2>
-          </div>
-          <a href="./#catalogo" class="btn btn-outline-dark btn-sm">
-            <span>Ver catálogo completo</span>
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
-        </div>
-
-        <div class="suggest-grid">
-          <!-- 1. Lápiz 3D -->
-          <a class="suggest-card" id="suggestLapizCard" href="personalizar?tipo=lapiz">
-            <div class="suggest-preview">
-              <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
-                <rect class="svg-pen-body" x="14" y="54" width="204" height="14" rx="4" />
-                <polygon class="svg-pen-wood" points="218,54 244,61 218,68" />
-                <polygon class="svg-pen-lead" points="236,59 244,61 236,63" />
-                <rect class="svg-pen-eraser" x="6" y="54" width="12" height="14" rx="4" />
-                <text id="svgPencilText" class="svg-pencil-word" x="122" y="68" text-anchor="middle">VICUNIA</text>
-              </svg>
-            </div>
-            <div class="suggest-body">
-              <span class="suggest-tag">Escolar · Pasador real</span>
-              <h3>Nombre 3D para Lápiz</h3>
-              <p>Nombre con túnel para lápices escolares.</p>
-              <span class="suggest-cta" id="suggestLapizCta">Diseñar «VICUNIA» en lápiz →</span>
-            </div>
-          </a>
-
-          <!-- 2. Llavero 3D con fondo sombra del nombre -->
-          <a class="suggest-card" id="suggestLlaveroCard" href="personalizar?tipo=llavero">
-            <div class="suggest-preview">
-              <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
-                <circle id="svgKeychainRing" class="svg-ring-metal" cx="30" cy="60" r="11" fill="none" stroke-width="3.2" />
-                <circle id="svgKeychainTab" class="svg-keychain-shadow" cx="46" cy="60" r="11" />
-                <text id="svgKeychainShadow" class="svg-keychain-shadow-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
-                <text id="svgKeychainText" class="svg-keychain-main-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
-                <circle id="svgKeychainHole" class="svg-keychain-hole" cx="46" cy="60" r="4.2" />
-              </svg>
-            </div>
-            <div class="suggest-body">
-              <span class="suggest-tag">Solo nombre + contorno sombra</span>
-              <h3>Llavero 3D Personalizado</h3>
-              <p>Nombre en relieve con sombra y argolla.</p>
-              <span class="suggest-cta" id="suggestLlaveroCta">Diseñar «VICUNIA» en llavero →</span>
-            </div>
-          </a>
-
-          <!-- 3. Bola de Nieve / Esfera Navideña 3D -->
-          <a class="suggest-card" id="suggestEsferaCard" href="personalizar?tipo=esfera">
-            <div class="suggest-preview">
-              <svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">
-                <circle class="svg-globe-stroke" cx="140" cy="12" r="5" fill="none" stroke-width="2.6" />
-                <rect class="svg-globe-fill" x="131" y="16" width="18" height="7" rx="1.5" />
-                <circle class="svg-globe-stroke" cx="140" cy="66" r="43" fill="none" stroke-width="5.2" />
-                <g class="svg-globe-stroke" stroke-width="2" stroke-linecap="round">
-                  <path d="M116 37v10M111.7 39.5l8.6 5M120.3 39.5l-8.6 5" />
-                  <path d="M164 37v10M159.7 39.5l8.6 5M168.3 39.5l-8.6 5" />
-                  <path d="M116 85v10M111.7 87.5l8.6 5M120.3 87.5l-8.6 5" />
-                  <path d="M164 85v10M159.7 87.5l8.6 5M168.3 87.5l-8.6 5" />
-                </g>
-                <text id="svgGlobeText" class="svg-globe-word" x="140" y="72" text-anchor="middle">VICUNIA</text>
-              </svg>
-            </div>
-            <div class="suggest-body">
-              <span class="suggest-tag suggest-tag-clean"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Especial Navidad · Esfera 80 mm</span></span>
-              <h3>Bola de Nieve con Nombre</h3>
-              <p>Esfera navideña de 80 mm en 1 o 2 colores.</p>
-              <span class="suggest-cta" id="suggestEsferaCta">Diseñar «VICUNIA» en bola de nieve →</span>
-            </div>
-          </a>
-        </div>
-      </div>
+    <section class="ed-tambien" aria-labelledby="tambienTitulo">
+      <h2 id="tambienTitulo"><span data-de>VICUNIA</span> también queda bien aquí</h2>
+      <ul class="ed-piezas" id="tambien"></ul>
     </section>
 
-    <!-- Guía y FAQ SEO compactos del Estudio Clicker 3D -->
-    <section class="studio-info-section" aria-labelledby="clickerInfoHeading">
-      <div class="container studio-info-grid">
-        <div class="studio-info-copy">
-          <h2 id="clickerInfoHeading">Detalles del Clicker 3D</h2>
-          <ul class="studio-spec-chips">
-            <li>2 a 10 teclas con switch real</li>
-            <li>17 colores PLA · sin archivo STL</li>
-            <li>Desde 1 u o lotes para eventos</li>
-          </ul>
-          <div class="studio-info-links">
-            <a href="personalizar" class="btn btn-outline-dark btn-sm">Nombres 3D</a>
-            <a href="souvenirs" class="btn btn-outline-dark btn-sm">Souvenirs</a>
-          </div>
-        </div>
-
-        <div class="studio-info-faq">
-          <h3 class="faq-heading">Preguntas frecuentes</h3>
-          <div class="faq-list faq-list-clean">
-            <details class="faq-item">
-              <summary>
-                <span>¿Cuántas teclas y colores puedo elegir?</span>
-                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <p>De 2 a 10 teclas con letras o símbolos y 17 colores PLA.</p>
-            </details>
-            <details class="faq-item">
-              <summary>
-                <span>¿Usa switches mecánicos reales?</span>
-                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <p>Sí, cada tecla lleva switch real y aro metálico.</p>
-            </details>
-            <details class="faq-item">
-              <summary>
-                <span>¿Hacen lotes para cumpleaños o eventos?</span>
-                <svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <p>Sí, desde 1 unidad hasta lotes en Cajamarca por WhatsApp al 907 677 175.</p>
-            </details>
-          </div>
-        </div>
+    <section class="ed-dudas" aria-labelledby="dudasTitulo">
+      <h2 id="dudasTitulo">Antes de pedir</h2>
+      <div>
+        <details><summary>¿Cuántas teclas puede tener?</summary><p>De 2 a 10, con letras, números o dibujos. Cada tecla puede ir de un color distinto.</p></details>
+        <details><summary>¿De verdad suena?</summary><p>Sí. Cada tecla lleva un switch real, como el de un teclado, y el clicker viene con su aro de metal.</p></details>
+        <details><summary>¿El color sale igual que en la pantalla?</summary><p>Los colores son de referencia y pueden variar un poco. Los confirmamos contigo por WhatsApp antes de hacerlo.</p></details>
+        <details><summary>¿Hacen varios para un cumpleaños o evento?</summary><p>Sí, desde uno hasta lotes, cada uno con su nombre. Escríbenos al 907 677 175.</p></details>
       </div>
     </section>
   </main>
 
-  <!-- BOTÓN FLOTANTE MÓVIL PARA CAMBIAR FÁCIL ENTRE EDITAR Y VISTA 3D -->
-  <button type="button" class="mobile-floating-switch is-to-3d" id="mobileFloatingSwitch" hidden aria-label="Cambiar entre editar y vista 3D">
-    <svg class="icon icon-sm" id="mobileFloatingIcon3d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cube"/></svg>
-    <svg class="icon icon-sm" id="mobileFloatingIconEdit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><use href="#i-arrow-left"/></svg>
-    <span id="mobileFloatingSwitchLabel">Ver mi Clicker en 3D</span>
-  </button>
-
-  <!-- MODAL DE CONFIRMACIÓN Y PRODUCTOS PERSONALIZADOS CON EL MISMO NOMBRE -->
-  <dialog class="confirm-modal" id="confirmOrderModal" aria-labelledby="confirmModalTitle">
-    <div class="confirm-modal-sheet">
-      <div class="rainbow-strip" aria-hidden="true"></div>
-      <div class="confirm-modal-body">
-        <div class="confirm-modal-head">
-          <div>
-            <p class="confirm-modal-kicker">LISTO PARA ENVIAR</p>
-            <h2 class="confirm-modal-title" id="confirmModalTitle">¡Tu Clicker está listo!</h2>
-          </div>
-          <button type="button" class="confirm-modal-close" id="closeConfirmModalBtn" aria-label="Cerrar ventana">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
-          </button>
-        </div>
-
-        <div class="confirm-clicker-box">
-          <div class="confirm-clicker-meta">
-            <span class="stage-pill" id="modalClickerMeta">7 teclas · Base Blanco · 1 unidad</span>
-          </div>
-          <div class="modal-mini-tray" id="modalMiniTray">
-            <div class="modal-mini-keys" id="modalMiniKeys" role="group" aria-label="Resumen de teclas de tu Clicker"></div>
-          </div>
-          <a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block confirm-wa-btn" id="modalSendWaBtn">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
-            <span id="modalSendWaLabel">Enviar mi Clicker por WhatsApp</span>
-          </a>
-        </div>
-
-        <button type="button" class="btn btn-outline-dark btn-block" id="addClickerBtn">Agregar a mi pedido y sumar más</button>
-
-        <div class="confirm-upsell">
-          <p class="confirm-upsell-kicker">APROVECHA TU MISMO NOMBRE</p>
-          <h3 class="confirm-upsell-title">Así se vería <span class="suggest-name-chip" id="modalSuggestName">VICUNIA</span> en otros productos 3D:</h3>
-
-          <div class="modal-upsell-list">
-            <!-- 1. Llavero 3D con Sombra -->
-            <div class="modal-upsell-card">
-              <div class="modal-upsell-thumb">
-                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
-                  <circle id="modalSvgKeychainRing" class="svg-ring-metal" cx="30" cy="60" r="11" fill="none" stroke-width="3.2" />
-                  <circle id="modalSvgKeychainTab" class="svg-keychain-shadow" cx="46" cy="60" r="11" />
-                  <text id="modalSvgKeychainShadow" class="svg-keychain-shadow-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
-                  <text id="modalSvgKeychainText" class="svg-keychain-main-text" x="150" y="69" text-anchor="middle">VICUNIA</text>
-                  <circle id="modalSvgKeychainHole" class="svg-keychain-hole" cx="46" cy="60" r="4.2" />
-                </svg>
-              </div>
-              <div class="modal-upsell-info">
-                <span class="modal-upsell-tag">Nombre + contorno sombra</span>
-                <strong>Llavero 3D con Sombra</strong>
-                <div class="modal-upsell-actions">
-                  <a href="personalizar?tipo=llavero" class="modal-design-link" id="modalLlaveroLink">Diseñar 3D →</a>
-                  <button type="button" class="modal-extra-btn" data-extra-toggle="llavero" aria-pressed="false">+ Sumar</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. Nombre 3D para Lápiz -->
-            <div class="modal-upsell-card">
-              <div class="modal-upsell-thumb">
-                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
-                  <rect class="svg-pen-body" x="14" y="54" width="204" height="14" rx="4" />
-                  <polygon class="svg-pen-wood" points="218,54 244,61 218,68" />
-                  <polygon class="svg-pen-lead" points="236,59 244,61 236,63" />
-                  <rect class="svg-pen-eraser" x="6" y="54" width="12" height="14" rx="4" />
-                  <text id="modalSvgPencilText" class="svg-pencil-word" x="122" y="68" text-anchor="middle">VICUNIA</text>
-                </svg>
-              </div>
-              <div class="modal-upsell-info">
-                <span class="modal-upsell-tag">Escolar · Pasador real</span>
-                <strong>Nombre 3D para Lápiz</strong>
-                <div class="modal-upsell-actions">
-                  <a href="personalizar?tipo=lapiz" class="modal-design-link" id="modalLapizLink">Diseñar 3D →</a>
-                  <button type="button" class="modal-extra-btn" data-extra-toggle="lapiz" aria-pressed="false">+ Sumar</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. Esfera de Nieve Navideña 3D -->
-            <div class="modal-upsell-card">
-              <div class="modal-upsell-thumb">
-                <svg viewBox="0 0 280 120" width="140" height="60" aria-hidden="true">
-                  <circle class="svg-globe-stroke" cx="140" cy="12" r="5" fill="none" stroke-width="2.6" />
-                  <rect class="svg-globe-fill" x="131" y="16" width="18" height="7" rx="1.5" />
-                  <circle class="svg-globe-stroke" cx="140" cy="66" r="43" fill="none" stroke-width="5.2" />
-                  <g class="svg-globe-stroke" stroke-width="2" stroke-linecap="round">
-                    <path d="M116 37v10M111.7 39.5l8.6 5M120.3 39.5l-8.6 5" />
-                    <path d="M164 37v10M159.7 39.5l8.6 5M168.3 39.5l-8.6 5" />
-                    <path d="M116 85v10M111.7 87.5l8.6 5M120.3 87.5l-8.6 5" />
-                    <path d="M164 85v10M159.7 87.5l8.6 5M168.3 87.5l-8.6 5" />
-                  </g>
-                  <text id="modalSvgGlobeText" class="svg-globe-word" x="140" y="72" text-anchor="middle">VICUNIA</text>
-                </svg>
-              </div>
-              <div class="modal-upsell-info">
-                <span class="modal-upsell-tag modal-tag-xmas"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Especial Navidad · 80 mm</span></span>
-                <strong>Esfera de Nieve Navideña</strong>
-                <div class="modal-upsell-actions">
-                  <a href="personalizar?tipo=esfera" class="modal-design-link" id="modalEsferaLink">Diseñar 3D →</a>
-                  <button type="button" class="modal-extra-btn" data-extra-toggle="esfera" aria-pressed="false">+ Sumar</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="confirm-more-row">
-          <a href="./#catalogo" class="confirm-more-link">
-            <span>Ver más productos que hacemos (Mascotas 3D, recuerdos y más)</span>
-            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
-        </div>
-      </div>
-    </div>
+  <dialog class="ed-pedir" id="pedir" aria-labelledby="pedirTitulo">
+    <div class="ed-cabeza"><h2 id="pedirTitulo">Tu clicker</h2><button type="button" id="cierra" aria-label="Cerrar">×</button></div>
+    <div id="pedidoHilera"></div>
+    <p class="ed-datos" id="pedidoDatos"></p>
+    <div class="ed-cantidad"><span>¿Cuántos quieres?</span><div><button type="button" id="menos" aria-label="Uno menos">−</button><output id="cantidad">1</output><button type="button" id="mas" aria-label="Uno más">+</button></div></div>
+    <a class="ed-boton" id="enviar" href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+    <button type="button" class="ed-boton es-claro" id="alPedido">Guardar y seguir comprando</button>
+    <div class="ed-otros"><button type="button" class="ed-link" id="copiar">Copiar enlace</button><button type="button" class="ed-link" id="foto">Guardar foto</button></div>
+    <p class="ed-aviso" id="pedidoAviso2" role="status"></p>
+    <h3>¿Algo más con el nombre <span data-de>VICUNIA</span>?</h3>
+    <ul class="ed-sumar" id="extras"></ul>
   </dialog>
 
   <footer class="site-footer">
@@ -781,22 +257,16 @@
     <div class="container footer-main">
       <div class="footer-top-row">
         <a class="footer-brand" href="./">
-          <img class="brand-isotipo" src="assets/brand/logo-512.png?v=2" alt="Isotipo VICUNIA" width="34" height="34" loading="lazy" />
+          <img class="brand-isotipo" src="assets/brand/favicon-96.png?v=2" alt="Isotipo VICUNIA" width="34" height="34" loading="lazy" />
           <span class="brand-text">
             <span class="brand-name footer-name">VICUNIA</span>
             <span class="brand-sub footer-sub">Un detalle tuyo, hecho en Cajamarca</span>
           </span>
         </a>
         <div class="footer-actions" aria-label="Redes sociales y WhatsApp de VICUNIA">
-          <a class="footer-social-icon" href="https://www.instagram.com/vicuniacax/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @vicuniacax">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-          </a>
-          <a class="footer-social-icon" href="https://www.tiktok.com/@vicuniacax?lang=es" target="_blank" rel="noopener noreferrer" aria-label="TikTok @vicuniacax">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-          </a>
-          <a class="footer-social-icon" href="https://www.facebook.com/profile.php?id=61590919520057" target="_blank" rel="noopener noreferrer" aria-label="Facebook VICUNIA">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-          </a>
+          <a class="footer-social-icon r-ig" href="https://www.instagram.com/vicunia.cax/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @vicunia.cax"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F9A02B"/><stop offset=".45" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><g fill="none" stroke="url(#igf)" stroke-width="2"><rect width="19" height="19" x="2.5" y="2.5" rx="5.5"/><circle cx="12" cy="12" r="4.3"/></g><circle cx="17.3" cy="6.7" r="1.4" fill="#C32A8C"/></svg></a>
+          <a class="footer-social-icon r-tt" href="https://www.tiktok.com/@vicuniacax?lang=es" target="_blank" rel="noopener noreferrer" aria-label="TikTok @vicuniacax"><svg viewBox="2.5 3 18 18" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#25F4EE" transform="translate(-1 -.6)" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><path stroke="#FE2C55" transform="translate(1 .6)" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><path stroke="#111" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></g></svg></a>
+          <a class="footer-social-icon r-fb" href="https://www.facebook.com/profile.php?id=61590919520057" target="_blank" rel="noopener noreferrer" aria-label="Facebook VICUNIA"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
           <a class="footer-wa-pill" href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
             <span>907 677 175</span>
@@ -812,12 +282,12 @@
           <a href="personalizar?tipo=lapiz">Lápices</a>
           <a href="personalizar?tipo=esfera">Esferas</a>
         </nav>
-        <span class="footer-meta">@vicuniacax · Cajamarca, Perú · Personas &amp; Empresas</span>
+        <span class="footer-meta">Cajamarca, Perú · Personas &amp; Empresas</span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="clicker.js?v=27"></script>
+  <script type="module" src="clicker.js?v=29"></script>
   <script type="module" src="js/pedido.js?v=1"></script>
 </body>
 </html>

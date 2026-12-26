@@ -25,10 +25,12 @@ export function parseOptionalPrice(value) {
 }
 
 export function validateProduct(input) {
-  if (!/^[a-z0-9][a-z0-9-]{0,89}$/.test(input.id)) throw new Error("El código usa letras minúsculas, números y guiones.");
-  for (const key of ["nombre", "categoria", "linea", "familia", "descripcion", "personalizable"]) {
-    if (typeof input[key] !== "string" || !input[key].trim()) throw new Error("Completa los datos y la personalización del producto.");
+  const faltan = { nombre: "Escribe el nombre del producto.", descripcion: "Escribe la descripción del producto.",
+    personalizable: "Escribe qué puede personalizarse.", categoria: "Escribe la categoría del producto." };
+  for (const key of ["nombre", "descripcion", "personalizable", "categoria", "linea", "familia"]) {
+    if (typeof input[key] !== "string" || !input[key].trim()) throw new Error(faltan[key] || "Selecciona una familia y una línea de producto.");
   }
+  if (!/^[a-z0-9][a-z0-9-]{0,89}$/.test(input.id)) throw new Error("El código usa letras minúsculas, números y guiones.");
   if (!FAMILIES.includes(input.familia) || !PRODUCT_TYPES.includes(input.piece)) throw new Error("Selecciona una familia y un tipo de producto válidos.");
   if (!validMediaUrl(input.imagen)) throw new Error("La imagen debe tener una dirección HTTPS o una ruta de assets.");
   if (!Number.isInteger(input.orden) || input.orden < 0) throw new Error("La posición debe ser un número entero positivo o cero.");
