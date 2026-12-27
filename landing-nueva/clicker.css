@@ -10,7 +10,7 @@
 .ed-vista :focus-visible { outline-color: #C0E4FF; }
 .ed-vista canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
 .ed-vista canvas:focus-visible { outline-offset: -5px; }
-.ed-cargando, .ed-respaldo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font-weight: 500; }
+.ed-respaldo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font-weight: 500; }
 .ed-ver { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 10px; pointer-events: none; }
 .ed-ver button { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .13); color: #FFFFFF; font-size: 1rem; font-weight: 700; }
 .ed-ver button:hover { background: rgba(255, 255, 255, .22); }

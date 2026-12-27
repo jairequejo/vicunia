@@ -175,15 +175,16 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:wght@400;500;700&display=swap"></noscript>
   <link rel="icon" href="/favicon.ico?v=2" sizes="any">
   <link rel="icon" href="/assets/brand/favicon-96.png?v=2" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png?v=2" sizes="180x180">
   <link rel="stylesheet" href="pedido.css?v=1">
-  <script defer src="vendor/jscad-modeling.js"></script>
+  <link rel="preload" href="vendor/jscad-modeling.js" as="script" fetchpriority="low">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-  <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="modulepreload" href="vendor/three.core.min.js">
+  <link rel="modulepreload" href="vendor/three.module.min.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three.core.min.js" fetchpriority="low">
   <link rel="modulepreload" href="vendor/addons/controls/OrbitControls.js">
   <link rel="modulepreload" href="vendor/addons/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="js/studio/studio3d.js?v=3">
@@ -227,8 +228,9 @@ h1{font-size:14.6vw;white-space:normal}.nombre{font-size:min(1.45em,calc(89vw / 
 .pieza{margin:0 -20px}.mandos{flex-wrap:wrap;gap:14px;padding:8px 0 20px}.tipos{width:100%;justify-content:space-between;gap:8px}.tipos button{font-size:1.3rem}.mandos .b{flex:1 0 100%;margin:0;justify-content:center}.aviso{font-size:.95rem}.colores button{color:inherit;width:44px;height:44px}
 .fiesta,.fin{grid-template-columns:1fr}.fiesta h2{font-size:clamp(2.7rem,5.2vw,5rem)}.fiesta>div{padding:72px 20px 24px}.fiesta img{width:130%;height:auto}.fin{padding:64px 20px 0;gap:0}.fin>img{height:300px;order:2}.fin>div{padding-bottom:36px}.globo{font-size:1.2rem;padding:22px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-.salta{position:absolute;left:-999px;z-index:30;background:#fff;padding:12px 18px;border-radius:12px;font-weight:700}.salta:focus{left:18px;top:14px}.sin3d{position:absolute;inset:0;margin:auto;max-height:90%;max-width:70%;object-fit:contain}
+.salta{position:absolute;left:-999px;z-index:30;background:#fff;padding:12px 18px;border-radius:12px;font-weight:700}.salta:focus{left:18px;top:14px}
 </style>
+  <link rel="stylesheet" href="carga.css?v=1">
 </head>
 <body>
 <a class="salta" href="#catalogo">Ir al catálogo</a>
@@ -237,7 +239,8 @@ h1{font-size:14.6vw;white-space:normal}.nombre{font-size:min(1.45em,calc(89vw / 
 <section class="taller" id="taller">
 <header class="top"><img src="assets/brand/favicon-96.png?v=2" alt="" width="48" height="48"><b>VICUNIA</b><nav aria-label="Principal"><a href="#catalogo">Catálogo</a><a href="clicker" data-ed="clicker">Clickers</a><a href="personalizar" data-ed="llavero">Nombres</a><a href="souvenirs">Eventos</a><a href="#negocios">Negocios</a></nav><details class="menu"><summary>Menú</summary><div><a href="#catalogo">Catálogo</a><a href="clicker" data-ed="clicker">Clickers</a><a href="personalizar" data-ed="llavero">Nombres</a><a href="souvenirs">Eventos</a><a href="#negocios">Negocios</a><a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer">WhatsApp 907 677 175</a></div></details></header>
 <h1>Un detalle para <label class="nombre"><span id="eco">Camila</span><input id="nom" value="Camila" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Escribe el nombre de la persona"></label></h1>
-<div class="pieza" id="pieza"><canvas id="c1" class="ve" aria-label="Vista 3D de la pieza con el nombre"></canvas></div>
+<div class="pieza" id="pieza"><canvas id="c1" aria-label="Vista 3D de la pieza con el nombre"></canvas><div class="molde" data-molde data-forma="llavero" data-nombre="Camila"></div></div>
+<script src="js/carga.js?v=1"></script>
 <div class="mandos"><div class="tipos" role="group" aria-label="Pieza"><button data-p="llavero" aria-pressed="true">Llavero</button><button data-p="clicker" aria-pressed="false">Clicker</button><button data-p="lapiz" aria-pressed="false">Lápiz</button><button data-p="esfera" aria-pressed="false">Esfera</button></div>
 <p class="aviso" id="aviso" role="status" hidden>El clicker lleva hasta 10 letras.</p><div class="colores" role="group" aria-label="Colores" id="cols"></div><a class="mas" data-ed="actual" href="personalizar">Personalizar más</a><a class="b" data-wa href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer">Pedir el de&nbsp;<span data-n>Camila</span></a></div>
 </section>
@@ -248,9 +251,9 @@ h1{font-size:14.6vw;white-space:normal}.nombre{font-size:min(1.45em,calc(89vw / 
 <section class="fin"><img src="assets/mascota-oficial/saludo-512.webp" alt="La vicuña de VICUNIA saludando" loading="lazy"><div><h2>Listo. Tu mensaje ya está escrito.</h2><p class="globo" id="msj"></p><a class="b" data-wa href="https://wa.me/51907677175?text=Hola%20VICUNIA%2C%20quiero%20cotizar%20un%20pedido." target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a><small>La vista 3D es de referencia: te mandamos la vista previa final antes de hacerlo. Separas con el 50 % y pagas el resto al recibirlo en Cajamarca.</small></div></section>
 </main>
 <footer><b>VICUNIA</b><span>Un detalle tuyo, hecho en Cajamarca</span><nav class="pie-redes" aria-label="Redes de VICUNIA"><a class="r-ig" href="https://www.instagram.com/vicunia.cax/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de VICUNIA" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F9A02B"/><stop offset=".45" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><g fill="none" stroke="url(#igb)" stroke-width="2"><rect width="19" height="19" x="2.5" y="2.5" rx="5.5"/><circle cx="12" cy="12" r="4.3"/></g><circle cx="17.3" cy="6.7" r="1.4" fill="#C32A8C"/></svg></a><a class="r-tt" href="https://www.tiktok.com/@vicuniacax?lang=es" target="_blank" rel="noopener noreferrer" aria-label="TikTok de VICUNIA" title="TikTok"><svg viewBox="2.5 3 18 18" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#25F4EE" transform="translate(-1 -.6)" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><path stroke="#FE2C55" transform="translate(1 .6)" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><path stroke="#111" d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></g></svg></a><a class="r-fb" href="https://www.facebook.com/profile.php?id=61590919520057" target="_blank" rel="noopener noreferrer" aria-label="Facebook de VICUNIA" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a class="r-wa" href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de VICUNIA" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1FAF55" d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.200-1.400A9.900 9.900 0 1 0 12 2zm0 1.900a8 8 0 1 1-4.300 14.800l-.4-.2-2.700.7.7-2.600-.2-.4A8 8 0 0 1 12 3.900zM8.700 7.200c-.2 0-.5.1-.8.4-.3.300-1 1-1 2.300 0 1.400 1 2.700 1.100 2.900.2.200 2 3 4.800 4.200 2.400 1 2.800.8 3.300.700.5 0 1.600-.7 1.800-1.300.2-.6.2-1.200.2-1.300-.1-.1-.3-.2-.500-.3l-1.900-.9c-.3-.1-.5-.1-.7.1l-.8 1.100c-.2.200-.3.200-.6.100-.300-.1-1.200-.4-2.200-1.400-.800-.700-1.400-1.600-1.500-1.900-.2-.3 0-.4.1-.6l.4-.5.300-.500v-.5L9.800 7.600c-.2-.5-.4-.4-.600-.4z"/></svg></a></nav><a href="https://wa.me/51907677175" target="_blank" rel="noopener noreferrer">WhatsApp 907 677 175</a></footer>
-<script type="module">
+<script type="module" onerror="VicuniaCarga.pon({estado:'red'})">
 import {FILAMENTS,loadPalette} from './js/clicker/palette.js?v=12';
-import {MultiPiecePreview} from './js/studio/studio3d.js?v=3';
+import {cargaEstudio} from './js/studio/carga-estudio.js?v=1';
 import {anchas,enPortada,imagenPortada,TODAS_LAS_MARCAS} from './js/portada.js?v=1';
 import {generoDe} from './js/nombre-colores.js?v=1';
 import {getSavedName,saveClientName} from './js/shared-name.js?v=2';
@@ -269,6 +272,10 @@ function carta(){const T=new Map(FILAMENTS.map(x=>[x.id,x])),hay=l=>l.split(' ')
   if(!m.c.length){const a=FILAMENTS[0].id,b=(FILAMENTS[1]||FILAMENTS[0]).id;m.c=[[a,b,(T.get(a).name+' y '+T.get(b).name).toLowerCase()]]}}}
 carta();
 let p='llavero',c=0,nombre='Camila',elegido=false,v1,v2;
+/* Mientras baja cada vista 3D se ve su molde; cada una avisa cuando está lista o si falló. */
+const vista={estudio:'cargando',clicker:'cargando'},carga=window.VicuniaCarga;
+function molde(){const cl=p==='clicker',e=vista[cl?'clicker':'estudio'];carga?.pon({forma:p,nombre,estado:e});$('#c1').classList.toggle('ve',!cl&&e==='listo');$('#c2')?.classList.toggle('ve',cl&&e==='listo')}
+if(carga)carga.reintento=()=>'?'+new URLSearchParams({p,n:nombre});
 /* Colores de arranque según el nombre; si el cliente toca un color, se respeta el suyo. */
 const sugerido=k=>Math.max(0,M[k].c.findIndex(x=>x[3]===generoDe(nombre)));
 function ponNombre(x){nombre=x.trim()||'Camila';if(!elegido&&c!==sugerido(p)){c=sugerido(p);colores()}}
@@ -279,19 +286,20 @@ function dibuja(refit=true){const [a,b]=M[p].c[c];
   const st={slots:t.length,baseColor:'blanco',caps:[...t].map((ch,i)=>({char:ch.trim(),symbol:null,ink:'#FFFFFF',color:i%2?b:a}))};
   if(!v2)carga2(st);else{v2.setState(st);v2.setView('iso')}}
  else{v1?.setState({piece:p,name:nombre,primaryColor:HEX[a],secondaryColor:HEX[b],twoTone:true});if(refit)v1?.setView(p==='llavero'||p==='esfera'?'front':'iso');if(p==='lapiz'&&refit&&v1?.camera){const q=v1.controls.target,d=v1.camera.position.distanceTo(q);v1.camera.position.set(q.x+d*.03,q.y+d*.97,q.z+d*.22);v1.controls.update()}encuadra(v1,p==='esfera'?1.32:p==='lapiz'?(innerWidth<1040?1.08:1.3):chico()?1.32:1.3)}
- $('#c1').classList.toggle('ve',p!=='clicker');$('#c2')?.classList.toggle('ve',p==='clicker')}
-async function carga2(st){v2={setState(s){st=s},setView(){}};const k=await import('./js/clicker/clicker3d.js?v=14');const cv=document.createElement('canvas');cv.id='c2';cv.setAttribute('aria-label','Vista 3D del clicker');$('#pieza').append(cv);
- const v=new k.ClickerPreview(cv,{onReady(){encuadra(v,chico()?1.12:1.25);cv.classList.toggle('ve',p==='clicker')}});v.setAutoRotate(false);v.setState(st);v2=v;v.init()}
+ molde()}
+async function carga2(st){v2={setState(s){st=s},setView(){}};let k;try{k=await import('./js/clicker/clicker3d.js?v=15')}catch{vista.clicker='red';return molde()}const cv=document.createElement('canvas');cv.id='c2';cv.setAttribute('aria-label','Vista 3D del clicker');$('#pieza').append(cv);
+ const v=new k.ClickerPreview(cv,{onReady(){encuadra(v,chico()?1.12:1.25);vista.clicker='listo';molde()},onError(r){vista.clicker=r==='webgl'||r==='init'?'sin3d':'red';molde()}});v.setAutoRotate(false);v.setState(st);v2=v;v.init()}
 function texto(){const largo=p==='clicker'&&nombre.length>10,n=largo?nombre.slice(0,10):nombre;$('#aviso').hidden=!largo;$('#eco').textContent=$('#nom').value||' ';document.documentElement.style.setProperty('--n',Math.max(2,$('#nom').value.length));$$('[data-n]').forEach(e=>e.textContent=n);
  const m=`Hola VICUNIA, quiero ${M[p].un} que diga ${n}, en ${M[p].c[c][2]}.`;$('#msj').textContent=m;$$('[data-ed]').forEach(e=>{const k=e.dataset.ed==='actual'?p:e.dataset.ed,mio=k===p,[a,b]=M[k].c[mio?c:sugerido(k)],u=new URLSearchParams(k==='clicker'?{word:n.slice(0,10),base:'blanco',caps:[...n.slice(0,10)].map((_,i)=>i%2?b:a).join(),skipIntro:1}:{tipo:k,name:n,c1:a,c2:b});e.href=(k==='clicker'?'clicker?':'personalizar?')+u});
  $$('[data-wa]').forEach(e=>e.href='https://wa.me/51907677175?text='+encodeURIComponent(m))}
 function colores(){$('#cols').innerHTML=M[p].c.map(([a,b,t],i)=>`<button aria-pressed="${i===c}" aria-label="${t}" title="${t}" style="--a:${HEX[a]};--z:${HEX[b]}"></button>`).join('');$$('#cols button').forEach((e,i)=>e.onclick=()=>{c=i;elegido=true;$$('#cols button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));dibuja(false);texto()})}
 $$('.tipos button').forEach(b=>b.onclick=()=>{p=b.dataset.p;elegido=false;c=sugerido(p);$$('.tipos button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=document.documentElement.style;r.setProperty('--mundo',M[p].f);r.setProperty('--sobre',p==='clicker'?'#FFFFFF':'#222446');$('#taller').classList.toggle('noche',p==='clicker');colores();dibuja();texto()});
 let t;$('#nom').oninput=e=>{const x=e.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g,'');if(x!==e.target.value)e.target.value=x;ponNombre(x);texto();clearTimeout(t);t=setTimeout(()=>{dibuja();if(x.trim().length>1)saveClientName(x)},140)};$('#nom').onfocus=e=>e.target.select();
-try{v1=new MultiPiecePreview($('#c1'));v1.init()}catch{v1=null;const f=new Image();f.src='assets/portada/llavero.webp';f.alt='Llavero con nombre';f.className='sin3d';$('#pieza').append(f)}
+cargaEstudio().then(({MultiPiecePreview})=>{vista.estudio='listo';try{const v=new MultiPiecePreview($('#c1'),{onError(){vista.estudio='sin3d'}});v.init();if(vista.estudio==='listo')v1=v}catch{vista.estudio='sin3d'}
+ if(v1&&p!=='clicker')dibuja();else molde()}).catch(()=>{vista.estudio='red';molde()});
 const q=new URLSearchParams(location.search),limpio=x=>(x||'').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g,'').slice(0,12).trim();
 /* El último nombre que escribió el cliente, aquí o en cualquier editor, vuelve a salir. */
-{const n=limpio(q.get('n'))||limpio(getSavedName())||limpio($('#nom').value)||'Camila';$('#nom').value=n;ponNombre(n)}
+{const escrito=$('#nom').value!==$('#nom').defaultValue&&limpio($('#nom').value),n=escrito||limpio(q.get('n'))||limpio(getSavedName())||limpio($('#nom').value)||'Camila';$('#nom').value=n;ponNombre(n)}
 addEventListener('pageshow',e=>{const n=limpio(getSavedName());if(e.persisted&&n&&n!==nombre){$('#nom').value=n;ponNombre(n);dibuja();texto()}});
 colores();dibuja();texto();if(q.get('p'))$(`[data-p=${q.get('p')}]`)?.click();
 $('.menu').onclick=e=>{if(e.target.closest('a'))$('.menu').open=false};

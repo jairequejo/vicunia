@@ -1,5 +1,4 @@
 /** VICUNIA · Diseñador de clickers: nombre, colores y dibujos con la pieza siempre a la vista. */
-import { ClickerPreview } from "./js/clicker/clicker3d.js?v=14";
 import {
   FILAMENTS, BASE_COLORS, SYMBOLS, baseColor, capColor, colorEmoji, colorReference,
   inkFor, isValidColor, loadPalette, normalizeWord,
@@ -99,6 +98,7 @@ function encuadra() {
 function mandaAlVisor() {
   const caps = teclas();
   visor?.select(state.pinta === "tecla" || pestana === "dibujos" ? state.sel : -1);
+  window.VicuniaCarga?.pon({ nombre: letras() });
   visor?.setState({ slots: caps.length, baseColor: state.base, caps });
   if (!$("respaldo").hidden) $("respaldoTeclas").innerHTML = hileraHtml();
 }
@@ -345,20 +345,28 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.cla
 
 /* ---------- Arranque ---------- */
 abre("nombre");
+/* El 3D baja aparte: se puede escribir, pintar y pedir mientras aparece el molde. */
+const molde = (estado) => window.VicuniaCarga?.pon({ estado });
+if (window.VicuniaCarga) window.VicuniaCarga.reintento = () => new URL(enlace()).search;
+mandaAlVisor();
+import("./js/clicker/clicker3d.js?v=15").then(({ ClickerPreview }) => {
 visor = new ClickerPreview($("lienzo"), {
   sound,
-  onReady() { $("cargando").hidden = true; encuadra(); },
+  onReady() { encuadra(); molde("listo"); },
   onSelect(i) {
     if (i < 0 || i >= state.caps.length) return;
     state.sel = i;
     if (pestana === "colores") state.pinta = "tecla";
     pintaTodo();
   },
-  onError() { $("cargando").hidden = true; $("respaldo").hidden = false; $("respaldoTeclas").innerHTML = hileraHtml(); },
+  onError(motivo) {
+    if (motivo === "timeout" || motivo === "geometry") { molde("red"); return; }
+    molde("listo"); $("respaldo").hidden = false; $("respaldoTeclas").innerHTML = hileraHtml(); },
 });
-visor.setAutoRotate(false);
+visor.setAutoRotate(state.giro);
 mandaAlVisor();
 visor.init();
+}).catch(() => molde("red"));
 
 /* Los códigos propios del panel solo se reconocen cuando carga la carta: se reaplican los del enlace que nadie cambió. */
 const alEmpezar = state.caps.map((c) => c.color), baseInicial = state.base;

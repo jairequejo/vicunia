@@ -18,8 +18,8 @@ const MARCO_CONTRASTE = false;
 const PITCH = GEO.pitch;
 const CAP_Z = GEO.capZ;
 const GROUND_Y = GEO.groundY;
-const GEO_FETCH_TIMEOUT_MS = 12000;
-const INIT_TIMEOUT_MS = 15000;
+const GEO_FETCH_TIMEOUT_MS = 40000;
+const INIT_TIMEOUT_MS = 45000;
 
 function isMobileDevice() {
   if (typeof window === 'undefined') return false;

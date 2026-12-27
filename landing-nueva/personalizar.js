@@ -1,7 +1,7 @@
 import { agregarAlPedido } from './js/pedido.js?v=1';
 import { FILAMENTS, capColor, colorEmoji, inkFor, isValidColor, loadPalette, colorReference } from './js/clicker/palette.js?v=12';
 import { COLORES_NOMBRE, generoDe } from './js/nombre-colores.js?v=1';
-import { MultiPiecePreview } from './js/studio/studio3d.js?v=3';
+import { cargaEstudio } from './js/studio/carga-estudio.js?v=1';
 import { resolveInitialName, saveClientName, sanitizeClientName } from './js/shared-name.js?v=2';
 
 const VICUNIA_WHATSAPP = '51907677175';
@@ -86,7 +86,7 @@ if (navToggle && mainNav) {
 }
 
 const canvas = document.getElementById('multiCanvas3d');
-const loadingEl = document.getElementById('multiLoading');
+const molde = (datos) => window.VicuniaCarga?.pon(datos);
 const stageSummary = document.getElementById('multiStageSummary');
 const headingEl = document.getElementById('multiHeading');
 const noteEl = document.getElementById('multiPieceNote');
@@ -250,6 +250,7 @@ function syncUI() {
   if (navBackClicker) navBackClicker.href = clickerHref;
   if (waBtn) waBtn.href = buildWhatsAppHref();
 
+  molde({ forma: state.piece, nombre: state.name || 'VICUNIA' });
   if (preview) {
     preview.setState({
       piece: state.piece,
@@ -397,21 +398,27 @@ shareBtn?.addEventListener('click', async () => {
 renderSwatches();
 syncUI();
 
-if (canvas) {
-  preview = new MultiPiecePreview(canvas, {
+if (window.VicuniaCarga) window.VicuniaCarga.reintento = () => new URL(buildShareUrl()).search;
+/* El 3D baja aparte: el nombre, los colores y el pedido ya funcionan con el molde. */
+if (canvas) cargaEstudio().then(({ MultiPiecePreview }) => {
+  let fallo = false;
+  const visor = new MultiPiecePreview(canvas, {
     onReady: () => {
-      if (loadingEl) loadingEl.hidden = true;
+      preview = visor;
+      preview.setAutoRotate(state.autoRotate);
       syncUI();
+      molde({ estado: 'listo' });
     },
     onStats: (info) => {
       if (stageSummary && info) stageSummary.textContent = info;
     },
     onError: () => {
-      if (loadingEl) loadingEl.textContent = 'No se pudo iniciar la vista 3D en este dispositivo.';
+      fallo = true;
     },
   });
-  preview.init();
-}
+  try { visor.init(); } catch { fallo = true; }
+  if (fallo) { preview = null; molde({ estado: 'sin3d' }); }
+}).catch(() => molde({ estado: 'red' }));
 loadPalette().then((loaded) => {
   if (!loaded) return;
   const params = new URLSearchParams(location.search);

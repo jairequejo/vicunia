@@ -1,0 +1,51 @@
+/* VICUNIA · Estados de carga. Solo se animan opacidad y posición: siguen fluidas aunque el 3D ocupe el procesador. */
+
+/* Molde de la pieza: aparece con el nombre del cliente mientras baja la vista 3D. */
+.molde { --m1: #E6DFFE; --m2: var(--mundo, #B9A7FC); position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2.4vh, 22px); padding: 12px 20px; pointer-events: none; transition: opacity .35s, visibility .35s; }
+.molde[data-estado="listo"] { opacity: 0; visibility: hidden; }
+.molde svg { flex: 0 1 auto; min-height: 0; width: min(74%, 600px); max-height: 62%; overflow: visible; transition: opacity .25s; animation: molde-respira 1.5s ease-in-out infinite alternate; }
+.molde[data-estado="listo"] svg, .molde[data-estado="red"] svg, .molde[data-estado="sin3d"] svg { animation: none; }
+.molde text { font: 800 100px "Bricolage Grotesque", sans-serif; letter-spacing: -.01em; }
+.molde .m1 { fill: var(--m1); } .molde .m2 { fill: var(--m2); }
+.molde .m1-linea { fill: none; stroke: var(--m1); }
+.molde .m-sombra { fill: var(--m1); stroke: var(--m1); stroke-width: 34; stroke-linejoin: round; }
+.molde-aviso { flex: none; margin: 0; max-width: 34ch; font-size: 1rem; font-weight: 500; line-height: 1.35; text-align: center; animation: molde-entra .3s .5s both; }
+.molde button { flex: none; display: none; min-height: 46px; padding: 0 22px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; pointer-events: auto; }
+.molde[data-estado="red"] button { display: block; }
+.molde[data-forma="esfera"] svg { max-height: 74%; }
+.molde[data-forma="lapiz"] { --m1: #FFFFFF; }
+.molde[data-forma="lapiz"] svg { width: min(84%, 700px); }
+/* Los botones del visor no hacen nada sin la pieza: aparecen con ella. */
+.ed-vista:has(.molde:not([data-estado="listo"])) .ed-ver { visibility: hidden; }
+.noche .molde, .ed-vista .molde { --m1: #4F4B73; --m2: #1A1C33; }
+.stage-canvas-box .molde { --m1: #B9A7FC; --m2: #F3F0FF; color: #222446; }
+@keyframes molde-respira { from { opacity: 1; } to { opacity: .5; } }
+@keyframes molde-entra { from { opacity: 0; } }
+
+/* Siluetas de fotos: un brillo recorre el espacio reservado hasta que llega la imagen. */
+.catalog-media, .catalog-detail-media, .foto, .souvenir-card-media, .par figure, .neg figure { position: relative; isolation: isolate; overflow: hidden; }
+.catalog-media::before, .catalog-detail-media::before, .foto::before, .souvenir-card-media::before, .par figure::before, .neg figure::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0) 70%); transform: translateX(-100%); animation: silueta-brillo 1.6s ease-in-out 40; }
+.par figure:not(.lista), .neg figure:not(.lista) { background: #E6DFFE; border-radius: 12px; }
+.lista::before, .emoji::before { display: none; }
+@keyframes silueta-brillo { to { transform: translateX(100%); } }
+.con-carga :is(.catalog-media, .catalog-detail-media, .foto, .souvenir-card-media, .par figure, .neg figure) img { transition: opacity .3s, transform .3s; }
+.con-carga :is(.catalog-media, .catalog-detail-media, .foto, .souvenir-card-media, .par figure, .neg figure):not(.lista) img { opacity: 0; }
+.sin-foto img { visibility: hidden; }
+.sin-foto::after { content: "La foto no cargó"; position: absolute; inset: 0; display: grid; place-content: center; padding: 12px; color: #4F4B73; font-size: 1rem; font-weight: 500; text-align: center; }
+
+/* Colores que aún no llegan */
+.colores:empty::before, .swatch-grid:empty::before { content: ""; width: 158px; height: 46px; background: radial-gradient(circle, currentColor 21px, transparent 22px) 0 0 / 56px 46px repeat-x; opacity: .18; animation: molde-late 1.5s ease-in-out infinite alternate; }
+@keyframes molde-late { to { opacity: .08; } }
+
+/* Línea superior al cambiar de página */
+.pasando { position: fixed; z-index: 9999; inset: 0 0 auto; height: 4px; background: #D42068; transform-origin: left; animation: pasando 12s cubic-bezier(.05, .7, .1, 1) .2s both; pointer-events: none; }
+@keyframes pasando { from { transform: scaleX(0); } to { transform: scaleX(.94); } }
+
+/* Con «menos movimiento» nada se desplaza: solo un latido suave para que se note que sigue cargando. */
+@media (prefers-reduced-motion: reduce) {
+  .catalog-media::before, .catalog-detail-media::before, .foto::before, .souvenir-card-media::before, .par figure::before, .neg figure::before { background: rgba(255, 255, 255, .55); transform: none; animation: silueta-late 1.5s ease-in-out 40 alternate !important; }
+  .molde:is([data-estado="cargando"], :not([data-estado])) svg { animation: molde-respira 1.5s ease-in-out infinite alternate !important; }
+  .colores:empty::before, .swatch-grid:empty::before { animation: molde-late 1.5s ease-in-out infinite alternate !important; }
+  .pasando { animation: molde-entra .3s .2s both !important; }
+}
+@keyframes silueta-late { from { opacity: 0; } }
